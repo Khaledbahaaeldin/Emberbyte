@@ -27,10 +27,14 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
@@ -109,6 +113,31 @@ class HomeLayoutTest {
         rule.onNode(hasText("Wednesday") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
             .assertIsDisplayed()
         rule.onNodeWithText("Today").assertDoesNotExist()
+    }
+
+    @Test
+    fun the_selected_plan_chip_is_not_under_the_top_fade_at_rest() {
+        show(HomeUiState(planChips = listOf(
+            io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanChipUi(1L, "Main SIM", true),
+            io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanChipUi(2L, "Work SIM", false),
+        )))
+        rule.waitForIdle()
+        val scrim = rule.onNodeWithTag(SCREEN_SCAFFOLD_SCRIM).getUnclippedBoundsInRoot()
+        val chip = rule.onNodeWithText("Main SIM").getUnclippedBoundsInRoot()
+        assertTrue("chip top ${chip.top} is inside the fade that ends at ${scrim.bottom}", chip.top >= scrim.bottom)
+    }
+
+    @Test
+    fun the_last_home_item_ends_above_the_floating_bar() {
+        show(HomeUiState(hasPlan = true, network = io.github.khaledbahaaeldin.emberbyte.ui.design.model.NetworkKindUi.Wifi, wifiBytes = 5L))
+        rule.waitForIdle()
+        val list = rule.onNode(hasScrollAction())
+        repeat(6) { list.performTouchInput { swipeUp() } }
+        rule.waitForIdle()
+        val root = rule.onRoot().getUnclippedBoundsInRoot()
+        val lowest = list.onChildren().fetchSemanticsNodes().maxOf { it.boundsInRoot.bottom }
+        val barTop = with(androidx.compose.ui.unit.Density(rule.density.density)) { root.bottom.toPx() - (64.dp + 12.dp).toPx() }
+        assertTrue("last item bottom $lowest is under the bar that starts at $barTop", lowest <= barTop)
     }
 
     @Test
@@ -614,6 +643,8 @@ class HomeLayoutTest {
     }
 
     @Test
+    // Taller than the default screen: the 12 dp the scrim keeps clear moved this row past the default edge.
+    @Config(qualifiers = "w360dp-h900dp")
     fun home_loading_crossfade_snaps_under_reduced_motion() {
         var state by mutableStateOf(HomeUiState(isLoading = true))
         rule.mainClock.autoAdvance = false
