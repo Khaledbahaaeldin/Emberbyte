@@ -13,7 +13,6 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BudgetStateUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanStatusKind
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -32,7 +31,9 @@ internal fun planCardUi(
     weekBars: List<Float> = emptyList(),
 ): PlanCardUi {
     val percent = state.percentUsed()
-    val cycleLength = Duration.between(state.window.start, state.window.end).toDays().toInt().coerceAtLeast(1)
+    // Calendar days: a cycle that spans a clock change is 29 days 23 hours long but still 30 days.
+    val cycleLength = ChronoUnit.DAYS.between(state.window.start.atZone(zone).toLocalDate(), state.window.end.atZone(zone).toLocalDate())
+        .toInt().coerceAtLeast(1)
     val dayOfCycle = dayOfCycle(cycleLength, state.daysLeft)
     val timeFraction = (dayOfCycle.toFloat() / cycleLength.toFloat()).coerceIn(0f, 1f)
     val dateFormatter = DateTimeFormatter.ofPattern("d MMM", locale)

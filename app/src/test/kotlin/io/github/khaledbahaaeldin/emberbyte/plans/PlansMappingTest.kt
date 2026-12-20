@@ -100,4 +100,35 @@ class PlansMappingTest {
     @Test fun day_of_cycle_on_the_last_day_is_the_cycle_length() {
         assertEquals(31 to 31, dayOfCycleAt("2026-12-31T12:00:00Z"))
     }
+
+    // Cairo changes its clock inside a cycle. A cycle is counted in calendar days, not in 24-hour blocks.
+    private fun dayOfCycleInCairo(startLocal: String, endLocal: String, atLocal: String): Pair<Int, Int> {
+        val zone = java.time.ZoneId.of("Africa/Cairo")
+        fun at(s: String) = java.time.LocalDateTime.parse(s).atZone(zone).toInstant()
+        val start = at(startLocal)
+        val end = at(endLocal)
+        val at0 = at(atLocal)
+        // daysLeft counts today, as PlanCalculator does: whole local days from today to the end date.
+        val daysLeft = java.time.temporal.ChronoUnit.DAYS.between(at0.atZone(zone).toLocalDate(), end.atZone(zone).toLocalDate()).toInt()
+        val s = PlanState(
+            plan, CycleWindow(start, end), 10_000_000_000L, 1_000_000_000L, 9_000_000_000L, 0, 0, 0, daysLeft, 0.1f, false,
+        )
+        val c = planCardUi(s, null, emptyList(), null, ByteUnits.DECIMAL, at0, zone, Locale.ENGLISH)
+        return c.dayOfCycle to c.cycleLength
+    }
+
+    @Test fun spring_forward_cycle_in_cairo_is_30_days_long() {
+        // 1 Apr to 1 May 2026: Egypt moves its clocks forward on 24 Apr, so the cycle is 29 days 23 hours long.
+        assertEquals(30, dayOfCycleInCairo("2026-04-01T00:00:00", "2026-05-01T00:00:00", "2026-04-20T12:00:00").second)
+        assertEquals(1 to 30, dayOfCycleInCairo("2026-04-01T00:00:00", "2026-05-01T00:00:00", "2026-04-01T00:00:01"))
+        assertEquals(20 to 30, dayOfCycleInCairo("2026-04-01T00:00:00", "2026-05-01T00:00:00", "2026-04-20T12:00:00").let { it.first to it.second })
+        assertEquals(30 to 30, dayOfCycleInCairo("2026-04-01T00:00:00", "2026-05-01T00:00:00", "2026-04-30T12:00:00"))
+    }
+
+    @Test fun fall_back_cycle_in_cairo_is_31_days_long() {
+        // 1 Oct to 1 Nov 2026: Egypt moves its clocks back on 29 Oct, so the cycle is 31 days 1 hour long.
+        assertEquals(1 to 31, dayOfCycleInCairo("2026-10-01T00:00:00", "2026-11-01T00:00:00", "2026-10-01T00:00:01"))
+        assertEquals(20 to 31, dayOfCycleInCairo("2026-10-01T00:00:00", "2026-11-01T00:00:00", "2026-10-20T12:00:00"))
+        assertEquals(31 to 31, dayOfCycleInCairo("2026-10-01T00:00:00", "2026-11-01T00:00:00", "2026-10-31T12:00:00"))
+    }
 }

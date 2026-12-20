@@ -154,11 +154,12 @@ internal fun frontPlan(plans: List<PlanState>): PlanState? {
 internal fun pinOnly(id: Long, plans: List<Plan>): List<Pair<Long, Boolean>> =
     plans.map { it.id to (it.id == id) }
 
-internal fun withExtraCap(state: PlanState, extraBytes: Long): PlanStatusKind {
+internal fun withExtraCap(state: PlanState, extraBytes: Long, zone: ZoneId = ZoneId.systemDefault()): PlanStatusKind {
     if (state.isDormant) return PlanStatusKind.Upcoming
     val newCap = (state.effectiveCapBytes + extraBytes.coerceAtLeast(0L)).coerceAtLeast(0L)
     if (newCap <= 0L || state.usedBytes >= newCap) return PlanStatusKind.OverCap
-    val totalDays = Duration.between(state.window.start, state.window.end).toDays().toInt().coerceAtLeast(1)
+    val totalDays = java.time.temporal.ChronoUnit.DAYS.between(state.window.start.atZone(zone).toLocalDate(), state.window.end.atZone(zone).toLocalDate())
+        .toInt().coerceAtLeast(1)
     val elapsedDays = dayOfCycle(totalDays, state.daysLeft)
     val projectedAtEnd = ((state.usedBytes.toDouble() / elapsedDays.toDouble()) * totalDays.toDouble()).toLong()
     return statusOf(
