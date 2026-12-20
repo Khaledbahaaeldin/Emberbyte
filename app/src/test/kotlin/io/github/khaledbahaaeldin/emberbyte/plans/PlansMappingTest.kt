@@ -74,4 +74,30 @@ class PlansMappingTest {
         assertEquals("49%", c.percentText)
         assertEquals("5.10 GB left", c.remainingText)
     }
+
+    // December cycle: 1 Dec 00:00 to 1 Jan 00:00 (31 days). daysLeft counts today, as PlanCalculator does.
+    private fun dayOfCycleAt(at: String): Pair<Int, Int> {
+        val start = Instant.parse("2026-12-01T00:00:00Z")
+        val end = Instant.parse("2027-01-01T00:00:00Z")
+        val at0 = Instant.parse(at)
+        val secondsLeft = java.time.Duration.between(at0, end).seconds
+        val daysLeft = ((secondsLeft + 86_399L) / 86_400L).toInt()
+        val s = PlanState(
+            plan, CycleWindow(start, end), 10_000_000_000L, 1_000_000_000L, 9_000_000_000L, 0, 0, 0, daysLeft, 0.1f, false,
+        )
+        val c = planCardUi(s, null, emptyList(), null, ByteUnits.DECIMAL, at0, ZoneOffset.UTC, Locale.ENGLISH)
+        return c.dayOfCycle to c.cycleLength
+    }
+
+    @Test fun day_of_cycle_on_the_20th_is_day_20_of_31() {
+        assertEquals(20 to 31, dayOfCycleAt("2026-12-20T12:00:00Z"))
+    }
+
+    @Test fun day_of_cycle_on_the_first_day_is_1() {
+        assertEquals(1 to 31, dayOfCycleAt("2026-12-01T00:00:01Z"))
+    }
+
+    @Test fun day_of_cycle_on_the_last_day_is_the_cycle_length() {
+        assertEquals(31 to 31, dayOfCycleAt("2026-12-31T12:00:00Z"))
+    }
 }

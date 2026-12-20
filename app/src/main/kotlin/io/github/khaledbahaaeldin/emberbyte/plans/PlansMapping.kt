@@ -33,7 +33,7 @@ internal fun planCardUi(
 ): PlanCardUi {
     val percent = state.percentUsed()
     val cycleLength = Duration.between(state.window.start, state.window.end).toDays().toInt().coerceAtLeast(1)
-    val dayOfCycle = (cycleLength - state.daysLeft).coerceIn(1, cycleLength)
+    val dayOfCycle = dayOfCycle(cycleLength, state.daysLeft)
     val timeFraction = (dayOfCycle.toFloat() / cycleLength.toFloat()).coerceIn(0f, 1f)
     val dateFormatter = DateTimeFormatter.ofPattern("d MMM", locale)
     val renewsDateText = dateFormatter.format(state.window.end.atZone(zone))

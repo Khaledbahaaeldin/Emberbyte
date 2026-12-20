@@ -39,6 +39,10 @@ data class LabelSlot(
     val row: Int,
 )
 
+/** daysLeft counts today, so the day we are on is the cycle length minus daysLeft, plus one. */
+internal fun dayOfCycle(cycleLength: Int, daysLeft: Int): Int =
+    (cycleLength - daysLeft + 1).coerceIn(1, cycleLength)
+
 internal fun dailyAllowance(remainingBytes: Long, daysLeft: Int): Long? {
     if (daysLeft <= 0 || remainingBytes <= 0L) return null
     return remainingBytes / daysLeft
@@ -155,7 +159,7 @@ internal fun withExtraCap(state: PlanState, extraBytes: Long): PlanStatusKind {
     val newCap = (state.effectiveCapBytes + extraBytes.coerceAtLeast(0L)).coerceAtLeast(0L)
     if (newCap <= 0L || state.usedBytes >= newCap) return PlanStatusKind.OverCap
     val totalDays = Duration.between(state.window.start, state.window.end).toDays().toInt().coerceAtLeast(1)
-    val elapsedDays = (totalDays - state.daysLeft).coerceAtLeast(1)
+    val elapsedDays = dayOfCycle(totalDays, state.daysLeft)
     val projectedAtEnd = ((state.usedBytes.toDouble() / elapsedDays.toDouble()) * totalDays.toDouble()).toLong()
     return statusOf(
         used = state.usedBytes,
