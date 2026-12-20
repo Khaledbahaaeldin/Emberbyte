@@ -1,7 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps.detail
 
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppUsage
-import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
 import io.github.khaledbahaaeldin.emberbyte.engine.model.UsagePoint
 import java.time.DayOfWeek
 import java.time.ZoneId
@@ -111,15 +110,15 @@ internal fun rankWord(rank: Int): String = when (rank) {
     else -> "number $rank"
 }
 
-/** Mobile data of the app measured against the plan allowance; 90 days is divided into cycles. */
-internal fun planImpact(mobileBytes: Long, rangeDays: Int, plan: Plan?): PlanImpact? {
-    if (plan == null || plan.capBytes <= 0L) return null
+/** Mobile data of the app measured against the allowance the user can really use (cap plus add-ons and rollover); 90 days is divided into cycles. */
+internal fun planImpact(mobileBytes: Long, rangeDays: Int, capBytes: Long?): PlanImpact? {
+    if (capBytes == null || capBytes <= 0L) return null
     val (bytes, label) = when (rangeDays) {
         7 -> mobileBytes to "in a week"
         30 -> mobileBytes to "this cycle"
         else -> mobileBytes / 3 to "in a typical cycle"
     }
-    return PlanImpact(bytes, plan.capBytes, bytes.toFloat() / plan.capBytes.toFloat(), label)
+    return PlanImpact(bytes, capBytes, bytes.toFloat() / capBytes.toFloat(), label)
 }
 
 /** A budget suggestion: the daily average times 1.3, rounded up to the next 50 MB. */

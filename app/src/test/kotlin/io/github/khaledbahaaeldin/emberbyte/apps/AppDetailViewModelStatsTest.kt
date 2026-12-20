@@ -77,8 +77,7 @@ class AppDetailViewModelStatsTest {
         }
     }
 
-    private fun vm(zone: ZoneId = ZoneOffset.UTC): AppDetailViewModel {
-        val planStore = InMemoryPlanStore()
+    private fun vm(zone: ZoneId = ZoneOffset.UTC, planStore: InMemoryPlanStore = InMemoryPlanStore()): AppDetailViewModel {
         val usageStore = InMemoryUsageStore()
         val cl = Clock.fixed(now, zone)
         return AppDetailViewModel(
@@ -92,6 +91,26 @@ class AppDetailViewModelStatsTest {
             locale = Locale.ENGLISH,
             dates = flowOf(date),
         )
+    }
+
+    @Test fun plan_impact_uses_the_front_plans_effective_cap_including_add_ons() = runTest(dispatcher) {
+        val planStore = InMemoryPlanStore()
+        val plan = io.github.khaledbahaaeldin.emberbyte.engine.model.Plan(
+            1, "Main", 1, 20_000_000_000L,
+            io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle.MonthlyOnDay(1, java.time.LocalTime.MIDNIGHT, ZoneOffset.UTC),
+            io.github.khaledbahaaeldin.emberbyte.engine.model.Rollover.None,
+        )
+        planStore.upsertPlan(plan)
+        planStore.upsertAddOn(
+            io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn(
+                0, 1, "Booster", 5_000_000_000L, now.minusSeconds(86_400), now.plusSeconds(86_400),
+            ),
+        )
+        val vm = vm(planStore = planStore)
+        val job = launch { vm.uiState.collect {} }
+        advanceUntilIdle()
+        assertEquals(25_000_000_000L, vm.uiState.value.planMobileImpact?.allowanceBytes)
+        job.cancel()
     }
 
     @Test fun loading_state_until_first_emission() {

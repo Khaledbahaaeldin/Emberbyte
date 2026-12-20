@@ -1,13 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.apps.detail
 
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppUsage
-import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
-import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
-import io.github.khaledbahaaeldin.emberbyte.engine.model.Rollover
 import io.github.khaledbahaaeldin.emberbyte.engine.model.UsagePoint
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
@@ -21,11 +17,6 @@ class AppDetailStatsTest {
 
     private fun point(day: LocalDate, mobile: Long, wifi: Long) =
         UsagePoint(day.atStartOfDay(utc).toInstant(), mobile, wifi)
-
-    private fun plan(cap: Long) = Plan(
-        id = 1, name = "Main", subscriptionId = null, capBytes = cap,
-        cycle = Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, utc), rollover = Rollover.None,
-    )
 
     @Test
     fun change_is_null_without_a_previous_period() {
@@ -134,13 +125,13 @@ class AppDetailStatsTest {
 
     @Test
     fun plan_impact_divides_by_cycles_for_90_days() {
-        val week = planImpact(mobileBytes = 340_000_000L, rangeDays = 7, plan = plan(20_000_000_000L))!!
+        val week = planImpact(mobileBytes = 340_000_000L, rangeDays = 7, capBytes = 20_000_000_000L)!!
         assertEquals(0.017f, week.fraction, 1e-4f)
         assertEquals("in a week", week.periodLabel)
-        val month = planImpact(mobileBytes = 1_000_000_000L, rangeDays = 30, plan = plan(20_000_000_000L))!!
+        val month = planImpact(mobileBytes = 1_000_000_000L, rangeDays = 30, capBytes = 20_000_000_000L)!!
         assertEquals(0.05f, month.fraction, 1e-4f)
         assertEquals("this cycle", month.periodLabel)
-        val quarter = planImpact(mobileBytes = 3_000_000_000L, rangeDays = 90, plan = plan(20_000_000_000L))!!
+        val quarter = planImpact(mobileBytes = 3_000_000_000L, rangeDays = 90, capBytes = 20_000_000_000L)!!
         assertEquals(0.05f, quarter.fraction, 1e-4f)
         assertEquals("in a typical cycle", quarter.periodLabel)
     }
@@ -148,8 +139,16 @@ class AppDetailStatsTest {
     @Test
     fun plan_impact_is_null_without_a_plan() {
         assertNull(planImpact(1L, 7, null))
-        assertNull(planImpact(1L, 7, plan(0L)))
-        assertNotNull(planImpact(0L, 7, plan(10L)))
+        assertNull(planImpact(1L, 7, 0L))
+        assertNotNull(planImpact(0L, 7, 10L))
+    }
+
+    @Test
+    fun plan_impact_measures_against_the_effective_cap_with_add_ons() {
+        // 20 GB base plus a 5 GB add-on is 25 GB of allowance, so 1 GB is 4 percent.
+        val impact = planImpact(mobileBytes = 1_000_000_000L, rangeDays = 30, capBytes = 25_000_000_000L)!!
+        assertEquals(25_000_000_000L, impact.allowanceBytes)
+        assertEquals(0.04f, impact.fraction, 1e-4f)
     }
 
     @Test

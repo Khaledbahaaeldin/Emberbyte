@@ -67,8 +67,10 @@ import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
 import io.github.khaledbahaaeldin.emberbyte.engine.model.SpikeEvent
 import io.github.khaledbahaaeldin.emberbyte.engine.model.UsagePoint
 import io.github.khaledbahaaeldin.emberbyte.home.toByteUnits
+import io.github.khaledbahaaeldin.emberbyte.engine.plan.PlanUrgency
 import io.github.khaledbahaaeldin.emberbyte.plans.CapUnit
 import io.github.khaledbahaaeldin.emberbyte.plans.bytesOf
+import io.github.khaledbahaaeldin.emberbyte.plans.frontPlan
 import io.github.khaledbahaaeldin.emberbyte.plans.textAndUnitOf
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ForceLtr
@@ -191,6 +193,7 @@ private data class BudgetAndSpikesState(
     val plans: List<Plan>,
     val editor: BudgetEditorUi?,
     val showBudgetUndo: Boolean,
+    val frontCapBytes: Long?,
 )
 
 /** @param dates tests MUST pass a finite flow. */
@@ -246,8 +249,10 @@ class AppDetailViewModel(
             spikes.observeSpikes(includeDismissed = false),
             plans.observePlans(),
             editorAndUndo,
-        ) { statuses, spikeList, planList, (editorState, showUndo) ->
-            BudgetAndSpikesState(statuses, spikeList, planList, editorState, showUndo)
+            plans.observeActivePlanStates(),
+        ) { statuses, spikeList, planList, (editorState, showUndo), activeStates ->
+            val front = frontPlan(PlanUrgency.order(activeStates, clock.instant()))
+            BudgetAndSpikesState(statuses, spikeList, planList, editorState, showUndo, front?.effectiveCapBytes)
         }
         combine(usageAndSettings, budgetAndSpikes) { (apps, seriesAndPrevious, hoursAndSettings), bState ->
             val (series, previousTotal) = seriesAndPrevious
@@ -264,7 +269,7 @@ class AppDetailViewModel(
             val appSpikes = bState.spikes.filter { it.packageName == packageName && !it.dismissed }
                 .map { spikeRowUi(it, units, zone, locale, is24Hour()) }
             val planOptionList = bState.plans.map { PlanOptionUi(it.id, it.name) }
-            val mobileImpact = planImpact(baseState.mobileBytes, days, bState.plans.firstOrNull())
+            val mobileImpact = planImpact(baseState.mobileBytes, days, bState.frontCapBytes)
             val projection = matchedStatus?.takeIf { it.budget.period == BudgetPeriod.DAILY }?.let {
                 val now = clock.instant().atZone(zone)
                 dailyBudgetProjection(it.usedBytes, it.budget.limitBytes, now.hour * 60 + now.minute)
