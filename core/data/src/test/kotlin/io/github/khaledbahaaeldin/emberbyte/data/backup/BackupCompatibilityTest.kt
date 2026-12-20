@@ -158,6 +158,13 @@ class BackupCompatibilityTest {
     }
 
     @Test
+    fun scope_packages_must_be_strings() {
+        assertDamaged("\"scope\": {\"mode\": \"ONLY\", \"packages\": [\"com.a\", 5]}")
+        assertDamaged("\"scope\": {\"mode\": \"ONLY\", \"packages\": [\"com.a\", null]}")
+        assertDamaged("\"scope\": {\"mode\": \"ONLY\", \"packages\": [[\"com.a\"]]}")
+    }
+
+    @Test
     fun a_well_formed_scope_still_restores_after_the_stricter_checks() {
         val result = restoreWithExtraPlanKeys("\"scope\": {\"mode\": \"ONLY\", \"packages\": [\"com.a\"]}")
         assertTrue("$result", result is Outcome.Success)

@@ -46,7 +46,8 @@ internal object PlanJson {
     fun scopeFromJson(o: JSONObject): AppScope {
         val mode = AppScopeMode.valueOf(o.getString("mode"))
         val array = o.optJSONArray("packages") ?: JSONArray()
-        return AppScope(mode, (0 until array.length()).map { array.getString(it) }.toSet())
+        // Strict: JSONArray.getString would turn a number into text, which would restore a package nobody chose.
+        return AppScope(mode, (0 until array.length()).map { array.get(it) as? String ?: throw IllegalArgumentException("Package names must be strings") }.toSet())
     }
 
     /** The two stored columns of a scope: the mode and the package list (null when there are none). */
