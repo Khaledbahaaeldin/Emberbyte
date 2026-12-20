@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Description
@@ -56,10 +57,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.khaledbahaaeldin.emberbyte.common.plainBytes
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
 import io.github.khaledbahaaeldin.emberbyte.data.StorageSnapshot
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
@@ -417,9 +422,18 @@ internal fun BackupPassphraseSheetBody(
 ) {
     val palette = LocalEmberbytePalette.current
     var passphrase by remember { mutableStateOf("") }
+    var confirmation by remember { mutableStateOf("") }
+    var showPassphrase by remember { mutableStateOf(false) }
     val chars = passphrase.toCharArray()
     val strength = passphraseStrength(chars)
-    val allowed = if (mode == BackupSheetMode.Backup) backupAllowed(chars) else passphrase.isNotEmpty()
+    val isBackup = mode == BackupSheetMode.Backup
+    val mismatch = isBackup && confirmation.isNotEmpty() && passphrase != confirmation
+    val allowed = if (isBackup) backupAllowed(chars) && passphrase == confirmation else passphrase.isNotEmpty()
+    val fieldKeyboard = KeyboardOptions(
+        keyboardType = if (showPassphrase) KeyboardType.Text else KeyboardType.Password,
+        autoCorrectEnabled = false,
+    )
+    val fieldTransformation = if (showPassphrase) VisualTransformation.None else PasswordVisualTransformation()
     val byteUnits = if (unitSystem == UnitSystem.BINARY) ByteUnits.BINARY else ByteUnits.DECIMAL
 
     Column(
@@ -445,13 +459,41 @@ internal fun BackupPassphraseSheetBody(
         OutlinedTextField(
             value = passphrase,
             onValueChange = { passphrase = it },
-            label = { Text("Passphrase") },
-            visualTransformation = PasswordVisualTransformation(),
+            label = { Text(stringResource(R.string.dialog_passphrase_label)) },
+            visualTransformation = fieldTransformation,
+            keyboardOptions = fieldKeyboard,
             singleLine = true,
+            trailingIcon = {
+                PassphraseVisibilityToggle(
+                    shown = showPassphrase,
+                    onToggle = { showPassphrase = !showPassphrase },
+                )
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("backup_passphrase_field"),
         )
+        if (isBackup) {
+            OutlinedTextField(
+                value = confirmation,
+                onValueChange = { confirmation = it },
+                label = { Text(stringResource(R.string.dialog_passphrase_repeat_label)) },
+                visualTransformation = fieldTransformation,
+                keyboardOptions = fieldKeyboard,
+                singleLine = true,
+                isError = mismatch,
+                supportingText = {
+                    if (mismatch) {
+                        Text(stringResource(R.string.dialog_passphrase_mismatch), color = palette.danger)
+                    } else {
+                        Text(stringResource(R.string.dialog_passphrase_short), color = palette.muted)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("backup_passphrase_confirm_field"),
+            )
+        }
         if (mode == BackupSheetMode.Backup) {
             val strengthLabel = when (strength) {
                 0 -> "Too short"

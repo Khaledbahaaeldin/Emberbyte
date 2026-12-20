@@ -236,7 +236,7 @@ fun CreateBackupPassphraseDialog(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun PassphraseVisibilityToggle(
+internal fun PassphraseVisibilityToggle(
     shown: Boolean,
     onToggle: () -> Unit,
 ) {
