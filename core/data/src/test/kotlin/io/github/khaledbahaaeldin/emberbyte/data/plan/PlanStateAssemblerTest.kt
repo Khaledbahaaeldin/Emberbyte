@@ -182,6 +182,28 @@ class PlanStateAssemblerTest {
         assertEquals(4_000_000_000L, state(plan(), r).usedBytes)        // an unscoped plan still counts it all
     }
 
+    @Test fun a_scope_naming_an_app_with_no_app_meta_row_is_approximate_because_its_bytes_cannot_be_attributed() {
+        fun r(meta: List<AppMeta>) = rows(
+            minutes = listOf(minute("2026-10-01T00:00:00Z", 0L)),
+            meta = meta,
+            hourly = listOf(
+                HourlyUsage(Instant.parse("2026-10-10T10:00:00Z"), 10001, NetworkKind.MOBILE, 1, 1_000_000_000L, 0),
+                HourlyUsage(Instant.parse("2026-10-10T10:00:00Z"), 10002, NetworkKind.MOBILE, 1, 1_000_000_000L, 0),
+            ),
+        )
+        val exceptB = scopedPlan(1, "No B", 10_000_000_000L, AppScope(AppScopeMode.EXCEPT, setOf("com.b")), null)
+        val onlyB = scopedPlan(2, "Only B", 10_000_000_000L, AppScope(AppScopeMode.ONLY, setOf("com.b")), null)
+        val missingB = r(listOf(AppMeta(10001, "com.a", "A")))
+        assertTrue(state(exceptB, missingB).isApproximate)
+        assertTrue(state(onlyB, missingB).isApproximate)
+        // with every named app known the same plans are exact
+        val complete = r(listOf(AppMeta(10001, "com.a", "A"), AppMeta(10002, "com.b", "B")))
+        assertFalse(state(exceptB, complete).isApproximate)
+        assertFalse(state(onlyB, complete).isApproximate)
+        // a plan that counts every app does not care which apps are known
+        assertFalse(state(plan(), missingB).isApproximate)
+    }
+
     @Test fun history_of_a_scoped_plan_leaves_out_other_apps_traffic() {
         val r = seeded()
         fun oct10(p: Plan) = PlanStateAssembler.history(p, emptyList(), now, r).single { it.date == LocalDate.of(2026, 10, 10) }.mobileBytes

@@ -126,6 +126,9 @@ internal object PlanStateAssembler {
             val earliest = listOfNotNull(rows.minutes.minOfOrNull { it.minuteStart }, rows.hourly.minOfOrNull { it.hourStart }).minOrNull()
             earliest != null && earliest > window.start.plusSeconds(SeriesBuilder.WINDOW_SECONDS)
         }
-        return otherSim || gap || unknownSimForBoundPlan || startsBeforeFirstMeasurement
+        // A package in the scope with no app_meta row cannot be matched to any usage row, so EXCEPT would overcount and ONLY undercount.
+        val knownPackages = rows.meta.mapTo(HashSet()) { it.packageName }
+        val unattributedScope = plan.scope.mode != AppScopeMode.ALL && plan.scope.packages.any { it !in knownPackages }
+        return otherSim || gap || unknownSimForBoundPlan || startsBeforeFirstMeasurement || unattributedScope
     }
 }
