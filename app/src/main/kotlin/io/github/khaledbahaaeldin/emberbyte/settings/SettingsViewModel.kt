@@ -38,6 +38,7 @@ data class SettingsHubState(
     val strip: List<SampleHour> = emptyList(),
     val switches: List<SwitchUi> = switchState(Settings(), isDark = false),
     val storage: StorageSnapshot? = null,
+    val storageError: Boolean = false,
     val isDark: Boolean = false,
 )
 
@@ -53,6 +54,7 @@ class SettingsViewModel(
     private val refreshTick = MutableStateFlow(0)
     private val isDarkFlow = MutableStateFlow(false)
     private val storageFlow = MutableStateFlow<StorageSnapshot?>(null)
+    private val storageErrorFlow = MutableStateFlow(false)
 
     init {
         refreshStorage()
@@ -94,6 +96,8 @@ class SettingsViewModel(
         )
     }.combine(storageFlow) { state, storage ->
         state.copy(storage = storage)
+    }.combine(storageErrorFlow) { state, failed ->
+        state.copy(storageError = failed)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsHubState())
 
     fun update(transform: (Settings) -> Settings) {
@@ -112,8 +116,11 @@ class SettingsViewModel(
         val stats = storageStats ?: return
         viewModelScope.launch {
             when (val res = stats.snapshot()) {
-                is Outcome.Success -> storageFlow.value = res.value
-                is Outcome.Failure -> Unit
+                is Outcome.Success -> {
+                    storageFlow.value = res.value
+                    storageErrorFlow.value = false
+                }
+                is Outcome.Failure -> storageErrorFlow.value = true
             }
         }
     }

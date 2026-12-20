@@ -43,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,6 +93,11 @@ fun DataBackupScreen(
     val dataState by dataViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // Re-read the storage numbers whenever an operation (a restore above all) finishes.
+    LaunchedEffect(dataState.busy) {
+        if (!dataState.busy) settingsViewModel.refreshStorage()
+    }
+
     var selectedRange by rememberSaveable { mutableStateOf(ExportRange.LAST_30_DAYS) }
     var sheetMode by remember { mutableStateOf<BackupSheetMode?>(null) }
     var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
@@ -134,6 +140,7 @@ fun DataBackupScreen(
     DataBackupContent(
         settings = hubState.settings,
         storage = hubState.storage,
+        storageError = hubState.storageError,
         dataState = dataState,
         isDark = isDark,
         clock = clock,
@@ -182,6 +189,7 @@ fun DataBackupScreen(
 internal fun DataBackupContent(
     settings: Settings,
     storage: StorageSnapshot?,
+    storageError: Boolean = false,
     dataState: DataUiState,
     isDark: Boolean,
     clock: Clock,
@@ -210,7 +218,7 @@ internal fun DataBackupContent(
         ),
     )
     val totalLabel = if (totalBytes > 0L) "about ${plainBytes(totalBytes, byteUnits)}" else "0 B"
-    val sinceLabel = storage?.oldestAt?.let {
+    val sinceLabel = if (storageError) "Couldn't read storage" else storage?.oldestAt?.let {
         "Recording since ${DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(it.atZone(clock.zone))}"
     } ?: "Stored locally on this phone"
 
