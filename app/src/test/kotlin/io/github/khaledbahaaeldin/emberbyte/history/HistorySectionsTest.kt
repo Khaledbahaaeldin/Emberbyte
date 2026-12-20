@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity
@@ -106,6 +107,21 @@ class HistorySectionsTest {
         rule.onNodeWithTag("history_selected_split", useUnmergedTree = true).assertExists()
         rule.onNodeWithTag("history_selected_app_com.video", useUnmergedTree = true).assertExists()
         rule.onNodeWithTag("history_selected_app_com.maps", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun an_empty_period_shows_no_percentage_and_no_split_bar() {
+        val empty = state().copy(
+            points = points.dropLast(1) + UsagePoint(points.last().start, 0L, 0L),
+            selectedApps = emptyList(),
+        )
+        show(empty)
+        scrollTo("history_selected_card")
+        assertEquals("No data", text("history_selected_nodata"))
+        rule.onNodeWithTag("history_selected_split", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("history_selected_versus", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithText("Mobile 0 B · 100%").assertDoesNotExist()
+        rule.onNodeWithText("Wi-Fi 0 B · 0%").assertDoesNotExist()
     }
 
     @Test

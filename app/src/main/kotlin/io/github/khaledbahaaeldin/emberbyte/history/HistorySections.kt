@@ -432,13 +432,17 @@ internal fun SelectedCard(state: HistoryUiState, modifier: Modifier = Modifier) 
                 modifier = Modifier.testTag("history_selected_total"),
             )
         }
-        if (dailyAverage > 0L) {
+        val hasData = total > 0L
+        if (hasData && dailyAverage > 0L) {
             Text(versusText, style = EmberbyteType.grotesk(HistoryType.Label, 600), color = palette.text, modifier = Modifier.testTag("history_selected_versus"))
         }
-        if (point != null) {
+        if (point != null && !hasData) {
+            Text("No data", style = MaterialTheme.typography.labelMedium, color = palette.muted, modifier = Modifier.testTag("history_selected_nodata"))
+        }
+        if (point != null && hasData) {
             val wifi = formatBytes(point.wifiBytes, state.units)
             val mobile = formatBytes(point.mobileBytes, state.units)
-            val sum = (point.wifiBytes + point.mobileBytes).coerceAtLeast(1L)
+            val sum = point.wifiBytes + point.mobileBytes
             val wifiShare = point.wifiBytes.toFloat() / sum
             ForceLtr {
                 Row(Modifier.fillMaxWidth().height(14.dp).testTag("history_selected_split"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
