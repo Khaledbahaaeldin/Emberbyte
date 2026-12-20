@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BudgetStateUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteTheme
@@ -107,5 +108,39 @@ class PlansContentTest {
 
         rule.onNodeWithText("Primary SIM").assertIsDisplayed()
         rule.onNodeWithText("Secondary SIM").assertIsDisplayed()
+    }
+
+    @Test fun summary_follows_the_binary_units_setting() {
+        show(
+            state = PlansUiState(
+                summary = PlansSummary(totalRemainingBytes = 3_221_225_472L, activeCount = 1, nextRenewal = null),
+                units = ByteUnits.BINARY,
+                loaded = true,
+            ),
+        )
+        rule.onNodeWithText("3.00 GiB left across 1 plan.").assertIsDisplayed()
+    }
+
+    @Test fun summary_stays_decimal_when_the_setting_is_decimal() {
+        show(
+            state = PlansUiState(
+                summary = PlansSummary(totalRemainingBytes = 3_221_225_472L, activeCount = 1, nextRenewal = null),
+                units = ByteUnits.DECIMAL,
+                loaded = true,
+            ),
+        )
+        rule.onNodeWithText("3.22 GB left across 1 plan.").assertIsDisplayed()
+    }
+
+    @Test fun insight_follows_the_binary_units_setting() {
+        show(
+            state = PlansUiState(
+                front = sampleCard(),
+                insight = PlansInsight(9L, "Work SIM", 7, 3_221_225_472L, allOnTrack = false),
+                units = ByteUnits.BINARY,
+                loaded = true,
+            ),
+        )
+        rule.onNodeWithText("Keep to 3.00 GiB a day to make it last.").assertIsDisplayed()
     }
 }

@@ -136,7 +136,7 @@ internal fun PlansContent(
                     }
 
                     state.summary?.let { sum ->
-                        val remText = plainBytes(sum.totalRemainingBytes, ByteUnits.DECIMAL)
+                        val remText = plainBytes(sum.totalRemainingBytes, state.units)
                         val renewalText = sum.nextRenewal?.let {
                             DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(java.time.ZoneId.systemDefault()))
                         }
@@ -298,6 +298,7 @@ internal fun PlansContent(
                         PlansInsightCard(
                             insight = insight,
                             onOpenWorstPlan = onOpenPlan,
+                            units = state.units,
                         )
                     }
                 }

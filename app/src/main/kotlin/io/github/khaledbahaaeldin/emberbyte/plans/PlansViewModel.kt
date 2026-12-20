@@ -152,6 +152,7 @@ class PlansViewModel(
             whatIfSentence = ctrl.whatIfText,
             expandedDetails = ctrl.expanded,
             loaded = true,
+            units = units,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlansUiState())
 

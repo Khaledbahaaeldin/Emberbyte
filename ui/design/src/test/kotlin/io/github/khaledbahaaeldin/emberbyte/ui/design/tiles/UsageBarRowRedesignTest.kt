@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteTheme
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteThemeSpec
 import org.junit.Assert.assertTrue
@@ -47,6 +48,7 @@ class UsageBarRowRedesignTest {
                     fraction = 0.43f,
                     color = Color.Cyan,
                     valueText = "1.2 GB",
+                    units = ByteUnits.DECIMAL,
                 )
             }
         }
@@ -79,6 +81,7 @@ class UsageBarRowRedesignTest {
                             fraction = 0.43f,
                             color = Color.Cyan,
                             valueText = "1.2 GB",
+                            units = ByteUnits.DECIMAL,
                             modifier = Modifier.testTag("usage_row"),
                         )
                     }
@@ -110,6 +113,7 @@ class UsageBarRowRedesignTest {
                         fraction = 0f,
                         color = Color.Cyan,
                         valueText = "0 B",
+                        units = ByteUnits.DECIMAL,
                     )
                 }
             }
@@ -134,6 +138,7 @@ class UsageBarRowRedesignTest {
                         fraction = 0.5f,
                         color = Color.Cyan,
                         valueText = "1.2 GB",
+                        units = ByteUnits.DECIMAL,
                     )
                 }
             }
@@ -156,6 +161,7 @@ class UsageBarRowRedesignTest {
                             fraction = 0.43f,
                             color = Color.Cyan,
                             valueText = "1.2 GB",
+                            units = ByteUnits.DECIMAL,
                             modifier = Modifier.testTag("usage_row"),
                         )
                     }

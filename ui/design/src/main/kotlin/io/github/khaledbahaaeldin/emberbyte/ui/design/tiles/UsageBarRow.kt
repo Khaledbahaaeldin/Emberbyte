@@ -229,12 +229,13 @@ fun UsageBarRow(
     fraction: Float,
     color: Color,
     valueText: String,
+    units: ByteUnits,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalEmberbytePalette.current
     val clampedFraction = fraction.coerceIn(0f, 1f)
     val percent = kotlin.math.round(clampedFraction * 100f).toInt()
-    val formattedBytes = formatBytes(bytes, ByteUnits.DECIMAL)
+    val formattedBytes = formatBytes(bytes, units)
     val displayVal = if (formattedBytes.value.contains(".") && formattedBytes.value.endsWith("0")) {
         formattedBytes.value.trimEnd('0').removeSuffix(".")
     } else {

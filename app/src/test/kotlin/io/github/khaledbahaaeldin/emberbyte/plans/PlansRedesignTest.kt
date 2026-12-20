@@ -16,6 +16,7 @@ import io.github.khaledbahaaeldin.emberbyte.engine.model.Outcome
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Rollover
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BudgetStateUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanStatusKind
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteTheme
@@ -260,6 +261,7 @@ class PlansRedesignTest {
                         allOnTrack = false,
                     ),
                     onOpenWorstPlan = { openedId = it },
+                    units = ByteUnits.DECIMAL,
                 )
             }
         }
@@ -275,6 +277,7 @@ class PlansRedesignTest {
                 PlansInsightCard(
                     insight = PlansInsight(null, null, 0, null, allOnTrack = true),
                     onOpenWorstPlan = {},
+                    units = ByteUnits.DECIMAL,
                 )
             }
         }
