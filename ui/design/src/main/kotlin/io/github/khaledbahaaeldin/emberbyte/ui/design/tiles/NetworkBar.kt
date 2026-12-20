@@ -23,7 +23,7 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
 
-internal fun spokenNetworkBytes(bytes: Long, units: ByteUnits = ByteUnits.DECIMAL): String {
+internal fun spokenNetworkBytes(bytes: Long, units: ByteUnits): String {
     val f = formatBytes(bytes, units)
     val displayVal = if (f.value.contains(".") && f.value.endsWith("0")) {
         f.value.trimEnd('0').removeSuffix(".")
@@ -47,7 +47,7 @@ fun NetworkBar(
     wifiColor: Color,
     modifier: Modifier = Modifier,
     height: Dp = 16.dp,
-    units: ByteUnits = ByteUnits.DECIMAL,
+    units: ByteUnits,
     minMobileSegment: Dp = 6.dp,
 ) {
     val spokenDesc = "Mobile ${spokenNetworkBytes(mobileBytes, units)}, Wi-Fi ${spokenNetworkBytes(wifiBytes, units)}"

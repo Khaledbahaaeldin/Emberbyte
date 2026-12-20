@@ -113,7 +113,7 @@ fun AppRow(
     wifiBytes: Long,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    units: ByteUnits = ByteUnits.DECIMAL,
+    units: ByteUnits,
 ) {
     val palette = LocalEmberbytePalette.current
     val total = formatBytes(bytes, units)

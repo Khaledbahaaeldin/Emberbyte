@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -274,6 +275,7 @@ fun ThemeGalleryContent(
                         wifiBytes = 1_200_000_000L,
                         mobileColor = palette.danger,
                         wifiColor = palette.primary,
+                        units = ByteUnits.DECIMAL,
                     )
                 }
 

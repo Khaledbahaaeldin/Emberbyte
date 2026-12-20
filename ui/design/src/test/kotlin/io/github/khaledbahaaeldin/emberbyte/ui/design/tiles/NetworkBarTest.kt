@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.tiles
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ class NetworkBarTest {
                         wifiBytes = 1_000_000_000L,
                         mobileColor = Color.Magenta,
                         wifiColor = Color.Cyan,
+                        units = ByteUnits.DECIMAL,
                     )
                 }
             }
@@ -53,6 +55,7 @@ class NetworkBarTest {
                         wifiBytes = 1_000_000_000L,
                         mobileColor = Color.Magenta,
                         wifiColor = Color.Cyan,
+                        units = ByteUnits.DECIMAL,
                     )
                 }
             }
@@ -71,10 +74,30 @@ class NetworkBarTest {
                         wifiBytes = 1_300_000_000L,
                         mobileColor = Color.Magenta,
                         wifiColor = Color.Cyan,
+                        units = ByteUnits.DECIMAL,
                     )
                 }
             }
         }
         rule.onNodeWithContentDescription("Mobile 43 kilobytes, Wi-Fi 1.3 gigabytes").assertExists()
+    }
+
+    @Test
+    fun network_bar_speaks_the_unit_system_it_is_given() {
+        rule.setContent {
+            EmberbyteTheme(EmberbyteThemeSpec.Default) {
+                Box(Modifier.width(200.dp)) {
+                    NetworkBar(
+                        mobileBytes = 0L,
+                        wifiBytes = 3_221_225_472L,
+                        mobileColor = Color.Magenta,
+                        wifiColor = Color.Cyan,
+                        units = ByteUnits.BINARY,
+                    )
+                }
+            }
+        }
+        rule.onNodeWithContentDescription("Mobile", substring = true).assertExists()
+        rule.onNodeWithContentDescription("Wi-Fi 3 gibibytes", substring = true).assertExists()
     }
 }

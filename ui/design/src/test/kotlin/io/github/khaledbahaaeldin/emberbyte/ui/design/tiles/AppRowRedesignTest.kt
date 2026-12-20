@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.tiles
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -50,6 +51,7 @@ class AppRowRedesignTest {
                     fraction = 0.43f,
                     mobileBytes = 800_000_000L,
                     wifiBytes = 400_000_000L,
+                    units = ByteUnits.DECIMAL,
                     onClick = { clicked = true },
                 )
             }
@@ -74,6 +76,7 @@ class AppRowRedesignTest {
                     fraction = 0.2f,
                     mobileBytes = 300_000_000L,
                     wifiBytes = 200_000_000L,
+                    units = ByteUnits.DECIMAL,
                     onClick = {},
                 )
             }
@@ -96,6 +99,7 @@ class AppRowRedesignTest {
                         fraction = 0.0001f,
                         mobileBytes = 500L,
                         wifiBytes = 500L,
+                        units = ByteUnits.DECIMAL,
                         onClick = {},
                     )
                 }
