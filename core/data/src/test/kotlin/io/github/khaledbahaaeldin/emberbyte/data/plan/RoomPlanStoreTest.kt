@@ -65,6 +65,30 @@ class RoomPlanStoreTest : PlanStoreContractTest() {
         assertEquals(2, db.planDao().observePlans().first().size)
     }
 
+    private fun warnings() = org.robolectric.shadows.ShadowLog.getLogs().filter { it.type == android.util.Log.WARN }.map { it.msg }
+
+    @Test fun an_unreadable_scope_is_logged_with_the_plan_id_and_column_and_the_row_stays() = runBlocking {
+        val db = db()
+        val store = RoomPlanStore(db)
+        val id = db.planDao().putPlan(
+            PlanEntity(name = "Odd", subscriptionId = null, capBytes = 1, cycleJson = PlanJson.cycleToJson(cycle), rolloverJson = PlanJson.rolloverToJson(Rollover.None), archived = false, scopeMode = "SOMETHING_NEW"),
+        )
+        assertEquals(emptyList<String>(), store.observePlans().first().map { it.name })
+        assertEquals(1, db.planDao().observePlans().first().size)
+        assertTrue(warnings().toString(), warnings().any { "$id" in it && "scopeMode" in it })
+    }
+
+    @Test fun unreadable_counted_hours_are_logged_with_the_plan_id_and_column_and_the_row_stays() = runBlocking {
+        val db = db()
+        val store = RoomPlanStore(db)
+        val id = db.planDao().putPlan(
+            PlanEntity(name = "Odd hours", subscriptionId = null, capBytes = 1, cycleJson = PlanJson.cycleToJson(cycle), rolloverJson = PlanJson.rolloverToJson(Rollover.None), archived = false, hoursJson = "not json"),
+        )
+        assertEquals(emptyList<String>(), store.observePlans().first().map { it.name })
+        assertEquals(1, db.planDao().observePlans().first().size)
+        assertTrue(warnings().toString(), warnings().any { "$id" in it && "hoursJson" in it })
+    }
+
     @Test fun a_plan_row_with_unreadable_json_is_skipped_instead_of_breaking_the_flow() = runBlocking {
         val db = db()
         val store = RoomPlanStore(db)
