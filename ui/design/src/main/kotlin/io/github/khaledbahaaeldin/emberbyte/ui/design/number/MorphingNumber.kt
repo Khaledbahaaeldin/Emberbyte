@@ -258,9 +258,11 @@ fun MorphingNumber(
             if (unit.isNotEmpty()) {
                 Text(
                     text = if (unit.startsWith(" ") || unit.startsWith("/")) unit else " $unit",
-                    modifier = Modifier.clearAndSetSemantics { },
+                    modifier = Modifier.testTag("morphing_unit").clearAndSetSemantics { },
                     style = unitStyle ?: style,
                     color = color,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }

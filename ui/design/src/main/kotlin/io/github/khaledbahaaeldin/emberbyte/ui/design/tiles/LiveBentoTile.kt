@@ -260,7 +260,6 @@ fun LiveBentoTile(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text("⇅", style = EmberbyteType.grotesk(BentoType.Sub, 600), color = secondary)
                         Text(
                             text = "${if (dir == LiveDirection.Upload) "↓" else "↑"} ${other.value} ${other.unit}/s",
                             style = EmberbyteType.grotesk(BentoType.Sub, 600),

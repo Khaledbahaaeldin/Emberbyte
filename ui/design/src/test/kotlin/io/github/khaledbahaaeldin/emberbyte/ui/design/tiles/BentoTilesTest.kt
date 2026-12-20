@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
@@ -62,6 +63,7 @@ class BentoTilesTest {
         direction: () -> LiveDirection = { LiveDirection.Download },
         onToggle: () -> Unit = {},
         playEntrance: Boolean = false,
+        width: Dp = 170.dp,
     ) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
@@ -79,7 +81,7 @@ class BentoTilesTest {
                         units = ByteUnits.DECIMAL,
                         direction = direction(),
                         onToggle = onToggle,
-                        modifier = Modifier.width(170.dp),
+                        modifier = Modifier.width(width),
                         playEntrance = playEntrance,
                     )
                 }
@@ -273,7 +275,6 @@ class BentoTilesTest {
     fun live_tile_shows_the_other_direction_in_the_chip() {
         setLive()
         rule.mainClock.advanceTimeBy(50)
-        rule.onAllNodesWithText("⇅", useUnmergedTree = true).assertCountIs(1)
         rule.onAllNodesWithText("↑ 70.0 KB/s", useUnmergedTree = true).assertCountIs(1)
     }
 
@@ -370,6 +371,26 @@ class BentoTilesTest {
         assertEquals(180f, config("live_bento_tile")[LiveArrowRotationKey], 0.01f)
         assertEquals(1f, config("live_bento_tile")[LiveTraceMorphKey], 0.01f)
         rule.onAllNodesWithText("Download", useUnmergedTree = true).assertCountIs(0)
+    }
+
+    @Test
+    fun speed_unit_stays_on_one_line_at_360dp_and_font_scale_1_3() {
+        // Two tiles side by side on a 360 dp phone with 16 dp margins and a 12 dp gap are 158 dp wide each.
+        setLive(fontScale = 1.3f, width = 158.dp)
+        rule.mainClock.advanceTimeBy(50)
+        val unit = rule.onNodeWithTag("morphing_unit", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        // The unit is 15 sp at 1.3x: one line is about 20 dp high plus line spacing, two lines would be 40 dp or more.
+        assertTrue("unit wrapped onto two lines: ${unit.bottom - unit.top}", unit.bottom - unit.top < 30.dp)
+        val tile = rule.onNodeWithTag("live_bento_tile", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("unit runs past the tile padding: ${unit.right} of ${tile.right}", unit.right <= tile.right - 16.dp + 0.5.dp)
+    }
+
+    @Test
+    fun live_tile_shows_a_single_arrow_in_the_other_direction_chip() {
+        setLive(fontScale = 1.3f, width = 158.dp)
+        rule.mainClock.advanceTimeBy(50)
+        rule.onAllNodesWithText("⇅", substring = true, useUnmergedTree = true).assertCountIs(0)
+        rule.onAllNodesWithText("↑", substring = true, useUnmergedTree = true).assertCountIs(1)
     }
 
     @Test
