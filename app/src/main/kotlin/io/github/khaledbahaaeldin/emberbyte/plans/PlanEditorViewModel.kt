@@ -212,6 +212,8 @@ class PlanEditorViewModel(
                 enteredAmount = enteredAmt,
                 enteredUnit = enteredU,
                 pinned = plan.pinned,
+                scope = plan.scope,
+                countedHours = plan.countedHours,
             )
             loadedForm = form
             _state.update { it.copy(form = form, loading = false, whatIf = initialWhatIf, isDirty = false) }
@@ -450,7 +452,7 @@ class PlanEditorViewModel(
                 RolloverKind.Full -> Rollover.Full
                 RolloverKind.Capped -> bytesOf(form.rolloverCapText, form.rolloverCapUnit, system)?.let { Rollover.Capped(it) } ?: Rollover.None
             }
-            val lenientPlan = Plan(currentPlanId, form.name, form.subscriptionId, lenientCap, lenientCycle, lenientRollover, archived = false)
+            val lenientPlan = Plan(currentPlanId, form.name, form.subscriptionId, lenientCap, lenientCycle, lenientRollover, archived = false, scope = form.scope, countedHours = form.countedHours)
             val lenientAddOns = form.addOns.map { d ->
                 val bytes = bytesOf(d.amountText, d.unit, system) ?: 1L
                 AddOn(d.id, currentPlanId, d.label, bytes, d.validFrom.atStartOfDay(zone).toInstant(), d.validUntil.plusDays(1).atStartOfDay(zone).toInstant())

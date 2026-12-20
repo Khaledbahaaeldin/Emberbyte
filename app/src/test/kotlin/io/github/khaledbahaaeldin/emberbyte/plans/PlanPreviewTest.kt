@@ -41,6 +41,17 @@ class PlanPreviewTest {
     }
 
     @Test
+    fun preview_of_a_scoped_form_counts_only_its_apps() {
+        val perApp = usage + UsageSlice(Instant.parse("2026-11-10T00:00:00Z"), Instant.parse("2026-11-10T02:00:00Z"), "com.video", 1_000_000_000L)
+        val form = PlanEditorForm(
+            name = "No video", capText = "10", capUnit = CapUnit.GB, dayOfMonth = 1,
+            scope = io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope(io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode.EXCEPT, setOf("com.video")),
+        )
+        assertEquals(4_000_000_000L, previewFor(form, perApp, now, zone)!!.state.usedBytes)
+        assertEquals(5_000_000_000L, previewFor(form.copy(scope = io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope()), perApp, now, zone)!!.state.usedBytes)
+    }
+
+    @Test
     fun preview_uses_the_entered_first_cycle_number() {
         val form = PlanEditorForm(
             name = "Home",

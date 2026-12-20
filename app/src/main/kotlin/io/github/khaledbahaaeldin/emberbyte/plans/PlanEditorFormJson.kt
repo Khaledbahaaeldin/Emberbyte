@@ -1,5 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -66,6 +69,18 @@ internal object PlanEditorFormJson {
         }
         root.put("alertThresholds", thresholdsArray)
 
+        // Optional keys: only a plan that restricts something has them, and a form saved before they existed decodes as ALL.
+        if (form.scope.mode != AppScopeMode.ALL) {
+            root.put("scope", JSONObject().put("mode", form.scope.mode.name).put("packages", JSONArray(form.scope.packages.sorted())))
+        }
+        form.countedHours?.let { hours ->
+            root.put(
+                "countedHours",
+                JSONObject().put("days", JSONArray(hours.days.sorted().map { it.name }))
+                    .put("start", hours.start.toString()).put("end", hours.end.toString()),
+            )
+        }
+
         return root.toString()
     }
 
@@ -130,6 +145,19 @@ internal object PlanEditorFormJson {
                 alertThresholds.add(thresholdsArray.getInt(i))
             }
 
+            val scope = root.optJSONObject("scope")?.let { o ->
+                val packages = o.optJSONArray("packages") ?: JSONArray()
+                AppScope(AppScopeMode.valueOf(o.getString("mode")), (0 until packages.length()).map { packages.getString(it) }.toSet())
+            } ?: AppScope()
+            val countedHours = root.optJSONObject("countedHours")?.let { o ->
+                val days = o.getJSONArray("days")
+                CountedHours(
+                    (0 until days.length()).map { DayOfWeek.valueOf(days.getString(it)) }.toSet(),
+                    LocalTime.parse(o.getString("start")),
+                    LocalTime.parse(o.getString("end")),
+                )
+            }
+
             PlanEditorForm(
                 name = name,
                 subscriptionId = subscriptionId,
@@ -146,6 +174,8 @@ internal object PlanEditorFormJson {
                 addOns = addOns,
                 freeRules = freeRules,
                 alertThresholds = alertThresholds,
+                scope = scope,
+                countedHours = countedHours,
             )
         } catch (_: Exception) {
             null

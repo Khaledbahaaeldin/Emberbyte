@@ -66,6 +66,18 @@ class PlanEditorFormJsonTest {
     }
 
     @Test
+    fun scope_and_counted_hours_survive_the_roundtrip_and_a_plain_form_has_neither() {
+        val scoped = PlanEditorForm(
+            name = "Day",
+            scope = io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope(io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode.EXCEPT, setOf("com.a", "com.b")),
+            countedHours = io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours(setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY), LocalTime.of(5, 0), LocalTime.MIDNIGHT),
+        )
+        assertEquals(scoped, PlanEditorFormJson.decode(PlanEditorFormJson.encode(scoped)))
+        val plain = PlanEditorForm(name = "Plain")
+        assertEquals(plain, PlanEditorFormJson.decode(PlanEditorFormJson.encode(plain)))
+    }
+
+    @Test
     fun decode_handles_null_subscription_and_package_name() {
         val form = PlanEditorForm(
             name = "Default SIM",

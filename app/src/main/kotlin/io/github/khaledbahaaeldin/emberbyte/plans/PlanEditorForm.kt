@@ -1,6 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FirstCycle
 import io.github.khaledbahaaeldin.emberbyte.plans.flow.FirstCycleChoice
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
@@ -53,6 +55,9 @@ data class PlanEditorForm(
     val enteredAmount: String = "",
     val enteredUnit: CapUnit = CapUnit.GB,
     val pinned: Boolean = false,
+    /** Not editable yet (A3 adds the controls); carried from the stored plan so saving never resets it to ALL. */
+    val scope: AppScope = AppScope(),
+    val countedHours: CountedHours? = null,
 )
 
 data class SimOptionUi(val subscriptionId: Int?, val label: String)

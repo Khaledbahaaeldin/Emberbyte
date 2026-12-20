@@ -53,6 +53,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
+import java.time.DayOfWeek
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -165,6 +169,33 @@ class PlanEditorViewModelTest {
         assertEquals("New", plans.observePlans().first().single().name)
         assertEquals(listOf(50), alerts.observeRules(id).first().map { it.thresholdPercent })       // 90 removed, 50 added
         job.cancel()
+    }
+
+    @Test fun renaming_a_scoped_plan_keeps_its_scope_and_counted_hours() = runTest(dispatcher) {
+        val scope = AppScope(AppScopeMode.EXCEPT, setOf("com.video"))
+        val hours = CountedHours(setOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY), LocalTime.of(5, 0), LocalTime.MIDNIGHT)
+        val stored = Plan(0, "Day data", null, 7_500_000_000L, Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC), Rollover.None, scope = scope, countedHours = hours)
+        val id = (plans.upsertPlan(stored) as Outcome.Success).value
+        val vm = vm(id); val job = started(vm)
+        vm.onEvent(PlanEditorEvent.SetName("Daytime")); vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        val saved = plans.observePlans().first().single()
+        assertEquals("Daytime", saved.name)
+        assertEquals(scope, saved.scope)
+        assertEquals(hours, saved.countedHours)
+        job.cancel()
+    }
+
+    @Test fun a_scoped_plan_survives_a_restored_editor_too() = runTest(dispatcher) {
+        val scope = AppScope(AppScopeMode.ONLY, setOf("com.video"))
+        val id = (plans.upsertPlan(Plan(0, "Video", null, 5_000_000_000L, Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC), Rollover.None, scope = scope)) as Outcome.Success).value
+        val handle = SavedStateHandle()
+        val vm1 = vm(id, handle); val job1 = started(vm1)
+        vm1.onEvent(PlanEditorEvent.SetName("Edited"))     // the unsaved form is now stored in the handle
+        job1.cancel()
+        val vm2 = vm(id, handle); val job2 = started(vm2)
+        vm2.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        assertEquals(scope, plans.observePlans().first().single().scope)
+        job2.cancel()
     }
 
     @Test fun a_missing_plan_id_is_reported() = runTest(dispatcher) {

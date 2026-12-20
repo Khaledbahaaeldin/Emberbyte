@@ -2,6 +2,9 @@ package io.github.khaledbahaaeldin.emberbyte.plans
 
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FreeRule
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
@@ -17,6 +20,17 @@ import org.junit.Test
 class PlanEditorMappingTest {
     private val zone = ZoneId.of("Africa/Cairo")
     private val goodForm = PlanEditorForm(name = "Main", capText = "10", capUnit = CapUnit.GB)
+
+    @Test fun a_form_carries_its_scope_and_counted_hours_into_the_plan() {
+        val scope = AppScope(AppScopeMode.EXCEPT, setOf("com.video"))
+        val hours = CountedHours(setOf(DayOfWeek.SUNDAY), LocalTime.of(22, 0), LocalTime.of(6, 0))
+        val ok = goodForm.copy(scope = scope, countedHours = hours).toDomain(1, zone, UnitSystem.DECIMAL, false) as FormResult.Ok
+        assertEquals(scope, ok.plan.scope)
+        assertEquals(hours, ok.plan.countedHours)
+        val plain = goodForm.toDomain(1, zone, UnitSystem.DECIMAL, false) as FormResult.Ok
+        assertEquals(AppScope(), plain.plan.scope)
+        assertNull(plain.plan.countedHours)
+    }
 
     @Test fun text_converts_to_bytes_in_the_chosen_unit_system() {
         assertEquals(10_000_000_000L, bytesOf("10", CapUnit.GB, UnitSystem.DECIMAL))
