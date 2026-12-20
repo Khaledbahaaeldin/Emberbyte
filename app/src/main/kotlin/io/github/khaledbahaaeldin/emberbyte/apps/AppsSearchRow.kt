@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -56,9 +58,14 @@ internal fun AppsSearchRow(
     val palette = LocalEmberbytePalette.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val largeText = LocalDensity.current.fontScale > 1.15f
     val fieldShape = if (focused) AppsShapes.SearchFieldFocused else AppsShapes.SearchField
 
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         TextField(
             value = query,
             onValueChange = onQueryChange,
@@ -86,7 +93,8 @@ internal fun AppsSearchRow(
             ),
             modifier = Modifier
                 .weight(1f)
-                .height(56.dp)
+                // Exactly 56 dp at normal text size; with larger text the field may grow so its line is not squeezed.
+                .then(if (largeText) Modifier.heightIn(min = 56.dp) else Modifier.height(56.dp))
                 .then(if (focused) Modifier.border(2.5.dp, palette.primary, fieldShape) else Modifier)
                 .testTag("apps_search_field"),
         )

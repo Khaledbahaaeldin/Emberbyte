@@ -152,7 +152,7 @@ fun FrontPlanCard(
                         text = model.name,
                         style = MaterialTheme.typography.titleLargeEmphasized,
                         color = palette.text,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
