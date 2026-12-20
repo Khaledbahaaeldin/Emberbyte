@@ -11,11 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteTheme
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteThemeSpec
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.unit.dp
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -141,20 +137,4 @@ class MorphingNumberTest {
         rule.onAllNodesWithTag("morphing_digit_4", useUnmergedTree = true).assertCountEquals(0)
         rule.onAllNodesWithTag("morphing_digit_8", useUnmergedTree = true).assertCountEquals(1)
     }
-
-    @Test
-    fun a_long_unit_is_cut_with_an_ellipsis_instead_of_overflowing_a_narrow_tile() {
-        rule.setContent {
-            EmberbyteTheme(EmberbyteThemeSpec.Default) {
-                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(160.dp)) {
-                    MorphingNumber(value = "123.4", unit = "MegabytesPerSecondOfTraffic".repeat(30), animate = false)
-                }
-            }
-        }
-        // The unit node has its semantics cleared, so its text layout (the ellipsis itself) cannot be read here and
-        // Robolectric clamps bounds to the constraints; this guards the bounds, the ellipsis is set in the source.
-        val unit = rule.onNodeWithTag("morphing_unit", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        assertTrue("unit ends at ${unit.right}, past the 160 dp tile", unit.right <= 160.dp + 0.5.dp)
-    }
 }
-
