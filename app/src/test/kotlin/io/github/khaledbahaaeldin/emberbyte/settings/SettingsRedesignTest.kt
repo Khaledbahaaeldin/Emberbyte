@@ -223,6 +223,28 @@ class SettingsRedesignTest {
     }
 
     @Test
+    fun the_csv_export_row_says_hourly_because_the_file_has_one_row_per_hour() {
+        setContent {
+            DataBackupContent(
+                settings = Settings(),
+                storage = null,
+                dataState = DataUiState(),
+                isDark = true,
+                clock = fixedClock,
+                selectedRange = ExportRange.LAST_30_DAYS,
+                onBack = {},
+                onSelectRange = {},
+                onExportCsv = {},
+                onExportJson = {},
+                onOpenBackupSheet = {},
+                onPickRestoreFile = {},
+            )
+        }
+        rule.onNodeWithText("Hourly per-app usage table").assertIsDisplayed()
+        rule.onNodeWithText("Daily and per-app usage table").assertDoesNotExist()
+    }
+
+    @Test
     fun backup_sheet_blocks_short_passphrases_and_shows_strength() {
         setContent {
             BackupPassphraseSheetBody(

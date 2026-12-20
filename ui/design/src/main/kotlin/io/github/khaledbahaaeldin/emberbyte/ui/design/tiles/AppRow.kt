@@ -175,8 +175,8 @@ fun AppRow(
                     NetworkBar(
                         mobileBytes = mobileBytes,
                         wifiBytes = wifiBytes,
-                        mobileColor = palette.primary,
-                        wifiColor = palette.accent,
+                        mobileColor = palette.accent,
+                        wifiColor = palette.primary,
                         height = 6.dp,
                         units = units,
                     )

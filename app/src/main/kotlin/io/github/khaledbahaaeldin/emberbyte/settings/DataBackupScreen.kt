@@ -310,7 +310,7 @@ internal fun DataBackupContent(
                 SettingsUniformRow(
                     icon = Icons.Rounded.TableChart,
                     title = "Export CSV",
-                    subtitle = "Daily and per-app usage table",
+                    subtitle = "Hourly per-app usage table",
                     highlighted = highlightKey == "export_csv",
                     onClick = onExportCsv,
                     modifier = Modifier.testTag("export_csv_row"),

@@ -175,8 +175,8 @@ fun NetworkBentoTile(
             SplitBar(
                 mobileBytes = mobileBytes,
                 wifiBytes = wifiBytes,
-                mobileColor = palette.primary,
-                wifiColor = palette.accent,
+                mobileColor = palette.accent,
+                wifiColor = palette.primary,
                 modifier = Modifier.fillMaxWidth().height(14.dp),
             )
             ForceLtr {
