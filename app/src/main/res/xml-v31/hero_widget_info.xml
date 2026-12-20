@@ -9,4 +9,5 @@
     android:description="@string/widget_hero_description"
     android:previewLayout="@layout/widget_preview_today"
     android:initialLayout="@layout/glance_default_loading_layout"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="hide_from_picker" />

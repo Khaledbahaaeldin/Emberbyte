@@ -33,4 +33,25 @@ class WidgetManifestTest {
         val bentoReceiver = receivers.find { it.activityInfo.name == "${context.packageName}.widget.BentoWidgetReceiver" }
         assertTrue(bentoReceiver?.activityInfo?.exported == true)
     }
+
+    @Test fun legacy_hero_provider_is_hidden_from_the_picker_but_still_declared() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val parser = context.resources.getXml(io.github.khaledbahaaeldin.emberbyte.R.xml.hero_widget_info)
+        var features: String? = null
+        var seen = emptyList<String>()
+        while (parser.eventType != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == org.xmlpull.v1.XmlPullParser.START_TAG && parser.name == "appwidget-provider") {
+                seen = (0 until parser.attributeCount).map { parser.getAttributeName(it) + "=" + parser.getAttributeValue(it) }
+                for (i in 0 until parser.attributeCount) {
+                    if (parser.getAttributeName(i) == "widgetFeatures") features = parser.getAttributeValue(i)
+                }
+            }
+            parser.next()
+        }
+        assertTrue("widgetFeatures was $features, attrs=$seen", features?.contains("hide_from_picker") == true || features == "2" || features == "0x2")
+        // The receiver must stay declared: removing it would make already placed widgets disappear.
+        val intent = Intent("android.appwidget.action.APPWIDGET_UPDATE").setPackage(context.packageName)
+        val names = context.packageManager.queryBroadcastReceivers(intent, 0).map { it.activityInfo.name }
+        assertTrue(names.contains("${context.packageName}.widget.HeroWidgetReceiver"))
+    }
 }
