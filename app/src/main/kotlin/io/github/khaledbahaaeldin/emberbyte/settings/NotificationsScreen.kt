@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
+import io.github.khaledbahaaeldin.emberbyte.sampler.NotificationChannels
 import io.github.khaledbahaaeldin.emberbyte.settings.hub.SettingsPageBanner
 import io.github.khaledbahaaeldin.emberbyte.settings.hub.SettingsUniformGroup
 import io.github.khaledbahaaeldin.emberbyte.settings.hub.SettingsUniformRow
@@ -146,6 +147,22 @@ internal fun NotificationsContent(
                             onCheckedChange = onToggleSpeed,
                             enabled = settings.liveNotificationEnabled,
                             modifier = Modifier.testTag("notif_speed_switch"),
+                        )
+                    },
+                )
+                SettingsUniformRow(
+                    icon = Icons.Rounded.NotificationsActive,
+                    title = "Hide the status bar notification",
+                    subtitle = "Android requires it while Emberbyte measures. Hiding it does not stop measuring.",
+                    highlighted = highlightKey == "hide_notification",
+                    onClick = {
+                        runCatching { context.startActivity(NotificationChannels.liveChannelSettingsIntent(context)) }
+                    },
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            tint = palette.muted,
                         )
                     },
                 )

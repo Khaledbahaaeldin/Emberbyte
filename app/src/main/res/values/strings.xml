@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Emberbyte</string>
     <string name="channel_live_name">Live usage</string>
-    <string name="channel_live_description">Today\'s data usage and your current speed</string>
+    <string name="channel_live_description">Android requires this notification while Emberbyte measures your data. You can hide it here and Emberbyte keeps measuring.</string>
     <string name="notification_measuring">Measuring data usage</string>
     <string name="fgs_subtype">Continuously reads local network traffic counters to show data usage and live speed</string>
     <string name="channel_status_name">Status</string>
