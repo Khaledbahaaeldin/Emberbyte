@@ -136,6 +136,33 @@ class BackupCompatibilityTest {
         Unit
     }
 
+    private fun restoreWithExtraPlanKeys(extra: String): Outcome<*> {
+        val plan = plainPlanJson(1, "A").trimEnd().removeSuffix("}") + ", $extra}"
+        val payload = """{"contractVersion": 2, "exportedAt": "2026-10-18T12:00:00Z", "plans": [$plan], "appBudgets": [], "usageHourly": []}"""
+        val sealed = BackupCodec.seal(gzip(payload.toByteArray()), "passphrase123".toCharArray(), fast)
+        return runBlocking { service().restoreBackup(ByteArrayInputStream(sealed), "passphrase123".toCharArray()) }
+    }
+
+    private fun assertDamaged(extra: String) {
+        val result = restoreWithExtraPlanKeys(extra)
+        assertTrue("expected a failure for $extra, got $result", result is Outcome.Failure)
+        assertEquals("file", ((result as Outcome.Failure).error as EmberbyteError.Invalid).field)
+        assertTrue("nothing may be restored for $extra", runBlocking { RoomPlanStore(db).observePlans().first() }.isEmpty())
+    }
+
+    @Test
+    fun a_scope_or_counted_hours_key_that_is_not_an_object_is_a_damaged_file_not_an_ALL_plan() {
+        listOf("\"scope\"", "\"countedHours\"").forEach { key ->
+            listOf("\"text\"", "[]", "null", "5", "true").forEach { shape -> assertDamaged("$key: $shape") }
+        }
+    }
+
+    @Test
+    fun a_well_formed_scope_still_restores_after_the_stricter_checks() {
+        val result = restoreWithExtraPlanKeys("\"scope\": {\"mode\": \"ONLY\", \"packages\": [\"com.a\"]}")
+        assertTrue("$result", result is Outcome.Success)
+    }
+
     @Test
     fun version_3_is_rejected_with_invalid_file_and_an_update_message() = runBlocking {
         val payload = """

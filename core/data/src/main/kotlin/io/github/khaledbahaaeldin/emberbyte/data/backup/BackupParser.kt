@@ -147,8 +147,9 @@ object BackupParser {
             FirstCycle.PhoneRecord
         }
         // Both keys are optional: a backup from 1.0.x has neither, and a plan that counts everything is written without them.
-        val scope = obj.optJSONObject("scope")?.let { PlanJson.scopeFromJson(it) } ?: AppScope()
-        val countedHours = obj.optJSONObject("countedHours")?.let { PlanJson.hoursFromJson(it) }
+        // Absent means "everything"; present but not an object is a damaged file, never silently ALL.
+        val scope = optionalObject(obj, "scope")?.let { PlanJson.scopeFromJson(it) } ?: AppScope()
+        val countedHours = optionalObject(obj, "countedHours")?.let { PlanJson.hoursFromJson(it) }
         val plan = Plan(id, name, subId, capBytes, cycle, rollover, archived, firstCycle, pinned, scope, countedHours)
 
         val addOns = mutableListOf<AddOn>()
@@ -202,6 +203,11 @@ object BackupParser {
         }
 
         return RestoredPlan(plan, addOns, freeRules, alertRules)
+    }
+
+    private fun optionalObject(obj: JSONObject, key: String): JSONObject? {
+        if (!obj.has(key)) return null
+        return obj.opt(key) as? JSONObject ?: throw BackupFormatException("file", "The backup is damaged")
     }
 
     private fun readBudgets(reader: JsonReader, budgets: MutableList<AppBudget>) {
