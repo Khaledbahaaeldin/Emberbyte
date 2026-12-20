@@ -1,11 +1,16 @@
 package io.github.khaledbahaaeldin.emberbyte.data.plan
 
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Rollover
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** JSON shapes of contract section 7; also what the M4 export will write. Throws on anything unreadable. */
@@ -32,6 +37,39 @@ internal object PlanJson {
             "everyNDays" -> Cycle.EveryNDays(o.getInt("days"), LocalDate.parse(o.getString("anchor")), time, zone)
             else -> throw IllegalArgumentException("Unknown cycle type $type")
         }
+    }
+
+    /** `{"mode":"ONLY","packages":[...]}`; a plan that counts every app has no scope object at all. */
+    fun scopeToJson(scope: AppScope): JSONObject =
+        JSONObject().put("mode", scope.mode.name).put("packages", JSONArray(scope.packages.sorted()))
+
+    fun scopeFromJson(o: JSONObject): AppScope {
+        val mode = AppScopeMode.valueOf(o.getString("mode"))
+        val array = o.optJSONArray("packages") ?: JSONArray()
+        return AppScope(mode, (0 until array.length()).map { array.getString(it) }.toSet())
+    }
+
+    /** The two stored columns of a scope: the mode and the package list (null when there are none). */
+    fun packagesToJson(packages: Set<String>): String? = if (packages.isEmpty()) null else JSONArray(packages.sorted()).toString()
+
+    fun packagesFromJson(json: String?): Set<String> {
+        if (json == null) return emptySet()
+        val array = JSONArray(json)
+        return (0 until array.length()).map { array.getString(it) }.toSet()
+    }
+
+    /** `{"days":["MONDAY",...],"start":"05:00","end":"00:00"}`. */
+    fun hoursToJson(hours: CountedHours): JSONObject =
+        JSONObject().put("days", JSONArray(hours.days.sorted().map { it.name }))
+            .put("start", hours.start.format(TIME)).put("end", hours.end.format(TIME))
+
+    fun hoursFromJson(o: JSONObject): CountedHours {
+        val days = o.getJSONArray("days")
+        return CountedHours(
+            (0 until days.length()).map { DayOfWeek.valueOf(days.getString(it)) }.toSet(),
+            LocalTime.parse(o.getString("start")),
+            LocalTime.parse(o.getString("end")),
+        )
     }
 
     fun rolloverToJson(rollover: Rollover): String = when (rollover) {

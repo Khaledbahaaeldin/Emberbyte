@@ -1,6 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.data.plan
 
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.EmberbyteError
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FreeRule
@@ -20,6 +23,24 @@ class PlanValidationTest {
     private fun field(p: Plan) = PlanValidation.plan(p)?.field
 
     @Test fun a_good_plan_passes() = assertNull(PlanValidation.plan(ok))
+
+    // Rule chosen: ONLY and EXCEPT both need at least one app (an EXCEPT with no apps would be ALL in disguise).
+    @Test fun only_and_except_need_at_least_one_app() {
+        assertEquals("scope.packages", field(ok.copy(scope = AppScope(AppScopeMode.ONLY, emptySet()))))
+        assertEquals("scope.packages", field(ok.copy(scope = AppScope(AppScopeMode.EXCEPT, emptySet()))))
+        assertNull(PlanValidation.plan(ok.copy(scope = AppScope(AppScopeMode.ONLY, setOf("com.video")))))
+        assertNull(PlanValidation.plan(ok.copy(scope = AppScope(AppScopeMode.EXCEPT, setOf("com.video")))))
+        assertNull(PlanValidation.plan(ok.copy(scope = AppScope(AppScopeMode.ALL, emptySet()))))
+    }
+
+    @Test fun counted_hours_need_a_day_and_different_start_and_end() {
+        val day = setOf(DayOfWeek.MONDAY)
+        assertEquals("countedHours.days", field(ok.copy(countedHours = CountedHours(emptySet(), LocalTime.of(5, 0), LocalTime.of(0, 0)))))
+        assertEquals("countedHours.time", field(ok.copy(countedHours = CountedHours(day, LocalTime.of(5, 0), LocalTime.of(5, 0)))))
+        assertNull(PlanValidation.plan(ok.copy(countedHours = CountedHours(day, LocalTime.of(5, 0), LocalTime.of(0, 0)))))   // 05:00 to midnight
+        assertNull(PlanValidation.plan(ok.copy(countedHours = CountedHours(day, LocalTime.of(0, 0), LocalTime.of(5, 0)))))
+        assertNull(PlanValidation.plan(ok.copy(countedHours = CountedHours(day, LocalTime.of(22, 0), LocalTime.of(6, 0)))))   // crosses midnight
+    }
 
     @Test fun each_bad_field_is_named() {
         assertEquals("name", field(ok.copy(name = "  ")))

@@ -38,3 +38,11 @@ val MIGRATION_3_4: Migration = object : Migration(3, 4) {
     }
 }
 
+/** Plans can count one set of apps and some hours. Every stored plan keeps counting everything, in every hour. */
+val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `plan` ADD COLUMN `scopeMode` TEXT NOT NULL DEFAULT 'ALL'")
+        db.execSQL("ALTER TABLE `plan` ADD COLUMN `scopePackages` TEXT")
+        db.execSQL("ALTER TABLE `plan` ADD COLUMN `hoursJson` TEXT")
+    }
+}

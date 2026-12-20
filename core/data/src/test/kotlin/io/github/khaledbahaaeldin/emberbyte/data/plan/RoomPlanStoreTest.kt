@@ -19,6 +19,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FreeRule
 import java.time.DayOfWeek
 import java.time.Instant
@@ -30,6 +33,37 @@ class RoomPlanStoreTest : PlanStoreContractTest() {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private fun db() = Room.inMemoryDatabaseBuilder(context, EmberbyteDatabase::class.java).allowMainThreadQueries().build()
     override fun createStore(): PlanStore = RoomPlanStore(db())
+
+    private val cycle = Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC)
+
+    @Test fun scope_and_counted_hours_survive_a_save_and_a_read() = runBlocking {
+        val store = RoomPlanStore(db())
+        val hours = CountedHours(setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY), LocalTime.of(22, 0), LocalTime.of(6, 0))
+        val scope = AppScope(AppScopeMode.EXCEPT, setOf("com.video", "com.chat"))
+        val id = store.upsertPlan(Plan(0, "Day", null, 7_500_000_000L, cycle, Rollover.None, scope = scope, countedHours = hours))
+        val read = store.plan(id)!!
+        assertEquals(scope, read.scope)
+        assertEquals(hours, read.countedHours)
+        assertEquals(read, store.observePlans().first().single())
+    }
+
+    @Test fun a_plain_plan_stays_ALL_with_no_hours_after_a_round_trip() = runBlocking {
+        val store = RoomPlanStore(db())
+        val id = store.upsertPlan(Plan(0, "Plain", null, 1, cycle, Rollover.None))
+        assertEquals(AppScope(), store.plan(id)!!.scope)
+        assertEquals(null, store.plan(id)!!.countedHours)
+    }
+
+    @Test fun a_row_with_an_unreadable_scope_is_skipped_but_stays_in_the_database() = runBlocking {
+        val db = db()
+        val store = RoomPlanStore(db)
+        store.upsertPlan(Plan(0, "Good", null, 1, cycle, Rollover.None))
+        db.planDao().putPlan(
+            PlanEntity(name = "Odd", subscriptionId = null, capBytes = 1, cycleJson = PlanJson.cycleToJson(cycle), rolloverJson = PlanJson.rolloverToJson(Rollover.None), archived = false, scopeMode = "SOMETHING_NEW"),
+        )
+        assertEquals(listOf("Good"), store.observePlans().first().map { it.name })
+        assertEquals(2, db.planDao().observePlans().first().size)
+    }
 
     @Test fun a_plan_row_with_unreadable_json_is_skipped_instead_of_breaking_the_flow() = runBlocking {
         val db = db()

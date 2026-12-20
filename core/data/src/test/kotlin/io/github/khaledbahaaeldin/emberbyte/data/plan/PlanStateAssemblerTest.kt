@@ -1,6 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.data.plan
 
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CoverageGap
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FreeRule
@@ -149,6 +152,43 @@ class PlanStateAssemblerTest {
         val h = PlanStateAssembler.history(plan(), listOf(video), now, r)
         val oct5 = h.single { it.date == LocalDate.of(2026, 10, 5) }
         assertEquals(650_000_000L, oct5.mobileBytes)
+    }
+
+    // The three plans of issue #17: the same SIM split by app and by hour.
+    private val youtube = AppScope(AppScopeMode.EXCEPT, setOf("com.youtube"))
+    private val everyDay = DayOfWeek.entries.toSet()
+    private fun scopedPlan(id: Long, name: String, cap: Long, scope: AppScope, hours: CountedHours?) =
+        Plan(id, name, null, cap, Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC), Rollover.None, scope = scope, countedHours = hours)
+    private val dayPlan = scopedPlan(1, "Day data", 7_500_000_000L, youtube, CountedHours(everyDay, LocalTime.of(5, 0), LocalTime.of(0, 0)))
+    private val nightPlan = scopedPlan(2, "Night data", 7_500_000_000L, youtube, CountedHours(everyDay, LocalTime.of(0, 0), LocalTime.of(5, 0)))
+    private val youtubePlan = scopedPlan(3, "YouTube data", 5_000_000_000L, AppScope(AppScopeMode.ONLY, setOf("com.youtube")), null)
+    private val seededMeta = listOf(AppMeta(10001, "com.youtube", "YouTube"), AppMeta(10002, "com.other", "Other"))
+    private fun seeded() = rows(
+        meta = seededMeta,
+        hourly = listOf(
+            // 10:00-12:00 is inside the day hours, 02:00-04:00 inside the night hours.
+            HourlyUsage(Instant.parse("2026-10-10T10:00:00Z"), 10001, NetworkKind.MOBILE, 1, 1_000_000_000L, 0),
+            HourlyUsage(Instant.parse("2026-10-10T10:00:00Z"), 10002, NetworkKind.MOBILE, 1, 2_000_000_000L, 0),
+            HourlyUsage(Instant.parse("2026-10-10T02:00:00Z"), 10001, NetworkKind.MOBILE, 1, 400_000_000L, 0),
+            HourlyUsage(Instant.parse("2026-10-10T02:00:00Z"), 10002, NetworkKind.MOBILE, 1, 600_000_000L, 0),
+        ),
+    )
+
+    @Test fun the_three_plans_of_one_sim_each_count_their_own_share_of_the_same_traffic() {
+        val r = seeded()
+        assertEquals(2_000_000_000L, state(dayPlan, r).usedBytes)       // everything but YouTube, 05:00-24:00
+        assertEquals(600_000_000L, state(nightPlan, r).usedBytes)       // everything but YouTube, 00:00-05:00
+        assertEquals(1_400_000_000L, state(youtubePlan, r).usedBytes)   // YouTube only, all hours
+        assertEquals(4_000_000_000L, state(plan(), r).usedBytes)        // an unscoped plan still counts it all
+    }
+
+    @Test fun history_of_a_scoped_plan_leaves_out_other_apps_traffic() {
+        val r = seeded()
+        fun oct10(p: Plan) = PlanStateAssembler.history(p, emptyList(), now, r).single { it.date == LocalDate.of(2026, 10, 10) }.mobileBytes
+        assertEquals(1_400_000_000L, oct10(youtubePlan))   // not the 4 GB the phone moved that day
+        assertEquals(2_000_000_000L, oct10(dayPlan))
+        assertEquals(600_000_000L, oct10(nightPlan))
+        assertEquals(4_000_000_000L, oct10(plan()))
     }
 
     @Test fun rows_are_requested_from_before_the_history_and_the_previous_window() {

@@ -82,6 +82,60 @@ class BackupCompatibilityTest {
         }
     }
 
+    private fun plainPlanJson(id: Int, name: String) = """
+        {"id": $id, "name": "$name", "subscriptionId": null, "capBytes": 1000,
+         "cycle": {"type": "monthlyOnDay", "dayOfMonth": 1, "time": "00:00", "zone": "UTC"},
+         "rollover": {"type": "none"}, "archived": false, "pinned": false}
+    """.trimIndent()
+
+    @Test
+    fun a_1_0_3_shaped_backup_without_the_new_fields_restores_every_plan_as_ALL_with_no_hours() = runBlocking {
+        val payload = """{"contractVersion": 2, "exportedAt": "2026-10-18T12:00:00Z",
+            "plans": [${plainPlanJson(1, "A")}, ${plainPlanJson(2, "B")}], "appBudgets": [], "usageHourly": []}"""
+        val sealed = BackupCodec.seal(gzip(payload.toByteArray()), "passphrase123".toCharArray(), fast)
+        val result = service().restoreBackup(ByteArrayInputStream(sealed), "passphrase123".toCharArray())
+        assertTrue("$result", result is Outcome.Success)
+        val plans = RoomPlanStore(db).observePlans().first()
+        assertEquals(2, plans.size)
+        plans.forEach {
+            assertEquals(io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope(), it.scope)
+            assertEquals(null, it.countedHours)
+        }
+    }
+
+    @Test
+    fun the_v1_fixture_also_restores_as_ALL_with_no_hours() = runBlocking {
+        val stream: InputStream = javaClass.classLoader?.getResourceAsStream("backup_v1_with_plans.emberbyte")
+            ?: File("core/data/src/test/resources/backup_v1_with_plans.emberbyte").inputStream()
+        assertTrue(service().restoreBackup(stream, "test-passphrase".toCharArray()) is Outcome.Success)
+        RoomPlanStore(db).observePlans().first().forEach {
+            assertEquals(io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope(), it.scope)
+            assertEquals(null, it.countedHours)
+        }
+    }
+
+    @Test
+    fun a_backup_with_scoped_plans_still_reads_in_the_1_0_3_parser_without_a_crash() = runBlocking {
+        val cycle = io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle.MonthlyOnDay(1, java.time.LocalTime.MIDNIGHT, ZoneOffset.UTC)
+        val scoped = io.github.khaledbahaaeldin.emberbyte.engine.model.Plan(
+            1, "Video", null, 5_000_000_000L, cycle, io.github.khaledbahaaeldin.emberbyte.engine.model.Rollover.None,
+            scope = io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope(io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode.ONLY, setOf("com.video")),
+            countedHours = io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours(setOf(java.time.DayOfWeek.MONDAY), java.time.LocalTime.of(5, 0), java.time.LocalTime.of(0, 0)),
+        )
+        RoomPlanStore(db).savePlanWithChildren(scoped, emptyList(), emptyList(), emptySet())
+        val out = ByteArrayOutputStream()
+        assertTrue(service().createBackup(out, "passphrase123".toCharArray()) is Outcome.Success)
+        val json = java.util.zip.GZIPInputStream(ByteArrayInputStream(BackupCodec.open(out.toByteArray(), "passphrase123".toCharArray()))).readBytes()
+        assertTrue("the new keys are really in the file", String(json).contains("\"scope\""))
+
+        val parsed = Legacy103BackupParser.parse(ByteArrayInputStream(json))
+        assertEquals(2, parsed.contractVersion)
+        assertEquals(listOf("Video"), parsed.plans.map { it.plan.name })
+        assertEquals(5_000_000_000L, parsed.plans.single().plan.capBytes)
+        parsed.usage.toList()   // the rest of the stream must read as well
+        Unit
+    }
+
     @Test
     fun version_3_is_rejected_with_invalid_file_and_an_update_message() = runBlocking {
         val payload = """

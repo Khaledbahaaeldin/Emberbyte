@@ -187,4 +187,13 @@ class PlanScopeTest {
         assertFalse(state(plan(hours = hours), day).isApproximate)
         assertTrue(state(plan(), day, approximate = true).isApproximate)
     }
+
+    @Test fun used_bytes_of_a_day_window_is_what_the_plan_counts_there_and_isScoped_says_when_it_restricts() {
+        val exceptYoutube = plan(AppScope(AppScopeMode.EXCEPT, setOf(youtube)), CountedHours(allDays, LocalTime.of(5, 0), LocalTime.MIDNIGHT))
+        val window = io.github.khaledbahaaeldin.emberbyte.engine.model.CycleWindow(Instant.parse("2026-10-10T00:00:00Z"), Instant.parse("2026-10-11T00:00:00Z"))
+        assertEquals(19 * 600L, PlanCalculator.usedBytes(exceptYoutube, day, emptyList(), window))
+        assertEquals(24 * 1000L, PlanCalculator.usedBytes(plan(), day, emptyList(), window))
+        assertTrue(PlanCalculator.isScoped(exceptYoutube))
+        assertFalse(PlanCalculator.isScoped(plan()))
+    }
 }

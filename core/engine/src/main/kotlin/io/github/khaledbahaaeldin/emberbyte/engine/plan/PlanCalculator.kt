@@ -106,6 +106,13 @@ object PlanCalculator {
     fun freeBytes(plan: Plan, usage: List<UsageSlice>, freeRules: List<FreeRule>, window: CycleWindow): Long =
         measure(plan, usage, freeRules, window).free
 
+    /** What the plan counts inside [window] after its app scope, counted hours and free windows (never negative). */
+    fun usedBytes(plan: Plan, usage: List<UsageSlice>, freeRules: List<FreeRule>, window: CycleWindow): Long =
+        measure(plan, usage, freeRules, window).used
+
+    /** True when the plan counts something other than all mobile traffic in every hour. */
+    fun isScoped(plan: Plan): Boolean = PlanScope.isScoped(plan)
+
     /** A plan that counts everything in every hour keeps the original arithmetic; anything else goes through [PlanScope]. */
     private fun measure(plan: Plan, usage: List<UsageSlice>, freeRules: List<FreeRule>, window: CycleWindow): ScopedMeasure {
         if (PlanScope.isScoped(plan)) return PlanScope.measure(plan, usage, freeRules, window)

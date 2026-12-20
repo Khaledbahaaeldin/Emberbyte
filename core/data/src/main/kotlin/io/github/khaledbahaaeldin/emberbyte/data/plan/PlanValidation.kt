@@ -1,6 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.data.plan
 
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.EmberbyteError.Invalid
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FreeRule
@@ -21,6 +22,12 @@ internal object PlanValidation {
         }
         val rollover = plan.rollover
         if (rollover is Rollover.Capped && rollover.maxBytes <= 0L) problems["rollover.maxBytes"] = "Enter an amount greater than zero"
+        // ONLY and EXCEPT both need at least one app: ONLY with none counts nothing, EXCEPT with none is ALL in disguise.
+        if (plan.scope.mode != AppScopeMode.ALL && plan.scope.packages.isEmpty()) problems["scope.packages"] = "Choose at least one app"
+        plan.countedHours?.let { hours ->
+            if (hours.days.isEmpty()) problems["countedHours.days"] = "Choose at least one day"
+            else if (hours.start == hours.end) problems["countedHours.time"] = "Start and end must differ"
+        }
         val subscription = plan.subscriptionId
         if (subscription != null && subscription < 0) problems["subscriptionId"] = "Choose a SIM from the list"
         return problems

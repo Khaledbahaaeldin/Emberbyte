@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.data.plan
 
+import org.json.JSONObject
 import io.github.khaledbahaaeldin.emberbyte.data.PlanSnapshot
 import io.github.khaledbahaaeldin.emberbyte.data.db.*
 import io.github.khaledbahaaeldin.emberbyte.engine.model.*
@@ -51,6 +52,9 @@ internal fun Plan.toEntity(): PlanEntity {
         firstCycleAt = at,
         firstCycleStart = start,
         pinned = pinned,
+        scopeMode = scope.mode.name,
+        scopePackages = PlanJson.packagesToJson(scope.packages),
+        hoursJson = countedHours?.let { PlanJson.hoursToJson(it).toString() },
     )
 }
 
@@ -82,6 +86,10 @@ internal fun PlanEntity.toDomainOrNull(): Plan? = runCatching {
         archived = archived,
         firstCycle = fc,
         pinned = pinned,
+        // An unreadable scope or hours value skips the plan like any other unreadable column (the row stays in the database);
+        // quietly turning it into "count everything" would show a wrong number as if it were right.
+        scope = AppScope(AppScopeMode.valueOf(scopeMode), PlanJson.packagesFromJson(scopePackages)),
+        countedHours = hoursJson?.let { PlanJson.hoursFromJson(JSONObject(it)) },
     )
 }.getOrNull()
 internal fun AddOn.toEntity() = AddOnEntity(id, planId, label, bytes, validFrom.toEpochMilli(), validUntil.toEpochMilli())

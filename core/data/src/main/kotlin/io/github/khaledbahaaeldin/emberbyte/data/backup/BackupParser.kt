@@ -5,6 +5,7 @@ import android.util.JsonToken
 import io.github.khaledbahaaeldin.emberbyte.data.plan.PlanJson
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AlertRule
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppBudget
 import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetPeriod
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FirstCycle
@@ -145,7 +146,10 @@ object BackupParser {
         } else {
             FirstCycle.PhoneRecord
         }
-        val plan = Plan(id, name, subId, capBytes, cycle, rollover, archived, firstCycle, pinned)
+        // Both keys are optional: a backup from 1.0.x has neither, and a plan that counts everything is written without them.
+        val scope = obj.optJSONObject("scope")?.let { PlanJson.scopeFromJson(it) } ?: AppScope()
+        val countedHours = obj.optJSONObject("countedHours")?.let { PlanJson.hoursFromJson(it) }
+        val plan = Plan(id, name, subId, capBytes, cycle, rollover, archived, firstCycle, pinned, scope, countedHours)
 
         val addOns = mutableListOf<AddOn>()
         val addOnsArray = obj.optJSONArray("addOns")
