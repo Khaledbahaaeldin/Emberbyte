@@ -125,6 +125,20 @@ class HistorySectionsTest {
     }
 
     @Test
+    fun a_period_with_only_wifi_shows_a_wifi_only_split_and_text() {
+        val wifiOnly = state().copy(
+            points = points.dropLast(1) + UsagePoint(points.last().start, 0L, 1_000_000_000L),
+            selectedApps = emptyList(),
+        )
+        show(wifiOnly)
+        scrollTo("history_selected_card")
+        rule.onNodeWithTag("history_selected_split", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("Wi-Fi 1.00 GB · 100%").assertExists()
+        rule.onNodeWithText("Mobile 0 B · 0%").assertExists()
+        rule.onNodeWithTag("history_selected_nodata", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
     fun selected_card_names_a_chosen_day() {
         show(state(HistorySelection.Day(today.minusDays(3))))
         scrollTo("history_selected_card")

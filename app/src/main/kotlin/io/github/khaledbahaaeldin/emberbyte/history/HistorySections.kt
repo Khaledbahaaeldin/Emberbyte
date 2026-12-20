@@ -437,7 +437,7 @@ internal fun SelectedCard(state: HistoryUiState, modifier: Modifier = Modifier) 
             Text(versusText, style = EmberbyteType.grotesk(HistoryType.Label, 600), color = palette.text, modifier = Modifier.testTag("history_selected_versus"))
         }
         if (point != null && !hasData) {
-            Text("No data", style = MaterialTheme.typography.labelMedium, color = palette.muted, modifier = Modifier.testTag("history_selected_nodata"))
+            Text(androidx.compose.ui.res.stringResource(io.github.khaledbahaaeldin.emberbyte.R.string.history_no_data), style = MaterialTheme.typography.labelMedium, color = palette.muted, modifier = Modifier.testTag("history_selected_nodata"))
         }
         if (point != null && hasData) {
             val wifi = formatBytes(point.wifiBytes, state.units)
