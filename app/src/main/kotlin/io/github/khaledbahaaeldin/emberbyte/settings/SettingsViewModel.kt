@@ -120,7 +120,11 @@ class SettingsViewModel(
                     storageFlow.value = res.value
                     storageErrorFlow.value = false
                 }
-                is Outcome.Failure -> storageErrorFlow.value = true
+                is Outcome.Failure -> {
+                    // Show the error alone: an old total next to "Couldn't read storage" would be stale and misleading.
+                    storageFlow.value = null
+                    storageErrorFlow.value = true
+                }
             }
         }
     }
