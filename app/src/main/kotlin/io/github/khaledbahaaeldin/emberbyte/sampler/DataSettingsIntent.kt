@@ -15,6 +15,19 @@ object DataSettingsIntent {
         "package:$packageName".toUri(),
     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+    /** Opens [intent]; if the phone cannot open it after all, the app-info page is the fallback, and with no settings screen at all nothing happens. */
+    fun launch(context: Context, intent: Intent, packageName: String) {
+        try {
+            context.startActivity(intent)
+        } catch (_: android.content.ActivityNotFoundException) {
+            try {
+                context.startActivity(appInfo(packageName))
+            } catch (_: android.content.ActivityNotFoundException) {
+                // No settings screen at all; nothing to do.
+            }
+        }
+    }
+
     fun forPackage(context: Context, packageName: String): Intent = resolve(context, packageName).intent
 
     fun resolve(context: Context, packageName: String): Target {

@@ -449,22 +449,9 @@ fun AppDetailScreen(
         onOpenSettings = { openAppSettings(context, state.packageName) },
         modifier = modifier,
         icon = icon,
-        onRestrictInSettings = { startSettings(context, restrict.intent, state.packageName) },
+        onRestrictInSettings = { io.github.khaledbahaaeldin.emberbyte.sampler.DataSettingsIntent.launch(context, restrict.intent, state.packageName) },
         restrictNeedsHint = restrict.appInfoOnly,
     )
-}
-
-/** Opens the data-restriction page; if the phone cannot open it after all, the app-info page is the fallback. */
-private fun startSettings(context: Context, intent: Intent, packageName: String) {
-    try {
-        context.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        try {
-            context.startActivity(io.github.khaledbahaaeldin.emberbyte.sampler.DataSettingsIntent.appInfo(packageName))
-        } catch (_: ActivityNotFoundException) {
-            // No settings screen at all; nothing to do.
-        }
-    }
 }
 
 private fun openAppSettings(context: Context, packageName: String) {
