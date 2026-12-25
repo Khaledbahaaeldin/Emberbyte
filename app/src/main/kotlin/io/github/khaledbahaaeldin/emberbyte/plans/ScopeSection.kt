@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +58,7 @@ internal fun ScopeSection(
     scope: AppScope,
     countedHours: CountedHours?,
     availableApps: List<AppChoiceUi>,
-    errors: Map<String, String>,
+    errors: Map<String, UiText>,
     initiallyExpanded: Boolean,
     onEvent: (PlanEditorEvent) -> Unit,
     modifier: Modifier = Modifier,
@@ -131,7 +133,7 @@ internal fun ScopeSection(
                     }
                 }
             }
-            errors["scope.packages"]?.let { ErrorLine(it) }
+            errors["scope.packages"]?.let { ErrorLine(it.asString()) }
         }
 
         Row(
@@ -157,7 +159,7 @@ internal fun ScopeSection(
                     )
                 }
             }
-            errors["countedHours.days"]?.let { ErrorLine(it) }
+            errors["countedHours.days"]?.let { ErrorLine(it.asString()) }
             TimeField(
                 label = stringResource(R.string.plan_editor_hours_from),
                 time = countedHours.start,
@@ -168,7 +170,7 @@ internal fun ScopeSection(
                 time = countedHours.end,
                 onChange = { onEvent(PlanEditorEvent.SetCountedEnd(it)) },
             )
-            errors["countedHours.time"]?.let { ErrorLine(it) }
+            errors["countedHours.time"]?.let { ErrorLine(it.asString()) }
         }
     }
 }

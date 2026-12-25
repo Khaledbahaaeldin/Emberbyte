@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
@@ -179,7 +180,7 @@ private fun SlimPreviewBar(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "${preview.usedText}, ${preview.percentText}",
+                    text = "${preview.usedText.asString()}, ${preview.percentText}",
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = PlanFlowType.Caption),
                     color = palette.muted,
                     maxLines = 1,

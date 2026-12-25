@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,7 +83,7 @@ fun PlanTileCard(
     }
 
     val tapLabel = stringResource(R.string.plan_tile_pin_a11y)
-    val tileDescription = "${model.name}, ${model.remainingText}, ${model.daysLeftText}, $statusLine. $tapLabel"
+    val tileDescription = "${model.name}, ${model.remainingText.asString()}, ${model.daysLeftText.asString()}, $statusLine. $tapLabel"
 
     Surface(
         onClick = onPinToFront,
@@ -152,7 +153,7 @@ fun PlanTileCard(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 ForceLtr {
                     Text(
-                        text = model.remainingText,
+                        text = model.remainingText.asString(),
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                         color = palette.text,
                         maxLines = 1,
@@ -161,7 +162,7 @@ fun PlanTileCard(
                 }
                 ForceLtr {
                     Text(
-                        text = model.daysLeftText,
+                        text = model.daysLeftText.asString(),
                         style = MaterialTheme.typography.labelMedium,
                         color = palette.muted,
                         maxLines = 1,

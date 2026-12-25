@@ -1,5 +1,11 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Confidence
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
@@ -20,6 +26,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class PlansMappingTest {
     private val now = Instant.parse("2026-10-10T12:00:00Z")
     private val plan = Plan(3, "Main SIM", 5, 10_000_000_000L, Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC), Rollover.None)
@@ -28,18 +36,18 @@ class PlansMappingTest {
         used.toFloat() / cap, approx,
     )
     private fun card(s: PlanState, f: Forecast? = null, addOns: List<AddOn> = emptyList(), sim: String? = "SIM 1 · Alpha") =
-        planCardUi(s, f, addOns, sim, ByteUnits.DECIMAL, now, ZoneOffset.UTC, Locale.ENGLISH)
+        planCardUi(s, f, addOns, sim?.let { UiText.raw(it) }, ByteUnits.DECIMAL, now, ZoneOffset.UTC, Locale.ENGLISH)
 
     @Test fun the_texts_follow_the_state() {
         val c = card(state(6_200_000_000L))
         assertEquals("Main SIM", c.name)
         assertEquals("62%", c.percentText)
-        assertEquals("6.20 GB of 10.0 GB", c.usedText)
-        assertEquals("3.80 GB left", c.remainingText)
-        assertEquals("9 days left", c.daysLeftText)
+        assertEquals("6.20 GB of 10.0 GB", c.usedText.en())
+        assertEquals("3.80 GB left", c.remainingText.en())
+        assertEquals("9 days left", c.daysLeftText.en())
         assertEquals(0.62f, c.fraction, 1e-6f)
         assertEquals(BudgetStateUi.Ok, c.ringState)
-        assertEquals("SIM 1 · Alpha", c.simLabel)
+        assertEquals("SIM 1 · Alpha", c.simLabel.enOrNull())
     }
 
     @Test fun the_ring_state_warns_from_80_percent_and_is_exceeded_at_100() {
@@ -51,15 +59,15 @@ class PlansMappingTest {
     }
 
     @Test fun nothing_left_and_day_wording() {
-        assertEquals("No data left", card(state(10_500_000_000L)).remainingText)
-        assertEquals("1 day left", card(state(1, days = 1)).daysLeftText)
-        assertEquals("Renews today", card(state(1, days = 0)).daysLeftText)
+        assertEquals("No data left", card(state(10_500_000_000L)).remainingText.en())
+        assertEquals("1 day left", card(state(1, days = 1)).daysLeftText.en())
+        assertEquals("Renews today", card(state(1, days = 0)).daysLeftText.en())
     }
 
     @Test fun the_forecast_becomes_one_sentence_and_may_be_absent() {
         val f = Forecast(3, now.plusSeconds(86_400), now.plusSeconds(2 * 86_400), now.plusSeconds(3 * 86_400), 0, Confidence.MEDIUM, 14)
-        assertEquals("runs out Mon (±1 day)", card(state(6_200_000_000L), f).forecastText)     // 12 Oct 2026 is a Monday
-        assertNull(card(state(6_200_000_000L), null).forecastText)
+        assertEquals("runs out Mon (±1 day)", card(state(6_200_000_000L), f).forecastText.enOrNull())     // 12 Oct 2026 is a Monday
+        assertNull(card(state(6_200_000_000L), null).forecastText.enOrNull())
     }
 
     @Test fun add_ons_become_chips_and_estimates_are_flagged() {
@@ -72,7 +80,7 @@ class PlansMappingTest {
     @Test fun percentage_uses_percent_used_calculation() {
         val c = card(state(4_900_000_000L))
         assertEquals("49%", c.percentText)
-        assertEquals("5.10 GB left", c.remainingText)
+        assertEquals("5.10 GB left", c.remainingText.en())
     }
 
     // December cycle: 1 Dec 00:00 to 1 Jan 00:00 (31 days). daysLeft counts today, as PlanCalculator does.

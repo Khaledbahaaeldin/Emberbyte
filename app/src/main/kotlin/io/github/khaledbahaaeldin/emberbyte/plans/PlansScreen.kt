@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -143,14 +144,10 @@ internal fun PlansContent(
                         }
                         val line = if (sum.overlapping) {
                             pluralStringResource(R.plurals.plan_overlap_hint, sum.activeCount, sum.activeCount)
-                        } else buildString {
-                            append("$remText left across ${sum.activeCount} ")
-                            append(if (sum.activeCount == 1) "plan" else "plans")
-                            if (renewalText != null) {
-                                append(". Next renewal $renewalText.")
-                            } else {
-                                append(".")
-                            }
+                        } else if (renewalText != null) {
+                            pluralStringResource(R.plurals.plans_summary_left_renewal, sum.activeCount, remText, sum.activeCount, renewalText)
+                        } else {
+                            pluralStringResource(R.plurals.plans_summary_left, sum.activeCount, remText, sum.activeCount)
                         }
                         Text(
                             text = line,
@@ -315,7 +312,7 @@ internal fun PlansContent(
         }
 
         // One-time restored archived plans notice or Delete Undo snackbar
-        val restoredMsg = restoredNotice(state.restoredCount)
+        val restoredMsg = restoredNotice(state.restoredCount)?.asString()
         val bannerVisible = state.deletedPlanName != null || restoredMsg != null
         EmberbyteAnimatedVisibility(
             visible = bannerVisible,

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -180,7 +181,7 @@ internal fun PlanEditorContent(
                     item(key = "plan") {
                         PlanSection(
                             name = state.form.name,
-                            nameError = state.errors["name"],
+                            nameError = state.errors["name"]?.asString(),
                             subscriptionId = state.form.subscriptionId,
                             sims = state.sims,
                             needsPhonePermission = state.needsPhonePermission,
@@ -195,7 +196,7 @@ internal fun PlanEditorContent(
                             capText = state.form.capText,
                             capUnit = state.form.capUnit,
                             unitSystem = state.unitSystem,
-                            capError = state.errors["capBytes"],
+                            capError = state.errors["capBytes"]?.asString(),
                             onSetCap = { onEvent(PlanEditorEvent.SetCap(it)) },
                             onSetCapUnit = { onEvent(PlanEditorEvent.SetCapUnit(it)) },
                         )
@@ -212,8 +213,8 @@ internal fun PlanEditorContent(
                             rolloverCapText = state.form.rolloverCapText,
                             rolloverCapUnit = state.form.rolloverCapUnit,
                             unitSystem = state.unitSystem,
-                            daysError = state.errors["cycle.days"] ?: state.errors["everyDays"],
-                            rolloverError = state.errors["rollover.maxBytes"],
+                            daysError = (state.errors["cycle.days"] ?: state.errors["everyDays"])?.asString(),
+                            rolloverError = state.errors["rollover.maxBytes"]?.asString(),
                             onSetCycleKind = { onEvent(PlanEditorEvent.SetCycleKind(it)) },
                             onSetDayOfMonth = { onEvent(PlanEditorEvent.SetDayOfMonth(it)) },
                             onSetEveryDays = { onEvent(PlanEditorEvent.SetEveryDays(it)) },
@@ -233,12 +234,12 @@ internal fun PlanEditorContent(
                     if (showFirstCycle) {
                         item(key = "this_cycle") {
                             ThisCycleSection(
-                                countedSoFarText = state.preview?.usedText?.substringBefore(" of ") ?: "0 GB",
+                                countedSoFarText = state.preview?.usedAmountText ?: "0 GB",
                                 firstCycleChoice = state.form.firstCycleChoice,
                                 enteredAmount = state.form.enteredAmount,
                                 enteredUnit = state.form.enteredUnit,
                                 unitSystem = state.unitSystem,
-                                enteredError = state.errors["enteredAmount"],
+                                enteredError = state.errors["enteredAmount"]?.asString(),
                                 onSelectChoice = { onEvent(PlanEditorEvent.SetFirstCycleChoice(it)) },
                                 onSetEnteredAmount = { onEvent(PlanEditorEvent.SetEnteredAmount(it)) },
                                 onSetEnteredUnit = { onEvent(PlanEditorEvent.SetEnteredUnit(it)) },
@@ -253,8 +254,8 @@ internal fun PlanEditorContent(
                             WhatIfCard(
                                 capGb = capVal,
                                 extraGb = extraVal,
-                                nowText = stringResource(R.string.plan_editor_what_if_now, state.whatIf.currentText.orEmpty()),
-                                withExtraText = stringResource(R.string.plan_editor_what_if_with, extraVal, state.whatIf.whatIfText.orEmpty()),
+                                nowText = stringResource(R.string.plan_editor_what_if_now, state.whatIf.currentText.asString()),
+                                withExtraText = stringResource(R.string.plan_editor_what_if_with, extraVal, state.whatIf.whatIfText?.asString().orEmpty()),
                                 unitSystem = state.unitSystem,
                                 onChangeExtraGb = { gb ->
                                     onEvent(PlanEditorEvent.SetWhatIfUnit(CapUnit.GB))
@@ -332,7 +333,7 @@ internal fun PlanEditorContent(
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 extraErrors.values.forEach { msg ->
                                     Text(
-                                        text = msg,
+                                        text = msg.asString(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = palette.danger,
                                     )

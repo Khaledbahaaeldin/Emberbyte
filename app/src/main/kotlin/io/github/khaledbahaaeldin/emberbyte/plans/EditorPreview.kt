@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,18 +59,18 @@ internal fun EditorPreviewCard(
                     EstimatedBadge()
                 }
                 Text(
-                    text = preview.usedText,
+                    text = preview.usedText.asString(),
                     style = EmberbyteType.heading(PlanFlowType.CardTitle),
                     color = palette.text,
                 )
                 Text(
-                    text = preview.startsAtText ?: preview.daysLeftText,
+                    text = (preview.startsAtText ?: preview.daysLeftText).asString(),
                     style = EmberbyteType.heading(PlanFlowType.Caption),
                     color = palette.primary,
                 )
                 preview.forecastText?.let { sentence ->
                     Text(
-                        text = sentence,
+                        text = sentence.asString(),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = PlanFlowType.Caption),
                         color = palette.muted,
                     )

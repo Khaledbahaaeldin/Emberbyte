@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.plan
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -73,7 +74,7 @@ class PlanCardTest {
     @Test fun large_font_scale_keeps_percent_single_line_and_days_left_within_two_lines() {
         val testModel = model.copy(
             percentText = "100%",
-            daysLeftText = "28 days left",
+            daysLeftText = UiText.raw("28 days left"),
         )
         rule.setContent {
             val density = LocalDensity.current
@@ -135,14 +136,14 @@ class PlanCardTest {
     }
 
     @Test fun dormant_plan_shows_dormant_badge_and_no_ring() {
-        show(model.copy(isDormant = true, startsAtText = "Starts 1 Nov"))
+        show(model.copy(isDormant = true, startsAtText = UiText.raw("Starts 1 Nov")))
         rule.onNodeWithText("Starts 1 Nov").assertIsDisplayed()
         rule.onNodeWithContentDescription("Main SIM, Starts 1 Nov").assertExists()
         rule.onNodeWithText("62%", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test fun entered_note_is_visible_and_spoken_on_card() {
-        show(model.copy(enteredNote = "Includes 3 GB you entered"))
+        show(model.copy(enteredNote = UiText.raw("Includes 3 GB you entered")))
         rule.onNodeWithText("Includes 3 GB you entered").assertIsDisplayed()
         rule.onNodeWithContentDescription("Includes 3 GB you entered", substring = true).assertExists()
     }
@@ -156,7 +157,7 @@ class PlanCardTest {
     @Test fun exceeded_plan_shows_danger_color_and_warning_icon_for_forecast_text() {
         val exceededModel = model.copy(
             ringState = BudgetStateUi.Exceeded,
-            forecastText = "Data used up",
+            forecastText = UiText.raw("Data used up"),
         )
         show(exceededModel)
         rule.onNodeWithText("Data used up").assertIsDisplayed()

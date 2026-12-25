@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.khaledbahaaeldin.emberbyte.data.PlanRepository
@@ -215,12 +217,12 @@ class PlanFlowViewModel(
             val system = settings.observe().first().unitSystem
             val active = sims.activeSims().sortedBy { it.slotIndex }
             val defaultId = sims.defaultDataSubscriptionId()
-            val simList = mutableListOf(SimOptionUi(null, "Not tied to a SIM"))
+            val simList = mutableListOf(SimOptionUi(null, UiText.res(R.string.plans_sim_none)))
             if (defaultId >= 0 && active.none { it.subscriptionId == defaultId }) {
-                simList.add(SimOptionUi(defaultId, "Default data SIM"))
+                simList.add(SimOptionUi(defaultId, UiText.res(R.string.plans_sim_default)))
             }
             active.forEach { sim ->
-                simList.add(SimOptionUi(sim.subscriptionId, "SIM ${sim.slotIndex + 1} · ${sim.displayName}"))
+                simList.add(SimOptionUi(sim.subscriptionId, UiText.res(R.string.plans_sim_numbered, sim.slotIndex + 1, sim.displayName)))
             }
             _uiState.update { it.copy(unitSystem = system, sims = simList) }
             recomputeCycleDates(updateStepStructure = true)

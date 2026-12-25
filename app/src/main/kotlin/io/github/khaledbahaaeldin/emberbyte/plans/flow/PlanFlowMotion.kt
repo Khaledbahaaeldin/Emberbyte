@@ -53,29 +53,3 @@ internal fun ordinalDay(day: Int): String {
     }
     return "$day$suffix"
 }
-
-internal fun nextResetDescription(
-    cycle: Cycle,
-    now: Instant,
-    zone: ZoneId,
-    locale: Locale,
-): String {
-    val window = CycleCalculator.windowAt(cycle, now)
-    val nextDate = window.end.atZone(zone).toLocalDate()
-    val fmt = DateTimeFormatter.ofPattern("EEE d MMMM", locale)
-    return "Next reset: ${fmt.format(nextDate)}"
-}
-
-internal fun cycleSummaryLine(cycle: Cycle, locale: Locale): String = when (cycle) {
-    is Cycle.MonthlyOnDay -> if (cycle.dayOfMonth >= 31) {
-        "Resets on the last day of every month"
-    } else {
-        "Resets on the ${ordinalDay(cycle.dayOfMonth)} of every month"
-    }
-    is Cycle.EveryNDays -> if (cycle.days == 7) {
-        val dow = cycle.anchor.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, locale)
-        "Resets every week on $dow"
-    } else {
-        "Resets every ${cycle.days} days"
-    }
-}

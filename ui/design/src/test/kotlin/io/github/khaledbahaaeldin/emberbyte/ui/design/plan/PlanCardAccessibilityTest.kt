@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.plan
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -57,7 +58,7 @@ class PlanCardAccessibilityTest {
             fraction = 1.15f,
             ringState = BudgetStateUi.Exceeded,
             percentText = "115%",
-            remainingText = "0 GB left",
+            remainingText = UiText.raw("0 GB left"),
         )
         show(overCapModel)
 

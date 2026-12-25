@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.plan
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -63,7 +64,7 @@ class PlanTileTest {
     fun dormant_tile_shows_no_ring_and_the_start_text() {
         val dormant = baseModel.copy(
             isDormant = true,
-            startsAtText = "Starts 1 Nov",
+            startsAtText = UiText.raw("Starts 1 Nov"),
         )
         show(dormant)
 
@@ -75,7 +76,7 @@ class PlanTileTest {
 
     @Test
     fun entered_note_is_visible_and_spoken() {
-        val withNote = baseModel.copy(enteredNote = "Includes 3 GB you entered")
+        val withNote = baseModel.copy(enteredNote = UiText.raw("Includes 3 GB you entered"))
         show(withNote)
 
         rule.onNodeWithText("Includes 3 GB you entered").assertIsDisplayed()

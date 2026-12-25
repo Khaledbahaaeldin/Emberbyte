@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -174,7 +176,7 @@ class PlanEditorViewModel(
         val currentText = if (currentForecast != null) {
             whatIfSentence(currentForecast, remainingBytes, clock.instant(), zone, locale)
         } else {
-            "Not enough data yet"
+            UiText.res(R.string.plans_whatif_not_enough_data)
         }
         val initialWhatIf = WhatIfUi(
             amountText = "",
@@ -228,12 +230,12 @@ class PlanEditorViewModel(
     private fun refreshSims(phoneState: Boolean) {
         val active = sims.activeSims().sortedBy { it.slotIndex }
         val defaultId = sims.defaultDataSubscriptionId()
-        val options = mutableListOf(SimOptionUi(null, "Not tied to a SIM"))
+        val options = mutableListOf(SimOptionUi(null, UiText.res(R.string.plans_sim_none)))
         if (defaultId >= 0 && active.none { it.subscriptionId == defaultId }) {
-            options.add(SimOptionUi(defaultId, "Default data SIM"))
+            options.add(SimOptionUi(defaultId, UiText.res(R.string.plans_sim_default)))
         }
         active.forEach { sim ->
-            options.add(SimOptionUi(sim.subscriptionId, "SIM ${sim.slotIndex + 1} · ${sim.displayName}"))
+            options.add(SimOptionUi(sim.subscriptionId, UiText.res(R.string.plans_sim_numbered, sim.slotIndex + 1, sim.displayName)))
         }
         val needsPermission = !phoneState && active.isEmpty()
         _state.update { it.copy(sims = options, needsPhonePermission = needsPermission) }
@@ -482,7 +484,7 @@ class PlanEditorViewModel(
                 FreeRule(it.id, currentPlanId, it.label, it.days, it.start, it.end, it.packageName?.trim()?.ifEmpty { null })
             }
             val draftErrors = plans.validateDraft(lenientPlan, lenientAddOns, lenientFreeRules)
-            val mergedErrors = LinkedHashMap(draftErrors)
+            val mergedErrors = LinkedHashMap(draftErrors.mapValues { UiText.raw(it.value) })
             mergedErrors.putAll(domainResult.errors)
             _state.update { it.copy(errors = mergedErrors) }
             return
@@ -492,7 +494,7 @@ class PlanEditorViewModel(
         // Validate the entire draft first before writing anything.
         val draftErrors = plans.validateDraft(ok.plan, ok.addOns, ok.freeRules)
         if (draftErrors.isNotEmpty()) {
-            _state.update { it.copy(errors = draftErrors) }
+            _state.update { it.copy(errors = draftErrors.mapValues { UiText.raw(it.value) }) }
             return
         }
 
@@ -511,8 +513,8 @@ class PlanEditorViewModel(
             }
             is Outcome.Failure -> {
                 val err = when (val e = res.error) {
-                    is EmberbyteError.Invalid -> mapOf(e.field to e.reason)
-                    else -> mapOf("form" to "Could not save. Try again.")
+                    is EmberbyteError.Invalid -> mapOf(e.field to UiText.raw(e.reason))
+                    else -> mapOf("form" to UiText.res(R.string.plans_editor_save_failed))
                 }
                 _state.update { it.copy(errors = err, saving = false) }
             }
@@ -531,7 +533,7 @@ class PlanEditorViewModel(
                 _state.update { it.copy(saved = true, isDirty = false) }
                 widgetRefresh()
             }
-            is Outcome.Failure -> _state.update { it.copy(errors = mapOf("form" to "Could not delete. Try again.")) }
+            is Outcome.Failure -> _state.update { it.copy(errors = mapOf("form" to UiText.res(R.string.plans_editor_delete_failed))) }
         }
     }
 
@@ -541,7 +543,7 @@ class PlanEditorViewModel(
         val currentText = if (currentForecast != null) {
             whatIfSentence(currentForecast, remainingBytes, clock.instant(), zone, locale)
         } else {
-            "Not enough data yet"
+            UiText.res(R.string.plans_whatif_not_enough_data)
         }
 
         if (amountText.isBlank()) {
@@ -564,7 +566,7 @@ class PlanEditorViewModel(
                     whatIf = s.whatIf?.copy(
                         currentText = currentText,
                         whatIfText = null,
-                        error = "Enter a number",
+                        error = UiText.res(R.string.plans_editor_error_number),
                     ),
                 )
             }

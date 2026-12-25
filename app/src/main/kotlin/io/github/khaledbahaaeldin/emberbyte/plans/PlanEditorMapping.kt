@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
@@ -32,21 +34,21 @@ internal fun textAndUnitOf(bytes: Long, system: UnitSystem): Pair<String, CapUni
 
 internal sealed interface FormResult {
     data class Ok(val plan: Plan, val addOns: List<AddOn>, val freeRules: List<FreeRule>) : FormResult
-    data class Errors(val errors: Map<String, String>) : FormResult
+    data class Errors(val errors: Map<String, UiText>) : FormResult
 }
 
 internal fun PlanEditorForm.toDomain(planId: Long, zone: ZoneId, system: UnitSystem, archived: Boolean): FormResult {
-    val errors = LinkedHashMap<String, String>()
+    val errors = LinkedHashMap<String, UiText>()
     val cap = bytesOf(capText, capUnit, system)
-    if (cap == null) errors["capBytes"] = "Enter a number greater than zero"
+    if (cap == null) errors["capBytes"] = UiText.res(R.string.plans_editor_error_positive)
     val rollover: Rollover = when (rolloverKind) {
         RolloverKind.None -> Rollover.None
         RolloverKind.Full -> Rollover.Full
         RolloverKind.Capped -> bytesOf(rolloverCapText, rolloverCapUnit, system)?.let { Rollover.Capped(it) }
-            ?: run { errors["rollover.maxBytes"] = "Enter a number greater than zero"; Rollover.None }
+            ?: run { errors["rollover.maxBytes"] = UiText.res(R.string.plans_editor_error_positive); Rollover.None }
     }
     val addOnBytes = addOns.mapIndexed { index, draft ->
-        bytesOf(draft.amountText, draft.unit, system).also { if (it == null) errors["addOn.$index.bytes"] = "Enter a number greater than zero" }
+        bytesOf(draft.amountText, draft.unit, system).also { if (it == null) errors["addOn.$index.bytes"] = UiText.res(R.string.plans_editor_error_positive) }
     }
     if (errors.isNotEmpty()) return FormResult.Errors(errors)
     val cycle = when (cycleKind) {

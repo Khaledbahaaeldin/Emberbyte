@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
 import io.github.khaledbahaaeldin.emberbyte.engine.model.PlanState
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanStatusKind
@@ -96,7 +98,8 @@ internal fun renewalEvents(states: List<PlanState>, now: Instant, zone: ZoneId):
     val events = mutableListOf(
         RenewalEvent(
             planId = null,
-            label = "Today",
+            // The timeline shows its own "Today" text for this event; only plan events carry a name.
+            label = "",
             date = today,
             daysFromToday = 0,
             isToday = true,
@@ -174,8 +177,5 @@ internal fun withExtraCap(state: PlanState, extraBytes: Long, zone: ZoneId = Zon
     )
 }
 
-internal fun restoredNotice(count: Int): String? = when {
-    count <= 0 -> null
-    count == 1 -> "1 archived plan was restored. You can delete it if you do not need it."
-    else -> "$count archived plans were restored. You can delete the ones you do not need."
-}
+internal fun restoredNotice(count: Int): UiText? =
+    if (count <= 0) null else UiText.plural(R.plurals.plans_restored_notice, count, count)

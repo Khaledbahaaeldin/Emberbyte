@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +50,7 @@ fun UpcomingPlanCard(
     val palette = LocalEmberbytePalette.current
     var menuOpen by remember { mutableStateOf(false) }
     val borderColor = palette.text.copy(alpha = 0.35f)
-    val startLabel = model.startsAtText ?: ""
+    val startLabel = model.startsAtText?.asString() ?: ""
     val desc = "${model.name}, ${model.capText}, $startLabel"
 
     Surface(
@@ -86,7 +87,7 @@ fun UpcomingPlanCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = startLabel.removePrefix("Starts ").ifBlank { "—" },
+                        text = model.startsAtDateText.orEmpty().ifBlank { "—" },
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = palette.text,
                     )

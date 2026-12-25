@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FirstCycle
 import io.github.khaledbahaaeldin.emberbyte.engine.plan.UsageSlice
 import io.github.khaledbahaaeldin.emberbyte.plans.flow.FirstCycleChoice
@@ -12,6 +17,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class PlanPreviewTest {
     private val zone = ZoneOffset.UTC
     private val now = Instant.parse("2026-11-15T12:00:00Z")
@@ -104,7 +111,7 @@ class PlanPreviewTest {
 
         val preview = previewFor(form, usage, now, zone)!!
         assertTrue(preview.card.isDormant)
-        assertEquals("Starts 1 Dec", preview.card.startsAtText)
+        assertEquals("Starts 1 Dec", preview.card.startsAtText.enOrNull())
         assertEquals(0f, preview.card.fraction, 0.001f)
     }
 }

@@ -116,7 +116,7 @@ fun RenewalTimelineCard(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(
-                                text = slot.event.label,
+                                text = if (slot.event.isToday) stringResource(R.string.plans_timeline_today) else slot.event.label,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = palette.text,
                                 maxLines = 1,

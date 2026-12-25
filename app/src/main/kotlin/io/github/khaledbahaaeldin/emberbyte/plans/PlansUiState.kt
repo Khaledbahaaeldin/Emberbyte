@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
 
@@ -13,7 +14,7 @@ data class PlansUiState(
     val restoredCount: Int = 0,
     val deletedPlanName: String? = null,
     val whatIfExtraGb: Int = 0,
-    val whatIfSentence: String? = null,
+    val whatIfSentence: UiText? = null,
     val expandedDetails: Boolean = false,
     val loaded: Boolean = false,
     val units: ByteUnits = ByteUnits.DECIMAL,

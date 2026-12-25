@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateContentSize
@@ -94,7 +95,7 @@ internal fun PlanSection(
         if (sims.size >= 2) {
             val selectedIndex = sims.indexOfFirst { it.subscriptionId == subscriptionId }.coerceAtLeast(0)
             ConnectedButtonGroup(
-                options = sims.map { it.label },
+                options = sims.map { it.label.asString() },
                 selectedIndex = selectedIndex,
                 onSelect = { idx -> onSetSim(sims[idx].subscriptionId) },
                 modifier = Modifier.fillMaxWidth(),

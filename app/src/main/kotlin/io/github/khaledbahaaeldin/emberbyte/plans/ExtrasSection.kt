@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
@@ -53,7 +55,7 @@ internal fun ExtrasSection(
     freeRules: List<FreeRuleDraft>,
     availableApps: List<AppChoiceUi>,
     unitSystem: UnitSystem,
-    errors: Map<String, String>,
+    errors: Map<String, UiText>,
     onAddAddOn: () -> Unit,
     onUpdateAddOn: (Int, AddOnDraft) -> Unit,
     onRemoveAddOn: (Int) -> Unit,
@@ -131,7 +133,7 @@ internal fun ExtrasSection(
                             label = { Text(stringResource(R.string.plan_editor_amount)) },
                             singleLine = true,
                             isError = errors.containsKey("addOn.$index.bytes"),
-                            supportingText = errors["addOn.$index.bytes"]?.let { msg -> { Text(msg) } },
+                            supportingText = errors["addOn.$index.bytes"]?.let { msg -> { Text(msg.asString()) } },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.fillMaxWidth(),
                         )

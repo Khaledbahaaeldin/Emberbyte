@@ -65,7 +65,7 @@ internal fun ReviewStep(
         !state.isMidCycleApplicable || state.firstCycleChoice == FirstCycleChoice.PhoneRecord ->
             stringResource(R.string.plan_flow_choice_phone)
         state.firstCycleChoice == FirstCycleChoice.Entered ->
-            "${state.enteredAmount} ${state.enteredUnit.name} already used"
+            stringResource(R.string.plan_flow_review_entered_used, state.enteredAmount, state.enteredUnit.name)
         else -> stringResource(R.string.plan_flow_choice_next)
     }
     val alertsText = if (state.alertThresholds.isEmpty()) {

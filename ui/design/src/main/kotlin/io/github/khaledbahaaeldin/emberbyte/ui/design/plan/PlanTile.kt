@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.plan
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,17 +46,21 @@ fun PlanTile(
     }
     val pinnedNote = stringResource(R.string.design_pinned_note)
     val estimatedNote = stringResource(R.string.design_estimated_note)
+    val startsAtSummary = model.startsAtText?.asString() ?: startsNextCycle
+    val remainingSummary = model.remainingText.asString()
+    val daysLeftSummary = model.daysLeftText.asString()
+    val enteredSummary = model.enteredNote?.asString()
     val summary = buildList {
         add(model.name)
         if (model.isDormant) {
-            add(model.startsAtText ?: startsNextCycle)
+            add(startsAtSummary)
         } else {
             add(percentUsed)
-            add(model.remainingText)
-            add(model.daysLeftText)
+            add(remainingSummary)
+            add(daysLeftSummary)
             stateNote?.let { add(it) }
         }
-        model.enteredNote?.let { add(it) }
+        enteredSummary?.let { add(it) }
         if (model.pinned) add(pinnedNote)
         if (model.isEstimated) add(estimatedNote)
     }.joinToString(separator)
@@ -98,7 +103,7 @@ fun PlanTile(
             }
             if (model.isDormant) {
                 Text(
-                    text = model.startsAtText ?: stringResource(R.string.design_starts_next_cycle),
+                    text = model.startsAtText?.asString() ?: startsNextCycle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.muted,
                 )
@@ -118,14 +123,14 @@ fun PlanTile(
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         ForceLtr {
                             Text(
-                                text = model.remainingText,
+                                text = model.remainingText.asString(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = palette.text,
                             )
                         }
                         ForceLtr {
                             Text(
-                                text = model.daysLeftText,
+                                text = model.daysLeftText.asString(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.muted,
                             )
@@ -136,7 +141,7 @@ fun PlanTile(
             ScopeLine(model)
             model.enteredNote?.let { note ->
                 Text(
-                    text = note,
+                    text = note.asString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.muted,
                 )

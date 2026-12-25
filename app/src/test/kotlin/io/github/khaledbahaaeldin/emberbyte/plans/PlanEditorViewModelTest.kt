@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import androidx.lifecycle.SavedStateHandle
 import io.github.khaledbahaaeldin.emberbyte.data.PermissionState
 import io.github.khaledbahaaeldin.emberbyte.data.PlanRepository
@@ -382,7 +384,7 @@ class PlanEditorViewModelTest {
         val vm = vm(); val job = started(vm)
         assertNull(vm.uiState.value.preview)
         vm.fill(); advanceUntilIdle()
-        assertEquals("1.00 GB of 10.0 GB", vm.uiState.value.preview!!.usedText)
+        assertEquals("1.00 GB of 10.0 GB", vm.uiState.value.preview!!.usedText.en())
         vm.onEvent(PlanEditorEvent.SetCap("abc")); advanceUntilIdle()
         assertNull(vm.uiState.value.preview)
         job.cancel()
@@ -391,14 +393,14 @@ class PlanEditorViewModelTest {
     @Test fun the_sim_options_list_the_choices_and_follow_the_permission() = runTest(dispatcher) {
         val vm = vm(); val job = started(vm)
         assertEquals(listOf(null, 5, 8), vm.uiState.value.sims.map { it.subscriptionId })
-        assertEquals("Not tied to a SIM", vm.uiState.value.sims.first().label)
-        assertEquals("SIM 1 · Alpha", vm.uiState.value.sims[1].label)
+        assertEquals("Not tied to a SIM", vm.uiState.value.sims.first().label.en())
+        assertEquals("SIM 1 · Alpha", vm.uiState.value.sims[1].label.en())
         assertFalse(vm.uiState.value.needsPhonePermission)
         sims.sims = emptyList()
         permissions.set(PermissionState(usageAccess = true, notifications = true, phoneState = false)); advanceUntilIdle()
         assertTrue(vm.uiState.value.needsPhonePermission)
         assertEquals(listOf(null, 5), vm.uiState.value.sims.map { it.subscriptionId })     // "Not tied" and the default data SIM, which needs no permission
-        assertEquals("Default data SIM", vm.uiState.value.sims[1].label)
+        assertEquals("Default data SIM", vm.uiState.value.sims[1].label.en())
         job.cancel()
     }
 
@@ -556,7 +558,7 @@ class PlanEditorViewModelTest {
 
         val whatIf = vm.uiState.value.whatIf!!
         assertEquals("abc", whatIf.amountText)
-        assertEquals("Enter a number", whatIf.error)
+        assertEquals("Enter a number", whatIf.error.enOrNull())
         assertNull(whatIf.whatIfText)
         job.cancel()
     }

@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.i18n.uiErrors
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -31,7 +33,7 @@ class ScopeSectionTest {
     private fun show(
         scope: AppScope = AppScope(),
         hours: CountedHours? = null,
-        errors: Map<String, String> = emptyMap(),
+        errors: Map<String, UiText> = emptyMap(),
         expanded: Boolean = true,
     ) = rule.setContent {
         EmberbyteTheme(EmberbyteThemeSpec.Default) {
@@ -101,7 +103,7 @@ class ScopeSectionTest {
         show(
             scope = AppScope(AppScopeMode.ONLY),
             hours = CountedHours(emptySet(), LocalTime.of(5, 0), LocalTime.of(5, 0)),
-            errors = mapOf("scope.packages" to "Choose at least one app", "countedHours.days" to "Choose at least one day", "countedHours.time" to "Start and end must differ"),
+            errors = uiErrors("scope.packages" to "Choose at least one app", "countedHours.days" to "Choose at least one day", "countedHours.time" to "Start and end must differ"),
         )
         rule.onNodeWithText("Choose at least one app").assertIsDisplayed()
         rule.onNodeWithText("Choose at least one day").assertIsDisplayed()

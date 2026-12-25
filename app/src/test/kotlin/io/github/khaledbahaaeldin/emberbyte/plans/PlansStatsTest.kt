@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CycleWindow
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
@@ -16,6 +21,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class PlansStatsTest {
     private val zone = ZoneOffset.UTC
     private val now = Instant.parse("2026-11-15T12:00:00Z")
@@ -172,8 +179,8 @@ class PlansStatsTest {
     fun restored_notice_is_null_for_zero_and_plural_aware() {
         assertNull(restoredNotice(0))
         assertNull(restoredNotice(-1))
-        val single = restoredNotice(1)!!
-        val plural = restoredNotice(3)!!
+        val single = restoredNotice(1)!!.en()
+        val plural = restoredNotice(3)!!.en()
         assertTrue(single.contains("1 archived plan"))
         assertTrue(plural.contains("3 archived plans"))
     }

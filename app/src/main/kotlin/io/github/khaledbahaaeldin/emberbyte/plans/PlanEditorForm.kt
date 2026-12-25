@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
@@ -60,7 +61,10 @@ data class PlanEditorForm(
     val countedHours: CountedHours? = null,
 )
 
-data class SimOptionUi(val subscriptionId: Int?, val label: String)
+data class SimOptionUi(val subscriptionId: Int?, val label: UiText)
+
+/** A SIM option whose name is already final text (tests and previews). */
+fun SimOptionUi(subscriptionId: Int?, label: String): SimOptionUi = SimOptionUi(subscriptionId, UiText.raw(label))
 
 data class AppChoiceUi(val packageName: String, val label: String)
 
@@ -73,7 +77,7 @@ data class PlanEditorUiState(
     val sims: List<SimOptionUi> = emptyList(),
     val availableApps: List<AppChoiceUi> = emptyList(),
     val needsPhonePermission: Boolean = false,
-    val errors: Map<String, String> = emptyMap(),
+    val errors: Map<String, UiText> = emptyMap(),
     val preview: PlanCardUi? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,

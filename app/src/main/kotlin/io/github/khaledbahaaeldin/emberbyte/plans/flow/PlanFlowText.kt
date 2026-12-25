@@ -12,7 +12,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * Translatable versions of [cycleSummaryLine] and [nextResetDescription]. The sentences come from
+ * The cycle summary and next-reset sentences. They come from
  * string resources; the dates and weekday names come from the locale. (The "1st, 2nd" suffix of
  * [ordinalDay] is English only for now.)
  */
