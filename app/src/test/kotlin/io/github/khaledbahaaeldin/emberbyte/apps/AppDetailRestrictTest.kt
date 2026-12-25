@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -73,9 +75,24 @@ class AppDetailRestrictTest {
         rule.onNodeWithText("Tap Mobile data and Wi-Fi").assertDoesNotExist()
     }
 
+    /** The detail screen is a lazy list, so an item far down is not composed until the list is scrolled there. */
+    private fun scrollToTheEnd() {
+        rule.onNode(hasScrollAction()).performTouchInput { repeat(20) { swipeUp() } }
+        rule.waitForIdle()
+    }
+
     @Test
-    fun system_uid_rows_and_a_missing_callback_get_no_shortcut() {
+    fun system_uid_rows_get_no_shortcut_even_at_the_end_of_the_list() {
+        // Control: a normal app does reach the button with the same scrolling, so the scroll is real.
+        show(pkg = "com.video")
+        scrollToTheEnd()
+        rule.onNodeWithTag("detail_restrict_button").assertIsDisplayed()
+    }
+
+    @Test
+    fun a_uid_bucket_never_gets_the_shortcut() {
         show(pkg = "uid:1000")
+        scrollToTheEnd()
         rule.onNodeWithTag("detail_restrict_button").assertDoesNotExist()
     }
 
