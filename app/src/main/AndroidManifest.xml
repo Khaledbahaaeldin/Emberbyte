@@ -20,6 +20,13 @@
     <!-- Lets the app ask the user to stop battery optimisation, so measuring keeps running in the background. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Package visibility (Android 11+): lets resolveActivity see the per-app data-restriction settings page. -->
+    <queries>
+        <intent>
+            <action android:name="android.settings.IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS" />
+        </intent>
+    </queries>
+
     <application
         android:name=".EmberbyteApplication"
         android:allowBackup="false"
