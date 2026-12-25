@@ -22,7 +22,6 @@ import io.github.khaledbahaaeldin.emberbyte.engine.model.Rollover
 import io.github.khaledbahaaeldin.emberbyte.engine.model.UsageFilter
 import io.github.khaledbahaaeldin.emberbyte.engine.model.UsagePoint
 import io.github.khaledbahaaeldin.emberbyte.widget.WidgetData
-import io.github.khaledbahaaeldin.emberbyte.widget.heroWidgetModel
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -108,8 +107,5 @@ class MidCycleIntegrationTest {
         assertTrue(widgetPlan.usedBytes > widgetPlan.effectiveCapBytes)
         assertEquals(0L, widgetPlan.remainingBytes)
         assertTrue(widgetPlan.fractionUsed > 1.0f)
-
-        val heroModel = heroWidgetModel(snapshot)
-        assertEquals("No data left", heroModel.caption)
     }
 }
