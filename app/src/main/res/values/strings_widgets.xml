@@ -50,4 +50,30 @@
     <string name="w_cd_app_row">%1$s, %2$s</string>
     <string name="w_cd_plan_row">%1$s, %2$s</string>
     <string name="w_cd_dashed_starts">%1$s. %2$s</string>
+
+    <!-- Widget settings screen -->
+    <string name="w_cfg_preview">Preview</string>
+    <string name="w_cfg_shape">Shape</string>
+    <string name="w_cfg_theme">Theme</string>
+    <string name="w_cfg_mode">Light or dark</string>
+    <string name="w_cfg_same_as_app">Same as app</string>
+    <string name="w_cfg_auto">Auto</string>
+    <string name="w_cfg_light">Light</string>
+    <string name="w_cfg_dark">Dark</string>
+    <string name="w_cfg_save">Save</string>
+    <string name="w_cfg_cancel">Cancel</string>
+    <string name="w_cfg_selected">%1$s, selected</string>
+    <string name="w_cfg_sample_value">1.24</string>
+    <string name="w_cfg_sample_unit">GB</string>
+    <string name="w_cfg_sample_caption">3.80 GB left</string>
+    <string name="w_shape_rounded">Rounded</string>
+    <string name="w_shape_cookie">Cookie</string>
+    <string name="w_shape_sunny">Sunny</string>
+    <string name="w_shape_softburst">Soft burst</string>
+    <string name="w_shape_clover">Clover</string>
+    <string name="w_shape_circle">Circle</string>
+    <string name="w_shape_leaf">Leaf</string>
+    <string name="w_shape_scalloped">Scalloped</string>
+    <string name="w_shape_pill">Pill</string>
+    <string name="w_shape_arch">Arch</string>
 </resources>

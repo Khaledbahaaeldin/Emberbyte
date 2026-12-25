@@ -13,4 +13,6 @@
     android:description="@string/widget_dashboard_description"
     android:previewLayout="@layout/widget_preview_dashboard"
     android:initialLayout="@layout/glance_default_loading_layout"
-    android:widgetCategory="home_screen" />
+    android:configure="io.github.khaledbahaaeldin.emberbyte.widget.WidgetConfigActivity"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

@@ -8,4 +8,5 @@
     android:updatePeriodMillis="0"
     android:description="@string/w_desc_data_bar"
     android:initialLayout="@layout/glance_default_loading_layout"
+    android:configure="io.github.khaledbahaaeldin.emberbyte.widget.WidgetConfigActivity"
     android:widgetCategory="home_screen" />

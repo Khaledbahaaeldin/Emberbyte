@@ -48,7 +48,7 @@ class WidgetManifestTest {
             }
             parser.next()
         }
-        assertTrue("widgetFeatures was $features, attrs=$seen", features?.contains("hide_from_picker") == true || features == "2" || features == "0x2")
+        assertTrue("widgetFeatures was $features, attrs=$seen", features?.contains("hide_from_picker") == true || ((features?.removePrefix("0x")?.toIntOrNull(16) ?: 0) and 2) != 0)
         // The receiver must stay declared: removing it would make already placed widgets disappear.
         val intent = Intent("android.appwidget.action.APPWIDGET_UPDATE").setPackage(context.packageName)
         val names = context.packageManager.queryBroadcastReceivers(intent, 0).map { it.activityInfo.name }

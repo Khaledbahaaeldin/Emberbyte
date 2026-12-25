@@ -10,4 +10,6 @@
     android:updatePeriodMillis="0"
     android:description="@string/w_desc_allowance"
     android:initialLayout="@layout/glance_default_loading_layout"
-    android:widgetCategory="home_screen" />
+    android:configure="io.github.khaledbahaaeldin.emberbyte.widget.WidgetConfigActivity"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />
