@@ -63,6 +63,15 @@ internal fun budgetStateOf(plan: PlanState): BudgetStateUi = when {
     else -> BudgetStateUi.Ok
 }
 
+/**
+ * The percentage a widget shows. It never disagrees with the state: a plan the card calls over the cap reads
+ * at least 100%, which includes a plan with no cap that has used data (the engine's own figure is 0% there).
+ */
+internal fun percentOf(plan: PlanState): Int {
+    val percent = plan.percentUsed()
+    return if (!plan.isDormant && budgetStateOf(plan) == BudgetStateUi.Exceeded) maxOf(percent, 100) else percent
+}
+
 internal fun stateOf(d: WidgetData): WidgetState {
     if (!d.permissionGranted) return WidgetState.NO_ACCESS
     val plan = d.plan

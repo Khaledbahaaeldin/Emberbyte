@@ -233,4 +233,28 @@ class WidgetStatesTest {
         assertTrue("Last 7 days of data use" in W.descriptions(root))
         assertTrue(budget.used > 0)
     }
+
+    // ---- a plan with no cap
+
+    @Test fun a_plan_with_no_cap_that_has_used_data_is_over_the_cap_and_says_100_percent() {
+        val noCap = W.planState(cap = 0L, used = 1_000_000_000L)
+        assertEquals(BudgetStateUi.Exceeded, budgetStateOf(noCap))
+        assertEquals(100, percentOf(noCap))
+        for (texts in listOf(W.texts(plan(W.data(plan = noCap))), W.texts(overview(W.data(plan = noCap))))) {
+            assertTrue(texts.toString(), "100%" in texts && "Over the cap" in texts)
+            assertFalse(texts.toString(), "0%" in texts)
+        }
+        assertTrue(W.texts(dashboard(W.data(plan = noCap))).toString(), "100%" in W.texts(dashboard(W.data(plan = noCap))))
+    }
+
+    @Test fun the_percentage_never_disagrees_with_the_state() {
+        assertEquals(0, percentOf(W.planState(cap = 0L, used = 0L)))
+        assertEquals(62, percentOf(W.planState(used = 6_200_000_000L)))
+        assertEquals(100, percentOf(W.planState(used = 10_000_000_000L)))
+        assertEquals(105, percentOf(W.planState(used = 10_500_000_000L)))
+        for (used in listOf(0L, 5_000_000_000L, 8_000_000_000L, 10_000_000_000L, 12_000_000_000L)) {
+            val p = W.planState(used = used)
+            if (budgetStateOf(p) == BudgetStateUi.Exceeded) assertTrue("$used", percentOf(p) >= 100)
+        }
+    }
 }

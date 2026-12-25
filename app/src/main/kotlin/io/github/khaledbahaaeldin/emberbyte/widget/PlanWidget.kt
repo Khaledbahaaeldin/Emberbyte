@@ -24,7 +24,6 @@ import androidx.glance.layout.height
 import androidx.glance.text.TextAlign
 import io.github.khaledbahaaeldin.emberbyte.EmberbyteApplication
 import io.github.khaledbahaaeldin.emberbyte.R
-import io.github.khaledbahaaeldin.emberbyte.engine.plan.percentUsed
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.WidgetType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.EmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.toArgb
@@ -91,7 +90,7 @@ internal fun PlanLayout(
     val muted = palettes.colour { tone.muted(it) }
     val accent = palettes.colour { tone.accent(it) }
     val showName = shape == WidgetShape.ROUNDED
-    val percent = plan?.percentUsed() ?: 0
+    val percent = plan?.let(::percentOf) ?: 0
     val caption = context.captionFor(data, state)
 
     val description = when (state) {

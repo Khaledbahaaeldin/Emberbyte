@@ -28,7 +28,6 @@ import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import io.github.khaledbahaaeldin.emberbyte.EmberbyteApplication
 import io.github.khaledbahaaeldin.emberbyte.R
-import io.github.khaledbahaaeldin.emberbyte.engine.plan.percentUsed
 import io.github.khaledbahaaeldin.emberbyte.home.toByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.WidgetType
@@ -102,7 +101,7 @@ internal fun BentoLayout(
     val mutedOnSurface = palettes.colour { it.muted }
     val figure = if (stale) mutedOnSurface else palettes.colour { it.primary }
     val caption = context.captionFor(data, state)
-    val percent = plan?.percentUsed() ?: 0
+    val percent = plan?.let(::percentOf) ?: 0
 
     val description = if (state == WidgetState.NO_ACCESS) {
         context.ws(R.string.w_cd_usage_blocked)

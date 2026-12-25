@@ -35,7 +35,6 @@ import io.github.khaledbahaaeldin.emberbyte.EmberbyteApplication
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppUsage
-import io.github.khaledbahaaeldin.emberbyte.engine.plan.percentUsed
 import io.github.khaledbahaaeldin.emberbyte.home.toByteUnits
 import io.github.khaledbahaaeldin.emberbyte.nav.DeepLinks
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
@@ -215,7 +214,7 @@ internal fun DashboardLayout(
                         }
                         else -> {
                             val tint = if (planTone == Tone.NORMAL) palettes.colour { it.primary } else palettes.colour { if (planTone == Tone.WARN) it.warn else it.danger }
-                            WText(context.ws(R.string.w_percent, plan?.percentUsed() ?: 0), tint, WidgetType.Title, bold = true)
+                            WText(context.ws(R.string.w_percent, plan?.let(::percentOf) ?: 0), tint, WidgetType.Title, bold = true)
                             WText(caption, muted, WidgetType.Caption)
                         }
                     }
