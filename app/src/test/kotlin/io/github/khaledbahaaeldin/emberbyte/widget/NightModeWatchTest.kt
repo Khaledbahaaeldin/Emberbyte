@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * for one redraw. The decision is tested here; whether a real launcher then shows the right colours is not.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], application = Application::class)   // not the app itself, which installs its own watch
 class NightModeWatchTest {
     private val app: Application get() = ApplicationProvider.getApplicationContext()
 
