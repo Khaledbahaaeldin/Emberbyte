@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Button
@@ -51,11 +50,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.toPath
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.data.ThemeMode
@@ -78,12 +75,26 @@ internal fun shapeLabel(shape: WidgetShape): Int = when (shape) {
 
 /** The same silhouettes the widget draws, as a Compose shape for the live preview and the shape row. */
 internal fun composeShapeOf(shape: WidgetShape): Shape = when (shape) {
-    WidgetShape.ROUNDED -> RoundedCornerShape(24.dp)
-    WidgetShape.PILL -> RoundedCornerShape(percent = 50)
-    WidgetShape.LEAF -> RoundedCornerShape(topStart = 40.dp, topEnd = 6.dp, bottomEnd = 40.dp, bottomStart = 6.dp)
-    WidgetShape.ARCH -> RoundedCornerShape(topStart = 52.dp, topEnd = 52.dp, bottomEnd = 20.dp, bottomStart = 20.dp)
+    WidgetShape.ROUNDED -> CornerShape(24f, 24f, 24f, 24f)
+    WidgetShape.PILL -> CornerShape(-1f, -1f, -1f, -1f)
+    WidgetShape.LEAF -> CornerShape(40f, 6f, 40f, 6f)
+    WidgetShape.ARCH -> CornerShape(52f, 52f, 20f, 20f)
     WidgetShape.SCALLOPED -> ScallopedShape
     else -> PolygonShape(shape)
+}
+
+/** Corner radii in dp, clockwise from the top-left (a negative value is a full half-height pill corner). */
+private class CornerShape(private val tl: Float, private val tr: Float, private val br: Float, private val bl: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        fun r(v: Float) = if (v < 0f) size.minDimension / 2f else minOf(v * density.density, size.minDimension / 2f)
+        return Outline.Rounded(
+            androidx.compose.ui.geometry.RoundRect(
+                Rect(Offset.Zero, size),
+                androidx.compose.ui.geometry.CornerRadius(r(tl)), androidx.compose.ui.geometry.CornerRadius(r(tr)),
+                androidx.compose.ui.geometry.CornerRadius(r(br)), androidx.compose.ui.geometry.CornerRadius(r(bl)),
+            ),
+        )
+    }
 }
 
 private class PolygonShape(private val shape: WidgetShape) : Shape {
@@ -132,13 +143,13 @@ internal fun WidgetPreview(kind: WidgetKind, shape: WidgetShape, palette: Emberb
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.w_today), color = palette.muted, fontSize = 12.sp)
+            Text(stringResource(R.string.w_today), color = palette.muted, style = MaterialTheme.typography.labelMedium)
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(stringResource(R.string.w_cfg_sample_value), color = palette.primary, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.w_cfg_sample_value), color = palette.primary, style = MaterialTheme.typography.displaySmall)
                 Spacer(Modifier.size(3.dp))
-                Text(stringResource(R.string.w_cfg_sample_unit), color = palette.primary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.w_cfg_sample_unit), color = palette.primary, style = MaterialTheme.typography.titleSmall)
             }
-            Text(stringResource(R.string.w_cfg_sample_caption), color = palette.text, fontSize = 12.sp)
+            Text(stringResource(R.string.w_cfg_sample_caption), color = palette.text, style = MaterialTheme.typography.labelMedium)
         }
     }
 }

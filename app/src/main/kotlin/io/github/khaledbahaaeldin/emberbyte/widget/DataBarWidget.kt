@@ -7,7 +7,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
@@ -116,7 +115,7 @@ internal fun DataBarLayout(
             } else {
                 Column(modifier = GlanceModifier.defaultWeight()) {
                     Row(verticalAlignment = Alignment.Bottom) {
-                        WText(today.value, figure, 20.sp, bold = true)
+                        WText(today.value, figure, WidgetType.Unit, bold = true)
                         Spacer(GlanceModifier.width(3.dp))
                         WText(today.unit, figure, WidgetType.UnitSmall, bold = true)
                         Spacer(GlanceModifier.width(8.dp))
