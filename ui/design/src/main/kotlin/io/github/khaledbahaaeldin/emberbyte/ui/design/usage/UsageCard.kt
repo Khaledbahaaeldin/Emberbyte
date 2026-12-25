@@ -71,6 +71,9 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.UsageType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.linkText
 import java.time.format.TextStyle
 import java.util.Locale
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import androidx.compose.ui.res.stringResource
 
 /**
  * The merged "Top apps" card: a week strip as the day picker, a ranked list of the top four apps for the selected day
@@ -98,7 +101,7 @@ fun UsageCard(
     val today = state.days.lastOrNull()?.date
     val isToday = state.selectedIndex == state.days.lastIndex
     val weekday = selected?.date?.dayOfWeek?.getDisplayName(TextStyle.FULL, locale).orEmpty()
-    val pillText = if (isToday) "Today" else weekday
+    val pillText = if (isToday) stringResource(R.string.design_today) else weekday
     val dayWord = if (isToday) "today" else weekday
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -115,7 +118,7 @@ fun UsageCard(
         // Header: title and the selected-day pill.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                text = "Top apps",
+                text = stringResource(R.string.design_top_apps),
                 style = EmberbyteType.grotesk(UsageType.Title, 700).copy(letterSpacing = (-0.01).em),
                 color = palette.text,
                 modifier = Modifier.semantics { heading() }.testTag("usage_title"),
@@ -135,7 +138,7 @@ fun UsageCard(
         if (selected != null && today != null) {
             ForceLtr {
                 Text(
-                    text = summaryAnnotated(summaryText(selected.date, today, selected.totalBytes, state.units, locale), state, selected.totalBytes),
+                    text = summaryAnnotated(summaryText(selected.date, today, selected.totalBytes, state.units, locale).asString(), state, selected.totalBytes),
                     style = EmberbyteType.grotesk(UsageType.Summary, 500),
                     color = palette.text,
                     modifier = Modifier.testTag("usage_summary"),
@@ -147,12 +150,12 @@ fun UsageCard(
         if (state.filters.activeCount > 0) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.filters.network != NetworkFilter.All) {
-                    FilterChipItem("Network: ${if (state.filters.network == NetworkFilter.Mobile) "Mobile" else "Wi-Fi"}") {
+                    FilterChipItem(stringResource(R.string.design_network_chip, if (state.filters.network == NetworkFilter.Mobile) stringResource(R.string.design_mobile) else stringResource(R.string.design_wi_fi))) {
                         onRemoveFilter(UsageFilter.Network)
                     }
                 }
                 if (state.filters.showSystemApps) {
-                    FilterChipItem("System apps") { onRemoveFilter(UsageFilter.SystemApps) }
+                    FilterChipItem(stringResource(R.string.design_system_apps)) { onRemoveFilter(UsageFilter.SystemApps) }
                 }
             }
         }
@@ -202,14 +205,15 @@ private fun summaryAnnotated(text: String, state: UsageCardState, total: Long): 
 @Composable
 private fun FilterChipItem(label: String, onRemove: () -> Unit) {
     val palette = LocalEmberbytePalette.current
+    val removeDescription = stringResource(R.string.design_filter_chip_remove, label)
     Row(
         modifier = Modifier
             .heightIn(min = 32.dp)
             .clip(CircleShape)
             .background(palette.primary.copy(alpha = 0.16f))
-            .clickable(role = Role.Button, onClickLabel = "Remove filter", onClick = onRemove)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.design_remove_filter), onClick = onRemove)
             .padding(start = 12.dp, end = 8.dp)
-            .semantics { contentDescription = "$label, remove filter" }
+            .semantics { contentDescription = removeDescription }
             .testTag("usage_chip"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -227,13 +231,13 @@ private fun EmptyRanking(filtersActive: Boolean, onReset: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = if (filtersActive) "No apps match these filters" else "No app usage on this day",
+            text = if (filtersActive) stringResource(R.string.design_no_apps_match_these_filters) else stringResource(R.string.design_no_app_usage_on_this),
             style = EmberbyteType.grotesk(UsageType.Summary, 600),
             color = palette.text,
         )
         if (filtersActive) {
             TextButton(onClick = onReset, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Reset", style = EmberbyteType.grotesk(UsageType.Button, 700), color = palette.linkText)
+                Text(stringResource(R.string.design_reset), style = EmberbyteType.grotesk(UsageType.Button, 700), color = palette.linkText)
             }
         }
     }
@@ -304,7 +308,7 @@ private fun ConnectedButtons(
     val filtersActive = activeFilters > 0
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         Segment(
-            label = "All apps",
+            label = stringResource(R.string.design_all_apps),
             shape = start,
             weight = 1f,
             container = palette.primary.copy(alpha = 0.16f),
@@ -313,10 +317,10 @@ private fun ConnectedButtons(
             tag = "usage_btn_all_apps",
         )
         Segment(
-            label = "Filters",
+            label = stringResource(R.string.design_filters),
             icon = Icons.Rounded.FilterList,
             badge = if (filtersActive) activeFilters else null,
-            description = if (filtersActive) "Filters, $activeFilters active" else "Filters",
+            description = if (filtersActive) stringResource(R.string.design_filters_active_count, activeFilters) else stringResource(R.string.design_filters),
             shape = middle,
             weight = 1.1f,
             container = if (filtersActive) palette.primary.copy(alpha = 0.32f) else palette.primary.copy(alpha = 0.16f),
@@ -325,7 +329,7 @@ private fun ConnectedButtons(
             tag = "usage_btn_filters",
         )
         Segment(
-            label = "History",
+            label = stringResource(R.string.design_history),
             icon = Icons.Rounded.Schedule,
             shape = end,
             weight = 1.15f,

@@ -83,6 +83,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 enum class NavAccent { Primary, Secondary, Tertiary, Error }
 
@@ -211,12 +213,13 @@ private fun NavBarRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
+        val navigationLabel = stringResource(R.string.design_navigation)
         Surface(
             modifier = Modifier
                 .testTag("compact_nav_bar")
                 .width(totalBarWidthDp)
                 .height(barHeightDp)
-                .semantics { contentDescription = "Navigation" }
+                .semantics { contentDescription = navigationLabel }
                 .selectableGroup(),
             shape = CircleShape,
             color = palette.surface2,

@@ -71,6 +71,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.EmberbytePalette
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun UsageBarRow(
@@ -102,12 +104,12 @@ fun UsageBarRow(
         if (points.isNotEmpty()) {
             if (points.size == 7) {
                 val highest = points.maxByOrNull { it.bytes }
-                if (highest != null) "Daily usage, last 7 days, highest ${highest.description}"
-                else "Daily usage, last 7 days"
+                if (highest != null) stringResource(R.string.design_daily_usage_last_7_days_highest, highest.description)
+                else stringResource(R.string.design_daily_usage_last_7_days_plain)
             } else {
-                "Daily usage, last ${points.size} periods"
+                stringResource(R.string.design_daily_usage_last_periods, points.size)
             }
-        } else "Daily usage"
+        } else stringResource(R.string.design_daily_usage)
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -119,7 +121,7 @@ fun UsageBarRow(
                 EmberbyteFilterChip(
                     selected = showAllValues,
                     onClick = { showAllValues = !showAllValues },
-                    label = { Text(if (showAllValues) "Hide values" else "Show values") },
+                    label = { Text(if (showAllValues) stringResource(R.string.design_hide_values) else stringResource(R.string.design_show_values)) },
                 )
             }
         }

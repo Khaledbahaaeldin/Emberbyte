@@ -30,6 +30,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalett
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.EmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.accentText
 import io.github.khaledbahaaeldin.emberbyte.ui.design.tiles.EstimatedBadge
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -40,27 +42,30 @@ fun PlanCard(
     delayMillis: Int = 0,
 ) {
     val palette = LocalEmberbytePalette.current
-    val summary = buildString {
-        if (model.isDormant) {
-            append("${model.name}, ${model.startsAtText ?: "Starts next cycle"}")
-        } else {
-            append("${model.name}, ${model.percentText.removeSuffix("%")} percent used, ${model.remainingText}, ${model.daysLeftText}")
-            when (model.ringState) {
-                BudgetStateUi.Warning -> append(", nearly used up")
-                BudgetStateUi.Exceeded -> append(", over the cap")
-                BudgetStateUi.Ok -> Unit
-            }
-        }
-        if (model.enteredNote != null) {
-            append(", ${model.enteredNote}")
-        }
-        if (model.pinned) {
-            append(", pinned")
-        }
-        if (model.isEstimated) {
-            append(", estimated")
-        }
+    val separator = stringResource(R.string.design_list_separator)
+    val startsNextCycle = stringResource(R.string.design_starts_next_cycle)
+    val percentUsed = stringResource(R.string.design_percent_used, model.percentText.removeSuffix("%"))
+    val stateNote = when (model.ringState) {
+        BudgetStateUi.Warning -> stringResource(R.string.design_nearly_used_up)
+        BudgetStateUi.Exceeded -> stringResource(R.string.design_over_the_cap)
+        BudgetStateUi.Ok -> null
     }
+    val pinnedNote = stringResource(R.string.design_pinned_note)
+    val estimatedNote = stringResource(R.string.design_estimated_note)
+    val summary = buildList {
+        add(model.name)
+        if (model.isDormant) {
+            add(model.startsAtText ?: startsNextCycle)
+        } else {
+            add(percentUsed)
+            add(model.remainingText)
+            add(model.daysLeftText)
+            stateNote?.let { add(it) }
+        }
+        model.enteredNote?.let { add(it) }
+        if (model.pinned) add(pinnedNote)
+        if (model.isEstimated) add(estimatedNote)
+    }.joinToString(separator)
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = summary },
@@ -83,7 +88,7 @@ fun PlanCard(
                     if (model.pinned) {
                         Icon(
                             imageVector = Icons.Rounded.PushPin,
-                            contentDescription = "Pinned",
+                            contentDescription = stringResource(R.string.design_pinned),
                             tint = palette.primary,
                             modifier = Modifier.size(16.dp),
                         )
@@ -110,7 +115,7 @@ fun PlanCard(
                                 if (isExceeded) {
                                     Icon(
                                         imageVector = Icons.Rounded.Warning,
-                                        contentDescription = "Data used up",
+                                        contentDescription = stringResource(R.string.design_data_used_up),
                                         tint = palette.danger,
                                         modifier = Modifier.size(16.dp),
                                     )
@@ -122,7 +127,7 @@ fun PlanCard(
 
                 } else {
                     Text(
-                        text = model.startsAtText ?: "Starts next cycle",
+                        text = model.startsAtText ?: stringResource(R.string.design_starts_next_cycle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.muted,
                     )

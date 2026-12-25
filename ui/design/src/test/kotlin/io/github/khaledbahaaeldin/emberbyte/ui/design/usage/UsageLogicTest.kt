@@ -4,9 +4,18 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class UsageLogicTest {
+    private fun UiText.en(): String = resolve(RuntimeEnvironment.getApplication().resources)
+
     private fun row(pkg: String, mobile: Long, wifi: Long, system: Boolean = false) =
         AppUsageRow(pkg, pkg.uppercase(), mobile, wifi, system)
 
@@ -78,9 +87,9 @@ class UsageLogicTest {
     @Test
     fun summary_says_so_far_only_for_today() {
         val today = LocalDate.of(2026, 11, 20)
-        assertEquals("3.71 GB on Friday, so far", summaryText(today, today, 3_710_000_000L, ByteUnits.DECIMAL, java.util.Locale.ENGLISH))
-        assertEquals("3.71 GB on Thursday", summaryText(today.minusDays(1), today, 3_710_000_000L, ByteUnits.DECIMAL, java.util.Locale.ENGLISH))
-        assertEquals("63.4 MB on Friday, so far", summaryText(today, today, 63_400_000L, ByteUnits.DECIMAL, java.util.Locale.ENGLISH))
+        assertEquals("3.71 GB on Friday, so far", summaryText(today, today, 3_710_000_000L, ByteUnits.DECIMAL, java.util.Locale.ENGLISH).en())
+        assertEquals("3.71 GB on Thursday", summaryText(today.minusDays(1), today, 3_710_000_000L, ByteUnits.DECIMAL, java.util.Locale.ENGLISH).en())
+        assertEquals("63.4 MB on Friday, so far", summaryText(today, today, 63_400_000L, ByteUnits.DECIMAL, java.util.Locale.ENGLISH).en())
     }
 
     @Test

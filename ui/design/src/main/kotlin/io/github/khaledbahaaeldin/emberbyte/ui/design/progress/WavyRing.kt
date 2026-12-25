@@ -47,6 +47,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.ComponentType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.EmberbytePalette
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 internal fun ringColors(state: BudgetStateUi, palette: EmberbytePalette): Pair<Color, Color> {
     val arcColor = when (state) {
@@ -272,7 +274,7 @@ fun WavyRing(
 
         // Warning or exceeded state adds the burst "!" mark
         if (state != BudgetStateUi.Ok) {
-            val markDesc = if (state == BudgetStateUi.Exceeded) "Over the cap" else "Nearly used up"
+            val markDesc = if (state == BudgetStateUi.Exceeded) stringResource(R.string.design_over_the_cap_2) else stringResource(R.string.design_nearly_used_up_2)
             val markBg = if (state == BudgetStateUi.Exceeded) palette.danger else palette.warn
             val markFg = if (state == BudgetStateUi.Exceeded) palette.onDanger else palette.onWarn
             val burstShape = MaterialShapes.SoftBurst.toShape()

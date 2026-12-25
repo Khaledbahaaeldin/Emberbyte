@@ -43,6 +43,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.AppRowUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.AppShape
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.shapeFor
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 private fun spoken(bytes: Long, units: ByteUnits): String {
     val f = formatBytes(bytes, units)
@@ -61,6 +63,7 @@ fun AppRow(
     val total = formatBytes(model.totalBytes, units)
     val mobileShare = if (model.totalBytes > 0) model.mobileBytes.toFloat() / model.totalBytes else 0f
     val interactionSource = remember { MutableInteractionSource() }
+    val splitDescription = stringResource(R.string.design_spoken_mobile_wifi, spoken(model.mobileBytes, units), spoken(model.wifiBytes, units))
     Row(
         modifier = modifier
             .testTag("app_row")
@@ -73,7 +76,7 @@ fun AppRow(
                 onClick = onClick,
             )
             .semantics {
-                stateDescription = "Mobile ${spoken(model.mobileBytes, units)}, Wi-Fi ${spoken(model.wifiBytes, units)}"
+                stateDescription = splitDescription
             }
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -117,7 +120,7 @@ fun AppRow(
 ) {
     val palette = LocalEmberbytePalette.current
     val total = formatBytes(bytes, units)
-    val rowDescription = "$label, ${total.value} ${spokenUnit(total.unit)}, Mobile ${spoken(mobileBytes, units)}, Wi-Fi ${spoken(wifiBytes, units)}"
+    val rowDescription = stringResource(R.string.design_row_spoken_mobile_wifi, label, total.value, spokenUnit(total.unit), spoken(mobileBytes, units), spoken(wifiBytes, units))
     val interactionSource = remember { MutableInteractionSource() }
 
     Row(

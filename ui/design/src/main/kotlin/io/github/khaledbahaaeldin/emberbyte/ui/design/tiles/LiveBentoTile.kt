@@ -78,6 +78,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.liveTile
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.uploadTile
 import kotlin.math.PI
 import kotlin.math.sin
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 /** Which rate the Live tile shows. Session state only: Home keeps it with `rememberSaveable`, never in settings. */
 enum class LiveDirection { Download, Upload }
@@ -144,8 +146,8 @@ fun LiveBentoTile(
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     val numberSp = (44f * minOf(fontScale, 1.3f) / fontScale).sp
 
-    val actionLabel = if (upload) "Show download speed" else "Show upload speed"
-    val stateLabel = if (upload) "Showing upload speed" else "Showing download speed"
+    val actionLabel = if (upload) stringResource(R.string.design_show_download_speed) else stringResource(R.string.design_show_upload_speed)
+    val stateLabel = if (upload) stringResource(R.string.design_showing_upload_speed) else stringResource(R.string.design_showing_download_speed)
 
     Box(
         modifier = modifier
@@ -188,7 +190,7 @@ fun LiveBentoTile(
             ForceLtr {
                 Column {
                     Text(
-                        text = "Live · $networkLabel",
+                        text = stringResource(R.string.design_live_network, networkLabel),
                         style = EmberbyteType.grotesk(BentoType.Label, 600),
                         color = onContainer,
                         maxLines = 1,
@@ -199,7 +201,7 @@ fun LiveBentoTile(
                         label = "liveDirectionLabel",
                     ) { dir ->
                         Text(
-                            text = if (dir == LiveDirection.Upload) "Upload" else "Download",
+                            text = if (dir == LiveDirection.Upload) stringResource(R.string.design_upload) else stringResource(R.string.design_download),
                             style = EmberbyteType.grotesk(BentoType.Sub, 500),
                             color = secondary,
                             maxLines = 1,
@@ -222,8 +224,11 @@ fun LiveBentoTile(
                             style = EmberbyteType.grotesk(numberSp, 600).copy(letterSpacing = (-0.03).em),
                             unitStyle = EmberbyteType.grotesk(BentoType.Unit, 500),
                             color = onContainer,
-                            contentDescription = "${if (dir == LiveDirection.Upload) "Upload" else "Download"} " +
-                                "${formatted.value} ${formatted.unit} per second",
+                            contentDescription = stringResource(
+                                if (dir == LiveDirection.Upload) R.string.design_upload_per_second else R.string.design_download_per_second,
+                                formatted.value,
+                                formatted.unit,
+                            ),
                         )
                     }
                 }

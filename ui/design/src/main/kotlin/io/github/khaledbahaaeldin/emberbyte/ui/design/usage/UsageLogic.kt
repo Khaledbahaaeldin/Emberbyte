@@ -5,6 +5,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 
 /** One day of the Home week strip (oldest first in a list of seven). */
 data class DayUsage(val date: LocalDate, val totalBytes: Long, val mobileBytes: Long, val wifiBytes: Long)
@@ -75,11 +77,11 @@ fun shareFillFraction(usage: Long, first: Long): Float =
     if (first <= 0L) 0.14f else (usage.toFloat() / first.toFloat()).coerceIn(0.14f, 1f)
 
 /** "3.71 GB on Friday, so far" (", so far" only for today); MB below 1 GB. */
-fun summaryText(day: LocalDate, today: LocalDate, total: Long, units: ByteUnits, locale: Locale = Locale.getDefault()): String {
+fun summaryText(day: LocalDate, today: LocalDate, total: Long, units: ByteUnits, locale: Locale = Locale.getDefault()): UiText {
     val amount = formatBytes(total, units)
     val weekday = day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-    val tail = if (day == today) ", so far" else ""
-    return "${amount.value} ${amount.unit} on $weekday$tail"
+    val id = if (day == today) R.string.design_amount_on_weekday_so_far else R.string.design_amount_on_weekday
+    return UiText.res(id, amount.value, amount.unit, weekday)
 }
 
 /** Everything the Home usage card draws, already filtered: totals, bars, the selected day and the ranking. */

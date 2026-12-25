@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 internal fun spokenNetworkBytes(bytes: Long, units: ByteUnits): String {
     val f = formatBytes(bytes, units)
@@ -50,7 +52,7 @@ fun NetworkBar(
     units: ByteUnits,
     minMobileSegment: Dp = 6.dp,
 ) {
-    val spokenDesc = "Mobile ${spokenNetworkBytes(mobileBytes, units)}, Wi-Fi ${spokenNetworkBytes(wifiBytes, units)}"
+    val spokenDesc = stringResource(R.string.design_spoken_mobile_wifi, spokenNetworkBytes(mobileBytes, units), spokenNetworkBytes(wifiBytes, units))
     val safeMobile = mobileBytes.coerceAtLeast(0L)
     val safeWifi = wifiBytes.coerceAtLeast(0L)
     val hasMobile = safeMobile > 0L

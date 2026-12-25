@@ -55,6 +55,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalett
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.networkTile
 import java.util.Locale
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 
 /** Ease-out-back used for the big number's scale (0.9 to 1.0). */
@@ -88,8 +90,17 @@ fun NetworkBentoTile(
 
     val big = bigNetwork(mobileBytes, wifiBytes)
     val bigFormatted = formatBytes(big.bytes, units)
-    val small = if (big.isWifi) "Mobile" to mobileBytes else "Wi-Fi" to wifiBytes
+    val small = if (big.isWifi) stringResource(R.string.design_mobile) to mobileBytes else stringResource(R.string.design_wi_fi) to wifiBytes
     val smallFormatted = formatBytes(small.second, units)
+    val tileDescription = stringResource(
+        R.string.design_today_by_network_summary,
+        bigFormatted.value,
+        bigFormatted.unit,
+        if (big.isWifi) stringResource(R.string.design_wi_fi) else stringResource(R.string.design_mobile_lowercase),
+        small.first,
+        smallFormatted.value,
+        smallFormatted.unit,
+    )
     val targetValue = bigFormatted.value.toDoubleOrNull() ?: 0.0
     val decimals = bigFormatted.value.substringAfter('.', "").length
 
@@ -109,10 +120,7 @@ fun NetworkBentoTile(
             .pressMorph(shape, pressedScale = 0.96f, pressedCorner = 16.dp)
             .clip(shape)
             .background(colours.container)
-            .semantics(mergeDescendants = true) {
-                contentDescription = "Today by network. ${bigFormatted.value} ${bigFormatted.unit} on " +
-                    "${if (big.isWifi) "Wi-Fi" else "mobile"}. ${small.first} ${smallFormatted.value} ${smallFormatted.unit}."
-            }
+            .semantics(mergeDescendants = true) { contentDescription = tileDescription }
             .testTag("network_bento_tile"),
     ) {
         Box(
@@ -130,7 +138,7 @@ fun NetworkBentoTile(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Today by network",
+                text = stringResource(R.string.design_today_by_network),
                 style = EmberbyteType.grotesk(BentoType.Label, 600),
                 color = colours.onContainer,
                 maxLines = 1,
@@ -162,7 +170,7 @@ fun NetworkBentoTile(
                                 .testTag("network_big_number"),
                         )
                         Text(
-                            text = "${bigFormatted.unit} on ${if (big.isWifi) "Wi-Fi" else "mobile"}",
+                            text = stringResource(R.string.design_unit_on_network, bigFormatted.unit, if (big.isWifi) stringResource(R.string.design_wi_fi) else stringResource(R.string.design_mobile_lowercase)),
                             style = EmberbyteType.grotesk(BentoType.Caption, 500),
                             color = colours.onContainerSecondary,
                             maxLines = 1,
