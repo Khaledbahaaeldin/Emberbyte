@@ -220,4 +220,30 @@ class WidgetConfigActivityTest {
         assertEquals(WidgetConfig(), WidgetConfigStore.read(context, glanceId))
         assertEquals(Activity.RESULT_CANCELED, shadowOf(activity).resultCode)
     }
+
+    @Test fun save_redraws_only_that_widget_and_never_all_of_them() = runBlocking {
+        val id = placedWidget()
+        val activity = launch(id).create().start().resume().get()
+        val redrawn = mutableListOf<Pair<androidx.glance.appwidget.GlanceAppWidget, androidx.glance.GlanceId>>()
+        activity.redraw = { widget, _, glanceId -> redrawn += widget to glanceId }
+        activity.save(WidgetConfig(WidgetShape.COOKIE))
+        val expected = GlanceAppWidgetManager(context).getGlanceIdBy(id)
+        assertEquals(redrawn.toString(), 1, redrawn.size)
+        assertTrue(redrawn.single().first is TodayWidget)
+        assertEquals(expected, redrawn.single().second)
+    }
+
+    @Test fun save_with_an_invalid_widget_id_cancels_and_closes_instead_of_crashing() = runBlocking {
+        val activity = launch(null).create().get()
+        activity.save(WidgetConfig(WidgetShape.COOKIE))
+        assertEquals(Activity.RESULT_CANCELED, shadowOf(activity).resultCode)
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test fun save_with_a_widget_id_the_launcher_never_placed_cancels() = runBlocking {
+        val activity = launch(9999).create().get()
+        activity.save(WidgetConfig(WidgetShape.COOKIE))
+        assertEquals(Activity.RESULT_CANCELED, shadowOf(activity).resultCode)
+        assertTrue(activity.isFinishing)
+    }
 }

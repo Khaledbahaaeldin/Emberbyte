@@ -2,6 +2,7 @@ package io.github.khaledbahaaeldin.emberbyte.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -12,6 +13,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.glance.GlanceId
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -93,16 +96,28 @@ class WidgetConfigActivity : ComponentActivity() {
 
     private fun resultIntent() = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
 
-    /** Writes this widget's settings, redraws only this widget, answers OK and closes. */
+    /** How one widget is redrawn after Save. Replaceable so a test can prove only this widget is redrawn. */
+    internal var redraw: suspend (GlanceAppWidget, Context, GlanceId) -> Unit = { widget, context, id -> widget.update(context, id) }
+
+    /**
+     * Writes this widget's settings, redraws only this widget, answers OK and closes. If the launcher's widget
+     * id is not one Glance knows (removed while the screen was open, say) it answers CANCELED and closes.
+     */
     internal suspend fun save(config: WidgetConfig) {
-        val glanceId = GlanceAppWidgetManager(this).getGlanceIdBy(appWidgetId)
-        WidgetConfigStore.write(this, glanceId, config)
+        val glanceId = try {
+            GlanceAppWidgetManager(this).getGlanceIdBy(appWidgetId).also { WidgetConfigStore.write(this, it, config) }
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not save the widget settings", t)
+            setResult(Activity.RESULT_CANCELED, resultIntent())
+            finish()
+            return
+        }
         val widget = receiverClass?.let(::glanceWidgetOf)
         if (widget != null) {
             // A redraw that hangs must not keep the screen open: the state is saved either way.
             val done = withTimeoutOrNull(REDRAW_TIMEOUT_MS) {
                 try {
-                    widget.update(this@WidgetConfigActivity, glanceId)
+                    redraw(widget, this@WidgetConfigActivity, glanceId)
                 } catch (t: Throwable) {
                     Log.w(TAG, "Saved, but redrawing the widget failed", t)
                 }
