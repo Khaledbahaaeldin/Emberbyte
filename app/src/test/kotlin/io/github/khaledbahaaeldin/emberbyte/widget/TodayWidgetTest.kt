@@ -125,14 +125,14 @@ class TodayWidgetTest {
         }
         val nodes = collectEmittables(root)
 
-        // Verifies hero number bitmap and unit or fallback
-        val images = nodes.filterIsInstance<EmittableImage>()
-        assertTrue("Should render hero number bitmap", images.isNotEmpty())
-        val heroImageDesc = images.mapNotNull { findContentDescription(it) }
-        assertTrue("Hero image should describe number and unit", heroImageDesc.any { it.contains("1.24") && it.contains("GB") })
+        // The number and the unit are text, so day/night colours can follow the phone.
+        val texts = nodes.filterIsInstance<EmittableText>()
+        assertTrue("Number is text", texts.any { it.text == "1.24" })
+        assertTrue("Unit is text", texts.any { it.text == "GB" })
+        val rootDesc = nodes.mapNotNull { findContentDescription(it) }
+        assertTrue("Card describes the number: $rootDesc", rootDesc.any { it.contains("1.24 GB used today") })
 
         // Verifies plan caption line
-        val texts = nodes.filterIsInstance<EmittableText>()
         val planLine = texts.find { it.text.contains("3.80 GB left") }
         assertNotNull("Plan line '3.80 GB left' should be present", planLine)
 
@@ -154,13 +154,10 @@ class TodayWidgetTest {
         }
         val nodes = collectEmittables(root)
 
-        // Verifies hero number/unit is rendered
-        val images = nodes.filterIsInstance<EmittableImage>()
-        val heroImageDesc = images.mapNotNull { findContentDescription(it) }
-        assertTrue("Hero image should be present in compact mode", heroImageDesc.any { it.contains("1.24") && it.contains("GB") })
+        val texts = nodes.filterIsInstance<EmittableText>()
+        assertTrue("Number shown in compact mode", texts.any { it.text == "1.24" })
 
         // Compact size shows only the number: plan line must not be present
-        val texts = nodes.filterIsInstance<EmittableText>()
         val planLine = texts.find { it.text.contains("left") || it.text.contains("plan") }
         assertTrue("Plan line must NOT be present in compact 2x1 layout", planLine == null)
     }
@@ -177,7 +174,8 @@ class TodayWidgetTest {
         val nodes = collectEmittables(root)
 
         val texts = nodes.filterIsInstance<EmittableText>()
-        assertTrue("Should show permission grant message", texts.any { it.text.contains("Allow usage access") })
+        assertTrue("Should show the cannot-read message", texts.any { it.text == "Can't read usage" })
+        assertTrue("Should show Allow", texts.any { it.text == "Allow" })
     }
 
     @Test
@@ -192,7 +190,8 @@ class TodayWidgetTest {
         }
 
         assertTrue("Total image allocations must be <= 1.5 MiB", budget.used <= 1_572_864)
-        assertTrue("Bitmap was allocated", budget.used > 0)
+        // Rounded is a drawable, the number is text: nothing is allocated.
+        assertEquals(0, budget.used)
     }
 
     @Test

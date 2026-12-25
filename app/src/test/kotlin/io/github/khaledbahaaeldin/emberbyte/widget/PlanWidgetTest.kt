@@ -164,10 +164,11 @@ class PlanWidgetTest {
         assertTrue("Expected 'left' in texts: $texts", texts.any { it.contains("left") })
 
         val images = findAllImages(root)
-        assertTrue("Expected ring bitmap image when budget allows", images.isNotEmpty())
+        assertTrue("Expected the shape and the outline progress image", images.size >= 2)
+        assertTrue("The outline progress bitmap is counted against the budget", budget.used > 0)
 
         val intents = findActionIntents(root)
-        assertTrue("Expected deep link to emberbyte://plans", intents.any { it == "emberbyte://plans" })
+        assertTrue("Tap opens that plan: $intents", intents.any { it == "emberbyte://plans/1" })
     }
 
     @Test
@@ -195,7 +196,8 @@ class PlanWidgetTest {
         }
 
         val texts = findAllTexts(root)
-        assertTrue("Expected 'Set up a plan' when no plan: $texts", texts.any { it.contains("Set up a plan") })
+        assertTrue("Expected 'No plan yet' when no plan: $texts", texts.any { it == "No plan yet" })
+        assertTrue("Expected a Set up button: $texts", texts.any { it == "Set up" })
 
         val intents = findActionIntents(root)
         assertTrue("Expected deep link to plans: $intents", intents.any { it == "emberbyte://plans" })
@@ -216,8 +218,7 @@ class PlanWidgetTest {
         assertTrue("Expected dormant start text: $texts", texts.any { it.contains("Starts 1 Nov") })
         assertTrue("Expected plan name: $texts", texts.any { it.contains("Primary SIM") })
 
-        val images = findAllImages(root)
-        assertTrue("Dormant plan must not render a ring bitmap", images.isEmpty())
+        assertEquals("Dormant plan must not render an outline bitmap", 0, budget.used)
     }
 
     @Test

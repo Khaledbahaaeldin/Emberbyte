@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen widgets (1.1). Kept apart from strings.xml so the string extraction does not collide. -->
+    <string name="w_label_overview">Overview</string>
+    <string name="w_desc_overview">Today, your plan and mobile against Wi-Fi in one glance</string>
+    <string name="w_label_allowance">Daily allowance</string>
+    <string name="w_desc_allowance">How much data you can use each day and still last the cycle</string>
+    <string name="w_label_data_bar">Data bar</string>
+    <string name="w_desc_data_bar">Today and your plan on one line, with a shortcut to Android data settings</string>
+    <string name="w_label_week">This week</string>
+    <string name="w_desc_week">Your last seven days of data use as bars</string>
+    <string name="w_label_top_apps">Top apps</string>
+    <string name="w_desc_top_apps">The apps that used the most data today</string>
+    <string name="w_label_all_plans">All plans</string>
+    <string name="w_desc_all_plans">Every plan with its own progress bar</string>
+    <string name="w_today">Today</string>
+    <string name="w_week">This week</string>
+    <string name="w_top_apps">Top apps</string>
+    <string name="w_all_plans">All plans</string>
+    <string name="w_last_7_days">Last 7 days</string>
+    <string name="w_cant_read">Can\'t read usage</string>
+    <string name="w_allow">Allow</string>
+    <string name="w_no_plan">No plan yet</string>
+    <string name="w_set_up">Set up</string>
+    <string name="w_over_cap">Over the cap</string>
+    <string name="w_no_data_left">No data left</string>
+    <string name="w_left">%1$s left</string>
+    <string name="w_starts_on">Starts %1$s</string>
+    <string name="w_starts_next_cycle">Starts next cycle</string>
+    <string name="w_more_plans">+%1$d more</string>
+    <string name="w_updated_at">Updated %1$s</string>
+    <string name="w_runs_out_on">Runs out %1$s</string>
+    <string name="w_wont_run_out">Won\'t run out</string>
+    <string name="w_per_day">%1$s a day</string>
+    <string name="w_per_day_label">Per day</string>
+    <string name="w_percent">%1$d%%</string>
+    <string name="w_percent_used">%1$d%% used</string>
+    <string name="w_mobile">Mobile</string>
+    <string name="w_wifi">Wi-Fi</string>
+    <string name="w_mobile_value">Mobile %1$s</string>
+    <string name="w_wifi_value">Wi-Fi %1$s</string>
+    <string name="w_used_today">%1$s used today</string>
+    <string name="w_data_settings">Data settings</string>
+    <string name="w_no_apps_yet">No app usage yet</string>
+    <string name="w_no_plans_yet">No plans yet</string>
+    <string name="w_cd_usage_blocked">Usage is not readable. Tap to allow usage access</string>
+    <string name="w_cd_no_plan">No plan yet. Tap to set up a plan</string>
+    <string name="w_cd_plan">%1$s, %2$s</string>
+    <string name="w_cd_week_chart">Last 7 days of data use</string>
+    <string name="w_cd_week_day">%1$s, %2$s</string>
+    <string name="w_cd_app_row">%1$s, %2$s</string>
+    <string name="w_cd_plan_row">%1$s, %2$s</string>
+    <string name="w_cd_dashed_starts">%1$s. %2$s</string>
+
+    <!-- Widget settings screen -->
+    <string name="w_cfg_preview">Preview</string>
+    <string name="w_cfg_shape">Shape</string>
+    <string name="w_cfg_theme">Theme</string>
+    <string name="w_cfg_mode">Light or dark</string>
+    <string name="w_cfg_same_as_app">Same as app</string>
+    <string name="w_cfg_auto">Auto</string>
+    <string name="w_cfg_light">Light</string>
+    <string name="w_cfg_dark">Dark</string>
+    <string name="w_cfg_save">Save</string>
+    <string name="w_cfg_cancel">Cancel</string>
+    <string name="w_cfg_selected">%1$s, selected</string>
+    <string name="w_cfg_sample_value">1.24</string>
+    <string name="w_cfg_sample_unit">GB</string>
+    <string name="w_cfg_sample_caption">3.80 GB left</string>
+    <string name="w_shape_rounded">Rounded</string>
+    <string name="w_shape_cookie">Cookie</string>
+    <string name="w_shape_sunny">Sunny</string>
+    <string name="w_shape_softburst">Soft burst</string>
+    <string name="w_shape_clover">Clover</string>
+    <string name="w_shape_circle">Circle</string>
+    <string name="w_shape_leaf">Leaf</string>
+    <string name="w_shape_scalloped">Scalloped</string>
+    <string name="w_shape_pill">Pill</string>
+    <string name="w_shape_arch">Arch</string>
+
+    <!-- Picker previews (static samples) -->
+    <string name="w_pv_allow_label">Daily allowance</string>
+    <string name="w_pv_allow_value">420 MB</string>
+    <string name="w_pv_allow_caption">a day to last 9 days</string>
+    <string name="w_pv_bar_line">Today 1.38 GB · 3.8 GB left</string>
+    <string name="w_pv_week_label">Last 7 days</string>
+    <string name="w_pv_week_caption">Today 1.38 GB</string>
+    <string name="w_pv_apps_label">Top apps today</string>
+    <string name="w_pv_apps_1">Browser · 500 MB</string>
+    <string name="w_pv_apps_2">Video · 310 MB</string>
+    <string name="w_pv_apps_3">Maps · 120 MB</string>
+    <string name="w_pv_plans_1">Primary SIM · 62%</string>
+    <string name="w_pv_plans_2">Travel eSIM · 28%</string>
+</resources>

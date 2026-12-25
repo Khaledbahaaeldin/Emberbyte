@@ -7,6 +7,7 @@ import androidx.navigation.NavController
 internal sealed interface DeepLinkTarget {
     data class Tab(val destination: Destination) : DeepLinkTarget
     data object Settings : DeepLinkTarget
+    data object History : DeepLinkTarget
     data class AppDetail(val packageName: String) : DeepLinkTarget
     data class PlanEditor(val planId: Long) : DeepLinkTarget
 
@@ -33,6 +34,7 @@ internal sealed interface DeepLinkTarget {
                     else -> null
                 }
                 "settings" -> if (segments.isEmpty()) Settings else null
+                "history" -> if (segments.isEmpty()) History else null
                 else -> null
             }
         }
@@ -49,6 +51,7 @@ internal fun NavController.openDeepLink(intent: Intent, allowed: () -> Boolean =
         when (target) {
             is DeepLinkTarget.Tab -> navigateToTab(target.destination)
             DeepLinkTarget.Settings -> if (current?.destination?.route != Routes.SETTINGS) navigate(uri)
+            DeepLinkTarget.History -> if (current?.destination?.route != Routes.HISTORY_PATTERN) navigate(uri)
             is DeepLinkTarget.AppDetail ->
                 if (!(current?.destination?.route == Routes.APP_DETAIL && current.arguments?.getString("packageName") == target.packageName)) navigate(uri)
             is DeepLinkTarget.PlanEditor ->

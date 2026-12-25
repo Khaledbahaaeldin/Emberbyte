@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AllWidgetsBudgetTest {
 
@@ -104,5 +104,79 @@ class AllWidgetsBudgetTest {
             DashboardWidget().DashboardContent(data, palette, dashBudget, DpSize(300.dp, 300.dp))
         }
         assertTrue("DashboardWidget must stay <= 1.5 MiB (was ${dashBudget.used})", dashBudget.used <= maxBudget)
+    }
+
+    /**
+     * Shape layer budget (spec 8.3): for every widget and every shape it may offer, all of the widget's
+     * responsive sizes together, at 3x density (the worst case), stay under 1.5 MiB. Widgets whose
+     * shape is not allowed at a size draw the fallback there, exactly as the widget does.
+     */
+    @Test
+    fun every_allowed_widget_and_shape_pair_stays_under_1_5_MiB_across_all_responsive_sizes() {
+        val maxBudget = 1_572_864
+        val fill = androidx.glance.unit.ColorProvider(palette.surface)
+        var pairs = 0
+        for (kind in WidgetKind.values()) {
+            val offered = kind.sizes.flatMap { allowedShapes(kind, it) }.toSet()
+            for (shape in offered) {
+                pairs++
+                val budget = ImageBudget(maxBytes = maxBudget)
+                for (size in kind.sizes) {
+                    val before = budget.used
+                    renderGlanceTree(context, size) {
+                        ShapedBackground(kind, shape, size, fill, budget)
+                    }
+                    // ImageBudget refuses what does not fit, so prove the scalloped bitmap was really accepted.
+                    if (effectiveShape(kind, size, shape) == WidgetShape.SCALLOPED) {
+                        assertTrue("$kind/$shape scalloped bitmap was rejected at $size", budget.used > before)
+                    }
+                    if (kind == WidgetKind.PLAN || kind == WidgetKind.ALLOWANCE) {
+                        val outline = WidgetShapes.outlineProgress(context, effectiveShape(kind, size, shape), size, 0.62f, 0xFF333333.toInt(), 0xFFFF8800.toInt())
+                        assertTrue("$kind/$shape outline over budget", budget.add(outline))
+                    }
+                }
+                assertTrue("$kind with $shape used ${budget.used} bytes", budget.used <= maxBudget)
+            }
+        }
+        assertTrue("expected every widget/shape pair to be covered, got $pairs", pairs >= 30)
+    }
+
+    /**
+     * The real thing: every widget's full content, for every shape it offers, over all of its responsive
+     * sizes with ONE shared budget that never refuses, so the sum is honest. Bitmaps of the
+     * icons, plan outline and chart are included.
+     */
+    @Test
+    fun every_widget_in_every_shape_over_all_sizes_allocates_under_1_5_MiB_in_total() {
+        val max = 1_572_864
+        val apps = (1..4).map { AppUsage("com.example.app$it", "App $it", 10000 + it, (5 - it) * 100_000_000L, 0, null) }
+        val plan = samplePlanState()
+        val data = W.data(plan = plan, allPlans = listOf(plan, W.planState(id = 2L, name = "Second", used = 9_000_000_000L)), apps = apps, allowance = 200_000_000L)
+        var combos = 0
+        for (kind in WidgetKind.values()) {
+            val shapes = kind.sizes.flatMap { allowedShapes(kind, it) }.toSet()
+            for (shape in shapes) {
+                combos++
+                val budget = ImageBudget(maxBytes = Int.MAX_VALUE)
+                val config = WidgetConfig(shape = shape)
+                for (size in kind.sizes) {
+                    renderGlanceTree(context, size) {
+                        when (kind) {
+                            WidgetKind.TODAY -> TodayWidget().TodayContent(data, palette, budget, size, config = config)
+                            WidgetKind.PLAN -> PlanWidget().PlanContent(data, palette, budget, size, config = config)
+                            WidgetKind.OVERVIEW -> BentoWidget().BentoContent(data, palette, budget, size, config = config)
+                            WidgetKind.DASHBOARD -> DashboardWidget().DashboardContent(data, palette, budget, size, config = config)
+                            WidgetKind.ALLOWANCE -> AllowanceWidget().AllowanceContent(data, palette, budget, size, config = config)
+                            WidgetKind.DATA_BAR -> DataBarWidget().DataBarContent(data, palette, budget, size, config = config)
+                            WidgetKind.WEEK -> WeekWidget().WeekContent(data, palette, budget, size, config = config)
+                            WidgetKind.TOP_APPS -> TopAppsWidget().TopAppsContent(data, palette, budget, size, config = config)
+                            WidgetKind.ALL_PLANS -> PlansWidget().PlansContent(data, palette, budget, size, config = config)
+                        }
+                    }
+                }
+                assertTrue("$kind with $shape allocated ${budget.used} bytes over ${kind.sizes.size} sizes", budget.used <= max)
+            }
+        }
+        assertTrue("covered $combos widget/shape pairs", combos >= 40)
     }
 }

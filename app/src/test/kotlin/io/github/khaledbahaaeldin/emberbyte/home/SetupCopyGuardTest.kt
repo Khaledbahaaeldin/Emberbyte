@@ -19,6 +19,14 @@ class SetupCopyGuardTest {
         val widgetFiles = File("src/main/kotlin/$base/widget").takeIf { it.exists() }
             ?: File("app/src/main/kotlin/$base/widget")
         val widgetText = widgetFiles.walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
-        assertTrue("widgets keep a setup prompt", widgetText.contains("Set up a plan") || widgetText.contains("set up a plan", ignoreCase = true))
+        assertTrue(
+            "widgets keep a setup prompt",
+            widgetText.contains("Set up a plan") || widgetText.contains("set up a plan", ignoreCase = true) ||
+                widgetText.contains("R.string.w_set_up"),
+        )
+        // ...and that string still says it, in the widget string file the widgets read it from.
+        val strings = listOf(File("src/main/res/values/strings_widgets.xml"), File("app/src/main/res/values/strings_widgets.xml"))
+            .first { it.exists() }.readText(Charsets.UTF_8)
+        assertTrue("w_set_up must still say Set up", Regex("""name="w_set_up">Set up""").containsMatchIn(strings))
     }
 }

@@ -115,10 +115,5 @@ class PlanNotificationDormantTest {
 
         val snapshot = WidgetData.load(usageRepo, planRepo, settingsRepo, clock)
         assertEquals(stateDormant, snapshot.plan)
-
-        val heroModel = io.github.khaledbahaaeldin.emberbyte.widget.heroWidgetModel(snapshot)
-        // A widget shows "Starts 1 Nov" text from startsAt instead of remaining bytes
-        assertTrue(heroModel.caption.startsWith("Starts 1 Nov") || heroModel.caption.contains("Starts"))
-        assertFalse(heroModel.caption.contains("left of"))
     }
 }

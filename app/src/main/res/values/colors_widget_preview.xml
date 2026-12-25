@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static picker previews follow the phone's light or dark setting. -->
+    <color name="w_pv_bg">#F4EFFA</color>
+    <color name="w_pv_text">#1D1929</color>
+    <color name="w_pv_muted">#625B71</color>
+    <color name="w_pv_accent">#6750A4</color>
+    <color name="w_pv_track">#D9D0E8</color>
+</resources>

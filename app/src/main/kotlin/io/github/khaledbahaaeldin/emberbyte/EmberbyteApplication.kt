@@ -11,5 +11,7 @@ class EmberbyteApplication : Application() {
         super.onCreate()
         NotificationChannels.ensure(this)
         CatchUpScheduler.schedule(this)
+        // Android 10/11 do not redraw widgets when the phone flips light/dark; ask for it ourselves.
+        io.github.khaledbahaaeldin.emberbyte.widget.NightModeWatch.install(this)
     }
 }

@@ -13,14 +13,14 @@
         android:text="@string/widget_preview_plan_pct_62"
         android:textSize="28sp"
         android:textStyle="bold"
-        android:textColor="#FFFFFF" />
+        android:textColor="@color/w_pv_text" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/widget_preview_plan_name"
         android:textSize="12sp"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/w_pv_text"
         android:layout_marginTop="4dp" />
 
     <TextView
@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:text="@string/widget_preview_plan_3_8_gb_left"
         android:textSize="11sp"
-        android:textColor="#D0BCFF"
+        android:textColor="@color/w_pv_accent"
         android:layout_marginTop="2dp" />
 
 </LinearLayout>

@@ -307,6 +307,7 @@ private fun AppScaffold(graph: AppGraph, startOnboarding: Boolean, hapticsEnable
             composable(
                 Routes.HISTORY_PATTERN,
                 arguments = listOf(navArgument("day") { type = NavType.IntType; defaultValue = -1 }),
+                deepLinks = listOf(navDeepLink { uriPattern = DeepLinkPatterns.HISTORY }),
                 // The reveal below is the transition; the standard slide would fight it.
                 enterTransition = { EnterTransition.None },
                 exitTransition = { ExitTransition.None },
