@@ -3,7 +3,6 @@ package io.github.khaledbahaaeldin.emberbyte
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -48,13 +47,7 @@ class MainActivity : ComponentActivity() {
             val spec = current?.let { themeSpecOf(it, isDark) } ?: themeSpecOf(Settings(), isDark)
 
             DisposableEffect(spec.darkTheme) {
-                enableEdgeToEdge(
-                    statusBarStyle = if (spec.darkTheme) {
-                        SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-                    } else {
-                        SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
-                    },
-                )
+                applySystemBars(spec.darkTheme)
                 onDispose {}
             }
 
