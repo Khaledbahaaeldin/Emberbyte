@@ -95,3 +95,16 @@ internal object W {
         }
     }
 }
+
+/** Intent actions (not data) fired by the click targets of a tree. */
+internal fun W.intentActions(root: Emittable): List<String> = buildList {
+    fun walk(n: Emittable) {
+        n.modifier.foldIn(Unit) { _, e ->
+            if (e is ActionModifier && e.action is StartActivityIntentAction) {
+                (e.action as StartActivityIntentAction).intent.action?.let { add(it) }
+            }
+        }
+        if (n is EmittableWithChildren) n.children.forEach { walk(it) }
+    }
+    walk(root)
+}

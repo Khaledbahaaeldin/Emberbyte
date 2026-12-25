@@ -48,7 +48,7 @@ class DeepLinksTest {
     }
 
     @Test fun every_documented_link_resolves_to_the_main_activity_through_the_manifest() {
-        val uris = listOf(DeepLinks.HOME, DeepLinks.APPS, DeepLinks.app("com.example"), DeepLinks.PLANS, DeepLinks.plan(3), DeepLinks.SETTINGS)
+        val uris = listOf(DeepLinks.HOME, DeepLinks.APPS, DeepLinks.app("com.example"), DeepLinks.PLANS, DeepLinks.plan(3), DeepLinks.SETTINGS, DeepLinks.HISTORY)
         for (uri in uris) {
             val probe = Intent(Intent.ACTION_VIEW, uri.toUri()).setPackage(context.packageName)
             val resolved = context.packageManager.queryIntentActivities(probe, 0)
@@ -87,6 +87,11 @@ class DeepLinksTest {
                     Routes.SETTINGS,
                     deepLinks = listOf(navDeepLink { uriPattern = DeepLinkPatterns.SETTINGS }),
                 ) { Box {} }
+                composable(
+                    Routes.HISTORY_PATTERN,
+                    arguments = listOf(navArgument("day") { type = NavType.IntType; defaultValue = -1 }),
+                    deepLinks = listOf(navDeepLink { uriPattern = DeepLinkPatterns.HISTORY }),
+                ) { Box {} }
             }
         }
 
@@ -104,6 +109,11 @@ class DeepLinksTest {
             val settingsIntent = Intent(Intent.ACTION_VIEW, DeepLinks.SETTINGS.toUri())
             assertTrue(nav.handleDeepLink(settingsIntent))
             assertEquals(Routes.SETTINGS, nav.currentDestination?.route)
+
+            val historyIntent = Intent(Intent.ACTION_VIEW, DeepLinks.HISTORY.toUri())
+            assertTrue(nav.handleDeepLink(historyIntent))
+            assertEquals(Routes.HISTORY_PATTERN, nav.currentDestination?.route)
+            assertEquals(-1, nav.currentBackStackEntry?.arguments?.getInt("day"))
         }
     }
 

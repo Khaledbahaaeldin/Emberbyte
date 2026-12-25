@@ -47,6 +47,7 @@
                 <data android:host="home" />
                 <data android:host="apps" />
                 <data android:host="plans" />
+                <data android:host="history" />
                 <data android:host="settings" />
             </intent-filter>
         </activity>
@@ -85,7 +86,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/hero_widget_info" />
         </receiver>
-        <receiver android:name=".widget.BentoWidgetReceiver" android:exported="true" android:label="@string/widget_bento_label">
+        <receiver android:name=".widget.BentoWidgetReceiver" android:exported="true" android:label="@string/w_label_overview">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/bento_widget_info" />
         </receiver>
@@ -93,5 +94,31 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/dashboard_widget_info" />
         </receiver>
+        <receiver android:name=".widget.AllowanceWidgetReceiver" android:exported="true" android:label="@string/w_label_allowance">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/allowance_widget_info" />
+        </receiver>
+        <receiver android:name=".widget.DataBarWidgetReceiver" android:exported="true" android:label="@string/w_label_data_bar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/data_bar_widget_info" />
+        </receiver>
+        <receiver android:name=".widget.WeekWidgetReceiver" android:exported="true" android:label="@string/w_label_week">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/week_widget_info" />
+        </receiver>
+        <receiver android:name=".widget.TopAppsWidgetReceiver" android:exported="true" android:label="@string/w_label_top_apps">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/top_apps_widget_info" />
+        </receiver>
+        <receiver android:name=".widget.PlansWidgetReceiver" android:exported="true" android:label="@string/w_label_all_plans">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/plans_widget_info" />
+        </receiver>
     </application>
+
+    <!-- Lets the Data bar widget check which settings screen exists on Android 11+. Not a permission. -->
+    <queries>
+        <intent><action android:name="android.settings.DATA_USAGE_SETTINGS" /></intent>
+        <intent><action android:name="android.settings.WIRELESS_SETTINGS" /></intent>
+    </queries>
 </manifest>

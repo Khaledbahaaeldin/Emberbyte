@@ -30,5 +30,6 @@ object DeepLinkPatterns {
     const val APP_DETAIL = "emberbyte://apps/{packageName}"
     const val PLANS = DeepLinks.PLANS
     const val PLAN_EDITOR = "emberbyte://plans/{planId}"
+    const val HISTORY = DeepLinks.HISTORY
     const val SETTINGS = DeepLinks.SETTINGS
 }

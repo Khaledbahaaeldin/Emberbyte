@@ -34,7 +34,7 @@ enum class WidgetKind(val sizes: Set<DpSize>) {
     OVERVIEW(setOf(DpSize(180.dp, 110.dp), DpSize(260.dp, 140.dp), DpSize(280.dp, 180.dp))),
     DASHBOARD(setOf(DpSize(200.dp, 110.dp), DpSize(240.dp, 180.dp), DpSize(260.dp, 260.dp))),
     ALLOWANCE(setOf(DpSize(110.dp, 110.dp))),
-    DATA_BAR(setOf(DpSize(250.dp, 60.dp))),
+    DATA_BAR(setOf(DpSize(250.dp, 40.dp))),
     WEEK(setOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp))),
     TOP_APPS(setOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp))),
     ALL_PLANS(setOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp))),

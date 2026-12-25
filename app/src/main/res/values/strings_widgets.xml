@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Home screen widgets (1.1). Kept apart from strings.xml so the string extraction does not collide. -->
+    <string name="w_label_overview">Overview</string>
+    <string name="w_desc_overview">Today, your plan and mobile against Wi-Fi in one glance</string>
+    <string name="w_label_allowance">Daily allowance</string>
+    <string name="w_desc_allowance">How much data you can use each day and still last the cycle</string>
+    <string name="w_label_data_bar">Data bar</string>
+    <string name="w_desc_data_bar">Today and your plan on one line, with a shortcut to Android data settings</string>
+    <string name="w_label_week">This week</string>
+    <string name="w_desc_week">Your last seven days of data use as bars</string>
+    <string name="w_label_top_apps">Top apps</string>
+    <string name="w_desc_top_apps">The apps that used the most data today</string>
+    <string name="w_label_all_plans">All plans</string>
+    <string name="w_desc_all_plans">Every plan with its own progress bar</string>
     <string name="w_today">Today</string>
     <string name="w_week">This week</string>
     <string name="w_top_apps">Top apps</string>
