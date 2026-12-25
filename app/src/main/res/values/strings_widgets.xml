@@ -76,4 +76,18 @@
     <string name="w_shape_scalloped">Scalloped</string>
     <string name="w_shape_pill">Pill</string>
     <string name="w_shape_arch">Arch</string>
+
+    <!-- Picker previews (static samples) -->
+    <string name="w_pv_allow_label">Daily allowance</string>
+    <string name="w_pv_allow_value">420 MB</string>
+    <string name="w_pv_allow_caption">a day to last 9 days</string>
+    <string name="w_pv_bar_line">Today 1.38 GB · 3.8 GB left</string>
+    <string name="w_pv_week_label">Last 7 days</string>
+    <string name="w_pv_week_caption">Today 1.38 GB</string>
+    <string name="w_pv_apps_label">Top apps today</string>
+    <string name="w_pv_apps_1">Browser · 500 MB</string>
+    <string name="w_pv_apps_2">Video · 310 MB</string>
+    <string name="w_pv_apps_3">Maps · 120 MB</string>
+    <string name="w_pv_plans_1">Primary SIM · 62%</string>
+    <string name="w_pv_plans_2">Travel eSIM · 28%</string>
 </resources>

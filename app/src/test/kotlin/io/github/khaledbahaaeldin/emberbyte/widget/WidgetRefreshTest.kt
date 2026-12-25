@@ -135,6 +135,11 @@ class WidgetRefreshTest {
             R.xml.plan_widget_info,
             R.xml.bento_widget_info,
             R.xml.dashboard_widget_info,
+            R.xml.allowance_widget_info,
+            R.xml.data_bar_widget_info,
+            R.xml.week_widget_info,
+            R.xml.top_apps_widget_info,
+            R.xml.plans_widget_info,
         )
 
         for (resId in xmlIds) {

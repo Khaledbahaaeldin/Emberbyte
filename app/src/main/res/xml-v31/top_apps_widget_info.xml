@@ -9,6 +9,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:description="@string/w_desc_top_apps"
+    android:previewLayout="@layout/widget_preview_top_apps"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:configure="io.github.khaledbahaaeldin.emberbyte.widget.WidgetConfigActivity"
     android:widgetCategory="home_screen"

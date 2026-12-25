@@ -9,6 +9,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:description="@string/w_desc_week"
+    android:previewLayout="@layout/widget_preview_week"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:configure="io.github.khaledbahaaeldin.emberbyte.widget.WidgetConfigActivity"
     android:widgetCategory="home_screen"

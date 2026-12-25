@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_pv_bg">#1D1929</color>
+    <color name="w_pv_text">#FFFFFF</color>
+    <color name="w_pv_muted">#9E9E9E</color>
+    <color name="w_pv_accent">#D0BCFF</color>
+    <color name="w_pv_track">#3A3350</color>
+</resources>
