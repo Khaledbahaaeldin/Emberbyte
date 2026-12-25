@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.WidgetType
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -19,33 +18,29 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
-import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
-import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import io.github.khaledbahaaeldin.emberbyte.EmberbyteApplication
-import io.github.khaledbahaaeldin.emberbyte.common.plainBytes
-import io.github.khaledbahaaeldin.emberbyte.common.remainingText
+import io.github.khaledbahaaeldin.emberbyte.R
+import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppUsage
+import io.github.khaledbahaaeldin.emberbyte.engine.plan.percentUsed
 import io.github.khaledbahaaeldin.emberbyte.home.toByteUnits
 import io.github.khaledbahaaeldin.emberbyte.nav.DeepLinks
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.shapeFor
+import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.WidgetType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.EmberbytePalette
 import java.time.Instant
 import java.time.ZoneId
@@ -53,11 +48,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * 4x4 Dashboard widget (Contract 13.7, Task E6).
- *
- * Full overview featuring header (brand, date), hero number, front plan bar,
- * 7-day usage chart, and top three apps with real icons.
- * Responsive layout drops the chart then the apps as widget size decreases.
+ * Dashboard widget (spec 8.1): 4x4. Header, today and the front plan, the last 7 days and the top apps.
+ * Every block opens its own screen. Responsive: it drops the chart and then the apps as it gets smaller.
  */
 class DashboardWidget : GlanceAppWidget() {
     companion object {
@@ -81,27 +73,18 @@ class DashboardWidget : GlanceAppWidget() {
         }
     }
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SIZE_COMPACT, SIZE_MEDIUM, SIZE_4X4))
+    override val sizeMode: SizeMode = SizeMode.Responsive(WidgetKind.DASHBOARD.sizes)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val graph = (context.applicationContext as EmberbyteApplication).graph
         val data = loadWidgetData(graph, Instant.now(graph.clock))
-        val palette = WidgetTheme.resolve(context)
+        val config = WidgetConfigStore.read(context, id)
+        val palettes = WidgetTheme.resolvePalettes(context, config)
         val budget = ImageBudget()
-
-        val icons = mutableMapOf<String, Bitmap?>()
-        for (app in data.topApps.take(3)) {
-            if (!app.packageName.startsWith("uid:") && app.packageName.isNotBlank()) {
-                val imgBmp = graph.appIcons.icon(app.packageName)
-                icons[app.packageName] = imgBmp?.asAndroidBitmap()
-            } else {
-                icons[app.packageName] = null
-            }
-        }
+        val icons = loadAppIcons(graph, data.topApps.take(3))
 
         provideContent {
-            val size = LocalSize.current
-            DashboardContent(data, palette, budget, size, icons)
+            DashboardLayout(data, palettes, config, budget, LocalSize.current, icons)
         }
     }
 
@@ -114,177 +97,152 @@ class DashboardWidget : GlanceAppWidget() {
         size: DpSize,
         iconBitmaps: Map<String, Bitmap?> = emptyMap(),
         action: Action? = null,
+        config: WidgetConfig = WidgetConfig(),
+        palettes: WidgetPalettes = WidgetPalettes(palette, palette),
     ) {
-        DashboardLayout(data, palette, budget, size, iconBitmaps, action)
+        DashboardLayout(data, palettes, config, budget, size, iconBitmaps, action)
+    }
+}
+
+/** Icons for the first few apps; a pseudo app (uid:...) never asks for one. */
+internal suspend fun loadAppIcons(graph: io.github.khaledbahaaeldin.emberbyte.AppGraph, apps: List<AppUsage>): Map<String, Bitmap?> {
+    val icons = mutableMapOf<String, Bitmap?>()
+    for (app in apps) {
+        icons[app.packageName] = if (!app.packageName.startsWith("uid:") && app.packageName.isNotBlank()) {
+            graph.appIcons.icon(app.packageName)?.asAndroidBitmap()
+        } else null
+    }
+    return icons
+}
+
+/** One app: icon, name and bytes. Tapping opens that app. */
+@Composable
+internal fun AppRow(
+    app: AppUsage,
+    icon: Bitmap?,
+    palettes: WidgetPalettes,
+    budget: ImageBudget,
+    units: UnitSystem,
+    action: Action? = null,
+    modifier: GlanceModifier = GlanceModifier,
+) {
+    val context = LocalContext.current
+    val click = action ?: actionStartActivity(DeepLinks.intent(context, DeepLinks.app(app.packageName)))
+    val bytes = bytesText(app.totalBytes, units)
+    val bmp = try {
+        WidgetImages.appIcon(icon, shapeFor(app.packageName), app.label, 48, palettes.forContext(context)).takeIf { budget.add(it) }
+    } catch (_: Throwable) {
+        null
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .clickable(click)
+            .semantics { contentDescription = context.ws(R.string.w_cd_app_row, app.label, bytes) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (bmp != null) {
+            Image(provider = ImageProvider(bmp), contentDescription = null, modifier = GlanceModifier.size(22.dp))
+            Spacer(GlanceModifier.width(8.dp))
+        }
+        WText(app.label, palettes.colour { it.text }, WidgetType.Label, bold = true, modifier = GlanceModifier.defaultWeight())
+        WText(bytes, palettes.colour { it.muted }, WidgetType.Caption)
     }
 }
 
 @android.annotation.SuppressLint("NonObservableLocale")
 @Composable
-fun DashboardLayout(
+internal fun DashboardLayout(
     data: WidgetData,
-    palette: EmberbytePalette,
+    palettes: WidgetPalettes,
+    config: WidgetConfig,
     budget: ImageBudget,
     size: DpSize,
     iconBitmaps: Map<String, Bitmap?> = emptyMap(),
     action: Action? = null,
 ) {
-    if (!data.permissionGranted) {
-        PermissionBlock(data = data, palette = palette, budget = budget, action = action)
-        return
-    }
-
     val context = LocalContext.current
-    val rootClick = action ?: actionStartActivity(DeepLinks.intent(context, DeepLinks.HOME))
-    val units = data.units.toByteUnits()
-    val formattedToday = formatBytes(data.todayBytes, units)
-
+    val state = stateOf(data)
+    val plan = data.plan
+    val homeClick = action ?: homeAction(context)
+    val planClick = action ?: if (plan != null) planAction(context, plan.plan.id) else plansAction(context)
+    val historyClick = action ?: historyAction(context)
+    val today = formatBytes(data.todayBytes, data.units.toByteUnits())
     val showChart = size.height >= 240.dp
     val showApps = size.height >= 160.dp
+    val text = palettes.colour { it.text }
+    val muted = palettes.colour { it.muted }
+    val figure = if (isStale(data)) muted else palettes.colour { it.primary }
+    val planTone = toneOf(state)
+    val caption = context.captionFor(data, state)
+    val dateLabel = DateTimeFormatter.ofPattern("d MMM", data.locale).format(data.now.atZone(data.zone))
 
-    Column(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .cornerRadius(24.dp)
-            .background(ColorProvider(palette.surface))
-            .clickable(rootClick)
-            .padding(12.dp)
+    val description = if (state == WidgetState.NO_ACCESS) {
+        context.ws(R.string.w_cd_usage_blocked)
+    } else {
+        context.ws(R.string.w_used_today, "${today.value} ${today.unit}") + ". " + caption
+    }
+
+    WidgetCard(
+        kind = WidgetKind.DASHBOARD, config = config, palettes = palettes, budget = budget, size = size,
+        tone = Tone.NORMAL, action = homeClick, description = description,
+        contentAlignment = Alignment.TopStart,
     ) {
-        // 1. Header: Brand and date
-        val dateText = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-            .format(Instant.now().atZone(ZoneId.systemDefault()))
-        Row(
-            modifier = GlanceModifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Emberbyte",
-                style = TextStyle(
-                    color = ColorProvider(palette.primary),
-                    fontSize = WidgetType.Body,
-                    fontWeight = FontWeight.Bold
-                ),
-                modifier = GlanceModifier.defaultWeight()
-            )
-            Text(
-                text = dateText,
-                style = TextStyle(
-                    color = ColorProvider(palette.muted),
-                    fontSize = WidgetType.Caption
-                )
-            )
-        }
-
-        Spacer(GlanceModifier.height(4.dp))
-
-        // 2. Hero usage and plan caption
-        val heroBitmap = try {
-            val bmp = WidgetImages.heroNumber(
-                text = formattedToday.value,
-                unit = formattedToday.unit,
-                palette = palette,
-                widthPx = 240,
-                heightPx = 100,
-                context = context,
-            )
-            if (budget.add(bmp)) bmp else null
-        } catch (_: Throwable) {
-            null
-        }
-
-        if (heroBitmap != null) {
-            Image(
-                provider = ImageProvider(heroBitmap),
-                contentDescription = "${formattedToday.value} ${formattedToday.unit} used today",
-                modifier = GlanceModifier.width(140.dp).height(50.dp)
-            )
-        } else {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = formattedToday.value,
-                    style = TextStyle(color = ColorProvider(palette.primary), fontSize = WidgetType.HeroCompact, fontWeight = FontWeight.Bold)
-                )
-                Spacer(GlanceModifier.width(4.dp))
-                Text(
-                    text = formattedToday.unit,
-                    style = TextStyle(color = ColorProvider(palette.primary), fontSize = WidgetType.UnitSmall, fontWeight = FontWeight.Bold)
-                )
+        if (state == WidgetState.NO_ACCESS) {
+            PermissionContent(palettes)
+        } else Column(modifier = GlanceModifier.fillMaxSize()) {
+            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                WText(context.getString(R.string.app_name), palettes.colour { it.primary }, WidgetType.Body, bold = true, modifier = GlanceModifier.defaultWeight())
+                WText(dateLabel, muted, WidgetType.Caption)
             }
-        }
+            Spacer(GlanceModifier.height(4.dp))
+            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = GlanceModifier.defaultWeight().clickable(homeClick)) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        WText(today.value, figure, WidgetType.HeroCompact, bold = true)
+                        Spacer(GlanceModifier.width(3.dp))
+                        WText(today.unit, figure, WidgetType.UnitSmall, bold = true)
+                    }
+                    context.updatedText(data)?.let { WText(it, muted, WidgetType.Caption) }
+                }
+                Column(modifier = GlanceModifier.clickable(planClick), horizontalAlignment = Alignment.End) {
+                    when (state) {
+                        WidgetState.NO_PLAN -> WText(context.ws(R.string.w_no_plan), text, WidgetType.Label, bold = true)
+                        WidgetState.STARTS_LATER -> {
+                            plan?.let { WText(it.plan.name, text, WidgetType.Label, bold = true) }
+                            WText(caption, muted, WidgetType.Caption)
+                        }
+                        else -> {
+                            val tint = if (planTone == Tone.NORMAL) palettes.colour { it.primary } else palettes.colour { if (planTone == Tone.WARN) it.warn else it.danger }
+                            WText(context.ws(R.string.w_percent, plan?.percentUsed() ?: 0), tint, WidgetType.Title, bold = true)
+                            WText(caption, muted, WidgetType.Caption)
+                        }
+                    }
+                }
+            }
 
-        // Plan caption line
-        val plan = data.plan
-        val planLine = when {
-            plan == null -> "Set up a plan"
-            plan.isDormant -> data.dormantText ?: "Starts next cycle"
-            else -> "${plan.plan.name} · ${remainingText(plan.remainingBytes, units)}"
-        }
-        Text(
-            text = planLine,
-            style = TextStyle(color = ColorProvider(palette.muted), fontSize = WidgetType.Caption),
-            maxLines = 1
-        )
-
-        // 3. Optional 7-day Chart (dropped in smaller layouts)
-        if (showChart) {
-            Spacer(GlanceModifier.height(8.dp))
-            ChartBlock(
-                data = data,
-                palette = palette,
-                budget = budget,
-                action = action
-            )
-        }
-
-        // 4. Optional Top Apps list (dropped in compact layout)
-        if (showApps) {
-            Spacer(GlanceModifier.height(8.dp))
-            val apps = data.topApps.take(3)
-            for (app in apps) {
-                val appClick = action ?: actionStartActivity(
-                    DeepLinks.intent(context, DeepLinks.app(app.packageName))
-                )
-                val shape = shapeFor(app.packageName)
-                val iconBmp = iconBitmaps[app.packageName]
-                val appIconBitmap = try {
-                    val bmp = WidgetImages.appIcon(
-                        icon = iconBmp,
-                        shape = shape,
-                        letter = app.label,
-                        sizePx = 48,
-                        palette = palette
-                    )
-                    if (budget.add(bmp)) bmp else null
+            if (showChart) {
+                Spacer(GlanceModifier.height(8.dp))
+                WText(context.ws(R.string.w_last_7_days), muted, WidgetType.Caption)
+                val chart = try {
+                    WidgetImages.chart(data.week.map { it.bytes }, palettes.forContext(context), 360, 90).takeIf { budget.add(it) }
                 } catch (_: Throwable) {
                     null
                 }
+                if (chart != null) {
+                    Image(
+                        provider = ImageProvider(chart),
+                        contentDescription = context.ws(R.string.w_cd_week_chart),
+                        modifier = GlanceModifier.fillMaxWidth().height(48.dp).clickable(historyClick),
+                    )
+                }
+            }
 
-                Row(
-                    modifier = GlanceModifier
-                        .fillMaxWidth()
-                        .padding(vertical = 2.dp)
-                        .clickable(appClick)
-                        .semantics { contentDescription = "${app.label}, ${plainBytes(app.totalBytes, units)}" },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (appIconBitmap != null) {
-                        Image(
-                            provider = ImageProvider(appIconBitmap),
-                            contentDescription = "${app.label} icon",
-                            modifier = GlanceModifier.size(20.dp)
-                        )
-                        Spacer(GlanceModifier.width(6.dp))
-                    }
-                    Text(
-                        text = app.label,
-                        style = TextStyle(color = ColorProvider(palette.text), fontSize = WidgetType.Label, fontWeight = FontWeight.Medium),
-                        maxLines = 1,
-                        modifier = GlanceModifier.defaultWeight()
-                    )
-                    Text(
-                        text = plainBytes(app.totalBytes, units),
-                        style = TextStyle(color = ColorProvider(palette.muted), fontSize = WidgetType.Caption)
-                    )
+            if (showApps) {
+                Spacer(GlanceModifier.height(8.dp))
+                for (app in data.topApps.take(3)) {
+                    AppRow(app, iconBitmaps[app.packageName], palettes, budget, data.units, action)
                 }
             }
         }

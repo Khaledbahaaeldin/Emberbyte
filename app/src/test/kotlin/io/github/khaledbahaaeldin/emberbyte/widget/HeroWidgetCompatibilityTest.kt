@@ -84,7 +84,7 @@ class HeroWidgetCompatibilityTest {
         val budget = ImageBudget()
 
         val root = renderGlanceTree(context) {
-            TodayLayout(data, palette, budget, DpSize(150.dp, 150.dp))
+            TodayLayout(data, WidgetPalettes(palette, palette), WidgetConfig(), budget, DpSize(150.dp, 150.dp))
         }
         assertNotNull(root)
     }

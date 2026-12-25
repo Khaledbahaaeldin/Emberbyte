@@ -19,23 +19,17 @@ import java.time.Instant
  * Renders the modern Today layout while keeping the original receiver class name.
  */
 class HeroWidget : GlanceAppWidget() {
-    override val sizeMode: SizeMode = SizeMode.Responsive(
-        setOf(
-            TodayWidget.SIZE_COMPACT,
-            TodayWidget.SIZE_STANDARD,
-            TodayWidget.SIZE_WIDE
-        )
-    )
+    override val sizeMode: SizeMode = SizeMode.Responsive(WidgetKind.TODAY.sizes)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val graph = (context.applicationContext as EmberbyteApplication).graph
         val data = loadWidgetData(graph, Instant.now(graph.clock))
-        val palette = WidgetTheme.resolve(context)
+        val config = WidgetConfigStore.read(context, id)
+        val palettes = WidgetTheme.resolvePalettes(context, config)
         val budget = ImageBudget()
 
         provideContent {
-            val size = LocalSize.current
-            TodayLayout(data, palette, budget, size)
+            TodayLayout(data, palettes, config, budget, LocalSize.current)
         }
     }
 
@@ -47,8 +41,10 @@ class HeroWidget : GlanceAppWidget() {
         budget: ImageBudget,
         size: DpSize,
         action: androidx.glance.action.Action? = null,
+        config: WidgetConfig = WidgetConfig(),
+        palettes: WidgetPalettes = WidgetPalettes(palette, palette),
     ) {
-        TodayLayout(data, palette, budget, size, action)
+        TodayLayout(data, palettes, config, budget, size, action)
     }
 }
 

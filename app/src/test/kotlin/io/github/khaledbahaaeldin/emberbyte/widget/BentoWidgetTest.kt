@@ -183,7 +183,8 @@ class BentoWidgetTest {
         }
 
         val texts = findAllTexts(root)
-        assertTrue("Should show permission grant message: $texts", texts.any { it.contains("Allow usage access") })
+        assertTrue("Should show the cannot-read message: $texts", texts.any { it == "Can't read usage" })
+        assertTrue("Should show Allow: $texts", texts.any { it == "Allow" })
         assertFalse("Tiles should not be shown without permission: $texts", texts.any { it == "Primary SIM" })
     }
 
@@ -197,6 +198,7 @@ class BentoWidgetTest {
         }
 
         assertTrue("Total image allocations must be <= 1.5 MiB: ${budget.used}", budget.used <= 1_572_864)
-        assertTrue("Bitmaps were allocated: ${budget.used}", budget.used > 0)
+        // Rounded tiles are drawables: no bitmap is needed at all.
+        assertEquals(0, budget.used)
     }
 }

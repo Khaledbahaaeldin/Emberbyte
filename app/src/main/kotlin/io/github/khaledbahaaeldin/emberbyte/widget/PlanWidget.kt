@@ -5,7 +5,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.WidgetType
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -13,62 +12,44 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
-import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionStartActivity
-import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
-import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
-import androidx.glance.layout.Row
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.height
-import androidx.glance.layout.padding
-import androidx.glance.layout.size
-import androidx.glance.layout.width
-import androidx.glance.semantics.contentDescription
-import androidx.glance.semantics.semantics
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
+import androidx.glance.text.TextAlign
 import io.github.khaledbahaaeldin.emberbyte.EmberbyteApplication
-import io.github.khaledbahaaeldin.emberbyte.common.remainingText
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.plan.percentUsed
-import io.github.khaledbahaaeldin.emberbyte.home.toByteUnits
-import io.github.khaledbahaaeldin.emberbyte.nav.DeepLinks
-import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BudgetStateUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.WidgetType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.EmberbytePalette
+import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.toArgb
 import java.time.Instant
 
 /**
- * 2x2 Plan widget (Contract 13.7, Task E4).
- *
- * Displays the wavy ring bitmap with usage percentage, plan name, and remaining allowance.
- * Dormant front plan shows plan name and start date with no ring.
- * Exceeded plan shows danger state and "Over the cap" notice.
- * Root clickable deep links to Plans (emberbyte://plans).
+ * Plan widget (spec 8.1): 2x2, shows how much of the front plan is used as progress along the outline of
+ * the chosen shape. Tap opens that plan.
  */
 class PlanWidget : GlanceAppWidget() {
     companion object {
         val SIZE_STANDARD = DpSize(110.dp, 110.dp)
-        val SIZE_WIDE = DpSize(250.dp, 110.dp)
     }
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SIZE_STANDARD, SIZE_WIDE))
+    override val sizeMode: SizeMode = SizeMode.Responsive(WidgetKind.PLAN.sizes)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val graph = (context.applicationContext as EmberbyteApplication).graph
         val data = loadWidgetData(graph, Instant.now(graph.clock))
-        val palette = WidgetTheme.resolve(context)
+        val config = WidgetConfigStore.read(context, id)
+        val palettes = WidgetTheme.resolvePalettes(context, config)
         val budget = ImageBudget()
 
         provideContent {
-            val size = LocalSize.current
-            PlanContent(data, palette, budget, size)
+            PlanLayout(data, palettes, config, budget, LocalSize.current)
         }
     }
 
@@ -80,166 +61,90 @@ class PlanWidget : GlanceAppWidget() {
         budget: ImageBudget,
         size: DpSize,
         action: Action? = null,
+        config: WidgetConfig = WidgetConfig(),
+        palettes: WidgetPalettes = WidgetPalettes(palette, palette),
     ) {
-        PlanLayout(data, palette, budget, size, action)
+        PlanLayout(data, palettes, config, budget, size, action)
     }
 }
 
 @Composable
-fun PlanLayout(
+internal fun PlanLayout(
     data: WidgetData,
-    palette: EmberbytePalette,
+    palettes: WidgetPalettes,
+    config: WidgetConfig,
     budget: ImageBudget,
     size: DpSize,
     action: Action? = null,
 ) {
-    val click = action ?: actionStartActivity(DeepLinks.intent(LocalContext.current, DeepLinks.PLANS))
-    val units = data.units.toByteUnits()
+    val context = LocalContext.current
+    val state = stateOf(data)
+    val tone = toneOf(state)
     val plan = data.plan
+    val shape = effectiveShape(WidgetKind.PLAN, size, config.shape)
+    val click = action ?: when {
+        state == WidgetState.NO_ACCESS -> homeAction(context)
+        plan != null -> planAction(context, plan.plan.id)
+        else -> plansAction(context)
+    }
+    val text = palettes.colour { tone.text(it) }
+    val muted = palettes.colour { tone.muted(it) }
+    val accent = palettes.colour { tone.accent(it) }
+    val showName = shape == WidgetShape.ROUNDED
+    val percent = plan?.percentUsed() ?: 0
+    val caption = context.captionFor(data, state)
 
-    if (plan == null) {
-        Column(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .cornerRadius(24.dp)
-                .background(ColorProvider(palette.surface))
-                .clickable(click)
-                .padding(12.dp)
-                .semantics { contentDescription = "No active plan. Set up a plan" },
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Set up a plan",
-                style = TextStyle(
-                    color = ColorProvider(palette.primary),
-                    fontSize = WidgetType.Title,
-                    fontWeight = FontWeight.Medium
-                )
-            )
-        }
-        return
+    val description = when (state) {
+        WidgetState.NO_ACCESS -> context.ws(R.string.w_cd_usage_blocked)
+        WidgetState.NO_PLAN -> context.ws(R.string.w_cd_no_plan)
+        WidgetState.STARTS_LATER -> context.ws(R.string.w_cd_dashed_starts, plan?.plan?.name ?: "", caption)
+        WidgetState.OVER_CAP -> context.ws(R.string.w_cd_plan, plan?.plan?.name ?: "", caption)
+        else -> context.ws(R.string.w_cd_plan, plan?.plan?.name ?: "", context.ws(R.string.w_percent_used, percent) + ", " + caption)
     }
 
-    if (plan.isDormant) {
-        val dormantStart = data.dormantText ?: (plan.startsAt?.let { "Starts $it" } ?: "Starts next cycle")
-        Column(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .cornerRadius(24.dp)
-                .background(ColorProvider(palette.surface))
-                .clickable(click)
-                .padding(12.dp)
-                .semantics { contentDescription = "${plan.plan.name}. $dormantStart" },
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = plan.plan.name,
-                style = TextStyle(
-                    color = ColorProvider(palette.text),
-                    fontSize = WidgetType.UnitSmall,
-                    fontWeight = FontWeight.Bold
-                ),
-                maxLines = 1
-            )
-            Spacer(GlanceModifier.height(4.dp))
-            Text(
-                text = dormantStart,
-                style = TextStyle(
-                    color = ColorProvider(palette.muted),
-                    fontSize = WidgetType.Label,
-                    fontWeight = FontWeight.Normal
-                ),
-                maxLines = 1
-            )
-        }
-        return
-    }
-
-    val isExceeded = plan.usedBytes >= plan.effectiveCapBytes || plan.fractionUsed >= 1.0f
-    val isWarning = !isExceeded && plan.percentUsed() >= 80
-
-    val ringState = when {
-        isExceeded -> BudgetStateUi.Exceeded
-        isWarning -> BudgetStateUi.Warning
-        else -> BudgetStateUi.Ok
-    }
-
-    val percent = plan.percentUsed()
-    val remainingCapText = if (isExceeded) "Over the cap" else remainingText(plan.remainingBytes, units)
-    val ringDesc = when (ringState) {
-        BudgetStateUi.Exceeded -> "${plan.plan.name}, Exceeded, Over the cap, $percent% used"
-        BudgetStateUi.Warning -> "${plan.plan.name}, Warning, $percent% used, $remainingCapText"
-        BudgetStateUi.Ok -> "${plan.plan.name}, $percent% used, $remainingCapText"
-    }
-
-    val ringBitmap = try {
-        val bmp = WidgetImages.ring(plan.fractionUsed, ringState, palette, sizePx = 160, percentText = "$percent%")
-        if (budget.add(bmp)) bmp else null
-    } catch (_: Throwable) {
-        null
-    }
-
-    Column(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .cornerRadius(24.dp)
-            .background(ColorProvider(palette.surface))
-            .clickable(click)
-            .padding(12.dp)
-            .semantics { contentDescription = ringDesc },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (ringBitmap != null) {
-            Image(
-                provider = ImageProvider(ringBitmap),
-                contentDescription = "$percent% used ring",
-                modifier = GlanceModifier.size(80.dp)
-            )
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isExceeded) {
-                    Text(
-                        text = "!",
-                        style = TextStyle(
-                            color = ColorProvider(palette.danger),
-                            fontSize = WidgetType.Metric,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                    Spacer(GlanceModifier.width(4.dp))
-                }
-                Text(
-                    text = "$percent%",
-                    style = TextStyle(
-                        color = ColorProvider(if (isExceeded) palette.danger else palette.primary),
-                        fontSize = WidgetType.Metric,
-                        fontWeight = FontWeight.Bold
-                    )
+    val overlay: (@Composable () -> Unit)? = if (plan != null && (state == WidgetState.OK || state == WidgetState.NEARLY_OUT || state == WidgetState.OVER_CAP)) {
+        {
+            val p = palettes.forContext(context)
+            val bmp = try {
+                WidgetShapes.outlineProgress(context, shape, size, plan.fractionUsed, p.track.toArgb(), tone.accent(p).toArgb())
+                    .takeIf { budget.add(it) }
+            } catch (_: Throwable) {
+                null
+            }
+            if (bmp != null) {
+                Image(
+                    provider = ImageProvider(bmp),
+                    contentDescription = null,
+                    modifier = GlanceModifier.fillMaxSize(),
+                    contentScale = if (shape in CENTRED_SHAPES) ContentScale.Fit else ContentScale.FillBounds,
                 )
             }
         }
+    } else null
 
-        Spacer(GlanceModifier.height(6.dp))
-        Text(
-            text = plan.plan.name,
-            style = TextStyle(
-                color = ColorProvider(palette.text),
-                fontSize = WidgetType.Label,
-                fontWeight = FontWeight.Bold
-            ),
-            maxLines = 1
-        )
-        Text(
-            text = remainingCapText,
-            style = TextStyle(
-                color = ColorProvider(if (isExceeded) palette.danger else palette.muted),
-                fontSize = WidgetType.Caption,
-                fontWeight = if (isExceeded) FontWeight.Bold else FontWeight.Normal
-            ),
-            maxLines = 1
-        )
+    WidgetCard(
+        kind = WidgetKind.PLAN, config = config, palettes = palettes, budget = budget, size = size,
+        tone = tone, action = click, description = description, overlay = overlay,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
+            when (state) {
+                WidgetState.NO_ACCESS -> PermissionContent(palettes, tone)
+                WidgetState.NO_PLAN -> {
+                    WText(context.ws(R.string.w_no_plan), text, WidgetType.Title, bold = true, maxLines = 2, align = TextAlign.Center)
+                    Spacer(GlanceModifier.height(6.dp))
+                    Pill(context.ws(R.string.w_set_up), palettes)
+                }
+                WidgetState.STARTS_LATER -> {
+                    if (plan != null) WText(plan.plan.name, text, WidgetType.UnitSmall, bold = true)
+                    WText(caption, muted, WidgetType.Label, maxLines = 2, align = TextAlign.Center)
+                }
+                else -> {
+                    WText(context.ws(R.string.w_percent, percent), accent, WidgetType.Metric, bold = true)
+                    if (showName && plan != null) WText(plan.plan.name, text, WidgetType.Label, bold = true)
+                    WText(caption, muted, WidgetType.Caption, maxLines = 2, align = TextAlign.Center)
+                    context.updatedText(data)?.let { WText(it, muted, WidgetType.Caption) }
+                }
+            }
+        }
     }
 }
