@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -140,7 +141,9 @@ internal fun PlansContent(
                         val renewalText = sum.nextRenewal?.let {
                             DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(java.time.ZoneId.systemDefault()))
                         }
-                        val line = buildString {
+                        val line = if (sum.overlapping) {
+                            pluralStringResource(R.plurals.plan_overlap_hint, sum.activeCount, sum.activeCount)
+                        } else buildString {
                             append("$remText left across ${sum.activeCount} ")
                             append(if (sum.activeCount == 1) "plan" else "plans")
                             if (renewalText != null) {

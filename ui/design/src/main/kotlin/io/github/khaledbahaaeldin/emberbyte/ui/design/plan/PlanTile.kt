@@ -133,6 +133,7 @@ fun PlanTile(
                     }
                 }
             }
+            ScopeLine(model)
             model.enteredNote?.let { note ->
                 Text(
                     text = note,

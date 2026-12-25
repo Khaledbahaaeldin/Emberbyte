@@ -29,7 +29,9 @@ internal fun planCardUi(
     zone: ZoneId,
     locale: Locale,
     weekBars: List<Float> = emptyList(),
+    labelOf: (String) -> String = { it },
 ): PlanCardUi {
+    val scoped = state.plan.isScoped()
     val percent = state.percentUsed()
     // Calendar days: a cycle that spans a clock change is 29 days 23 hours long but still 30 days.
     val cycleLength = ChronoUnit.DAYS.between(state.window.start.atZone(zone).toLocalDate(), state.window.end.atZone(zone).toLocalDate())
@@ -105,5 +107,9 @@ internal fun planCardUi(
         renewsText = "Renews $renewsDateText",
         capText = plainBytes(state.effectiveCapBytes, units),
         rolloverText = rolloverText,
+        scopeChips = if (scoped) scopeChips(state.plan, labelOf, locale) else emptyList(),
+        scopeApproximate = scoped && state.isApproximate,
+        // Nothing has been measured per app yet: say so instead of a confident zero.
+        scopeNoData = scoped && state.isApproximate && state.usedBytes == 0L,
     )
 }

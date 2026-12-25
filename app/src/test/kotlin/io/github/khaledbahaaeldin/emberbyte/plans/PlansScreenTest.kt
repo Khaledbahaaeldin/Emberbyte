@@ -87,6 +87,21 @@ class PlansScreenTest {
     }
 
     @Test
+    fun overlapping_plans_show_a_hint_instead_of_one_combined_total() {
+        val summary = PlansSummary(totalRemainingBytes = 12_000_000_000L, activeCount = 2, nextRenewal = null, overlapping = true)
+        show(PlansUiState(front = sampleCard(1, "All data"), tiles = listOf(sampleCard(2, "Video only")), summary = summary, loaded = true))
+        rule.onNodeWithText("2 plans are active. Plans that count some of the same data are not added together.").assertIsDisplayed()
+        rule.onNodeWithText("left across", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun separate_plans_keep_the_combined_total() {
+        val summary = PlansSummary(totalRemainingBytes = 12_000_000_000L, activeCount = 2, nextRenewal = null, overlapping = false)
+        show(PlansUiState(front = sampleCard(1, "Web"), tiles = listOf(sampleCard(2, "Video")), summary = summary, loaded = true))
+        rule.onNodeWithText("left across 2 plans", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun upcoming_card_is_shown_with_start_date() {
         val p1 = sampleCard(1, "Active Front")
         val p2 = sampleCard(2, "Dormant Plan", isDormant = true, startsAtText = "Starts 1 Nov")

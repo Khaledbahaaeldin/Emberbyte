@@ -41,6 +41,7 @@ class PlansViewModel(
     private val clock: Clock = SystemZoneClock(),
     private val locale: Locale = Locale.getDefault(),
     private val session: PlansSessionCoordinator = PlansSessionCoordinator(),
+    private val labelOf: (String) -> String = { it },
 ) : ViewModel() {
 
     private val localPendingDelete = MutableStateFlow<PlanSnapshot?>(null)
@@ -97,15 +98,15 @@ class PlansViewModel(
 
         val frontCard = frontState?.let { st ->
             val e = entriesById[st.plan.id]
-            planCardUi(st, e?.forecast, e?.addOns.orEmpty(), simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale)
+            planCardUi(st, e?.forecast, e?.addOns.orEmpty(), simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale, labelOf = labelOf)
         }
         val tileCards = orderedActive.filter { it.plan.id != frontState?.plan?.id }.mapNotNull { st ->
             val e = entriesById[st.plan.id] ?: return@mapNotNull null
-            planCardUi(st, e.forecast, e.addOns, simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale)
+            planCardUi(st, e.forecast, e.addOns, simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale, labelOf = labelOf)
         }
         val upcomingCards = upcomingStates.mapNotNull { st ->
             val e = entriesById[st.plan.id] ?: return@mapNotNull null
-            planCardUi(st, e.forecast, e.addOns, simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale)
+            planCardUi(st, e.forecast, e.addOns, simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale, labelOf = labelOf)
         }
 
         val summary = summarize(states, now, clock.zone)

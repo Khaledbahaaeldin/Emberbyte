@@ -96,7 +96,8 @@ fun PlanCard(
                 }
                 model.simLabel?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = palette.muted) }
                 if (!model.isDormant) {
-                    ForceLtr { Text(model.usedText, style = MaterialTheme.typography.bodyMedium, color = palette.text) }
+                    // A scoped plan with no per-app data yet has no honest figure, so it shows the scope line instead.
+                    if (!model.scopeNoData) ForceLtr { Text(model.usedText, style = MaterialTheme.typography.bodyMedium, color = palette.text) }
                     ForceLtr {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(model.remainingText, style = MaterialTheme.typography.bodyMedium, color = palette.text)
@@ -136,6 +137,7 @@ fun PlanCard(
                     Text(note, style = MaterialTheme.typography.labelSmall, color = palette.muted)
                 }
                 if (model.isEstimated) EstimatedBadge()
+                ScopeLine(model)
                 if (model.chips.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         model.chips.forEach { AssistChip(onClick = {}, label = { Text(it, maxLines = 1) }) }

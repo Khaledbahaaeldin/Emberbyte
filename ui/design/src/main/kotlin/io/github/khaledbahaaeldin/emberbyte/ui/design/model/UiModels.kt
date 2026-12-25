@@ -71,4 +71,10 @@ data class PlanCardUi(
     val renewsText: String = "",
     val capText: String = "",
     val rolloverText: String? = null,
+    /** What a scoped plan counts, e.g. "YouTube only" and "05:00 to 00:00". Empty for a plan that counts everything. */
+    val scopeChips: List<io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText> = emptyList(),
+    /** True for a scoped plan whose figure is a guess; the card says "approximately". */
+    val scopeApproximate: Boolean = false,
+    /** True for a scoped plan with no per-app data yet; the card says so instead of showing a confident zero. */
+    val scopeNoData: Boolean = false,
 )

@@ -5,4 +5,17 @@
     <!-- Restrict in Android settings (C1) -->
     <string name="detail_restrict_in_settings">Restrict in Android settings</string>
     <string name="restrict_hint_mobile_data">Tap Mobile data and Wi-Fi</string>
+
+    <!-- App-specific plans (A3, A4) -->
+    <string name="plan_scope_only">%1$s only</string>
+    <string name="plan_scope_except">All except %1$s</string>
+    <string name="plan_scope_hours">%1$s to %2$s</string>
+    <plurals name="plan_scope_and_others">
+        <item quantity="one">%1$s and %2$d other</item>
+        <item quantity="other">%1$s and %2$d others</item>
+    </plurals>
+    <plurals name="plan_overlap_hint">
+        <item quantity="one">%1$d plan is active. Plans that count some of the same data are not added together.</item>
+        <item quantity="other">%1$d plans are active. Plans that count some of the same data are not added together.</item>
+    </plurals>
 </resources>

@@ -255,7 +255,7 @@ class AppGraph(context: Context, val clock: Clock = AppClock) {
     }
 
     fun plansViewModelFactory(): ViewModelProvider.Factory = viewModelFactory {
-        initializer { PlansViewModel(plans, settings, simInfo, clock, session = plansSession) }
+        initializer { PlansViewModel(plans, settings, simInfo, clock, session = plansSession, labelOf = ::appLabel) }
     }
 
     fun planEditorViewModelFactory(planId: Long): ViewModelProvider.Factory = viewModelFactory {

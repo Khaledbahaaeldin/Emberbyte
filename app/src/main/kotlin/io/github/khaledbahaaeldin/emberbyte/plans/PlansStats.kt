@@ -14,6 +14,8 @@ data class PlansSummary(
     val totalRemainingBytes: Long,
     val activeCount: Int,
     val nextRenewal: Instant?,
+    /** True when two active plans can count the same data, so the remaining figures must not be added up. */
+    val overlapping: Boolean = false,
 )
 
 data class PlansInsight(
@@ -73,6 +75,7 @@ internal fun summarize(states: List<PlanState>, now: Instant, zone: ZoneId): Pla
         totalRemainingBytes = totalRemaining,
         activeCount = active.size,
         nextRenewal = nextRenewal,
+        overlapping = active.indices.any { i -> (i + 1 until active.size).any { j -> scopesOverlap(active[i].plan, active[j].plan) } },
     )
 }
 
