@@ -66,6 +66,7 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BarUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.ComponentType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
@@ -104,7 +105,7 @@ fun UsageBarRow(
         if (points.isNotEmpty()) {
             if (points.size == 7) {
                 val highest = points.maxByOrNull { it.bytes }
-                if (highest != null) stringResource(R.string.design_daily_usage_last_7_days_highest, highest.description)
+                if (highest != null) stringResource(R.string.design_daily_usage_last_7_days_highest, highest.description.asString())
                 else stringResource(R.string.design_daily_usage_last_7_days_plain)
             } else {
                 stringResource(R.string.design_daily_usage_last_periods, points.size)
@@ -155,6 +156,7 @@ fun UsageBarRow(
             ) {
                 points.forEachIndexed { index, bar ->
                     val isSelected = index == selectedIndex
+                    val barDescription = bar.description.asString()
                     val isToday = todayIndex != null && index == todayIndex
                     val shouldShowValue = showValues && bar.valueText.isNotEmpty() && (
                         !isCrowded || showAllValues || isSelected || index == highestIndex || index == currentPeriodIndex
@@ -175,7 +177,7 @@ fun UsageBarRow(
                                 .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                 .clickable(role = Role.Tab) { onSelect(index) }
                                 .semantics {
-                                    contentDescription = bar.description
+                                    contentDescription = barDescription
                                     selected = isSelected
                                 }
                         } else {
@@ -184,7 +186,7 @@ fun UsageBarRow(
                                 .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                 .clickable(role = Role.Tab) { onSelect(index) }
                                 .semantics {
-                                    contentDescription = bar.description
+                                    contentDescription = barDescription
                                     selected = isSelected
                                 }
                         },
@@ -387,7 +389,7 @@ private fun UsageBarColumn(
             contentAlignment = Alignment.Center,
         ) {
             ForceLtr {
-                val labelText = if (isCrowded && bar.shortLabel != null) bar.shortLabel else bar.label
+                val labelText = (if (isCrowded && bar.shortLabel != null) bar.shortLabel else bar.label).asString()
                 Text(
                     labelText,
                     style = MaterialTheme.typography.labelSmall,

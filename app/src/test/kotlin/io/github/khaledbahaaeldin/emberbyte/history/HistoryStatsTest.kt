@@ -1,5 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppUsage
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity
 import io.github.khaledbahaaeldin.emberbyte.engine.model.UsagePoint
@@ -11,6 +15,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class HistoryStatsTest {
     private val utc = ZoneOffset.UTC
 
@@ -27,7 +33,7 @@ class HistoryStatsTest {
         val points = listOf(point(friday.minusDays(11), 1_400), point(friday.minusDays(4), 500))
         val result = fairComparison(Granularity.WEEK, points, friday, utc)!!
         assertEquals(TrendDirection.DOWN, result.direction)
-        assertEquals("\u25BC 50% less than the same days last week", result.text)
+        assertEquals("\u25BC 50% less than the same days last week", result.text.en())
     }
 
     @Test
@@ -35,7 +41,7 @@ class HistoryStatsTest {
         val points = (0 until 14).map { point(friday.minusDays((13 - it).toLong()), if (it < 7) 100 else 112) }
         val result = fairComparison(Granularity.DAY, points, friday, utc)!!
         assertEquals(TrendDirection.UP, result.direction)
-        assertEquals("\u25B2 12% more than the 7 days before", result.text)
+        assertEquals("\u25B2 12% more than the 7 days before", result.text.en())
     }
 
     @Test
@@ -50,7 +56,7 @@ class HistoryStatsTest {
         val points = listOf(point(friday.minusDays(11), 1_400), point(friday.minusDays(4), 1_010))
         val result = fairComparison(Granularity.WEEK, points, friday, utc)!!
         assertEquals(TrendDirection.FLAT, result.direction)
-        assertEquals("About the same as the same days last week", result.text)
+        assertEquals("About the same as the same days last week", result.text.en())
     }
 
     @Test
@@ -174,7 +180,7 @@ class HistoryStatsTest {
         assertEquals(9_100L, pace.projectedEndBytes)
         assertTrue(pace.willPass)
         assertTrue("passes before the cycle ends (day ${pace.passDay})", pace.passDay!! in 20..29)
-        assertTrue(pace.text, pace.text.contains("will pass the plan around day"))
+        assertTrue(pace.text.en(), pace.text.en().contains("will pass the plan around day"))
     }
 
     @Test
@@ -184,7 +190,7 @@ class HistoryStatsTest {
         val pace = cyclePace(planState(8_000L, 500L, start, start.plusDays(30)), forecast(1_500L), rows, start.plusDays(9), utc)!!
         assertEquals(false, pace.willPass)
         assertNull(pace.passDay)
-        assertTrue(pace.text, pace.text.contains("under the plan"))
+        assertTrue(pace.text.en(), pace.text.en().contains("under the plan"))
     }
 
     @Test

@@ -49,6 +49,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import io.github.khaledbahaaeldin.emberbyte.R
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.apps.NetworkLegendItem
 import io.github.khaledbahaaeldin.emberbyte.home.emberbyteAnimateItem
 import io.github.khaledbahaaeldin.emberbyte.home.toByteUnits
@@ -106,7 +108,7 @@ enum class TrendDirection {
 }
 
 data class ComparisonResult(
-    val text: String,
+    val text: UiText,
     val direction: TrendDirection,
 )
 
@@ -120,11 +122,11 @@ data class HistoryUiState(
     val needsUsageAccess: Boolean = false,
     val loaded: Boolean = false,
     val selectedIndex: Int? = null,
-    val comparisonText: String? = null,
+    val comparisonText: UiText? = null,
     val trendDirection: TrendDirection = TrendDirection.NONE,
-    val heroDescription: String? = null,
-    val rangeLabel: String? = null,
-    val heroLabel: String? = null,
+    val heroDescription: UiText? = null,
+    val rangeLabel: UiText? = null,
+    val heroLabel: UiText? = null,
     /** The last 91 days, oldest first, for the calendar, the weekday pattern and the records. */
     val rows: List<DayUsage> = emptyList(),
     /** The fair like-for-like comparison shown under the total (null without previous data). */
@@ -189,7 +191,7 @@ internal fun historyBars(
     }
 }
 
-internal fun computeRangeLabel(points: List<UsagePoint>, granularity: Granularity, zone: ZoneId, locale: Locale): String? {
+internal fun computeRangeLabel(points: List<UsagePoint>, granularity: Granularity, zone: ZoneId, locale: Locale): UiText? {
     if (points.isEmpty()) return null
     val firstDate = points.first().start.atZone(zone).toLocalDate()
     val lastDate = points.last().start.atZone(zone).toLocalDate()
@@ -203,9 +205,9 @@ internal fun computeRangeLabel(points: List<UsagePoint>, granularity: Granularit
             val firstMonth = firstDate.month.getDisplayName(TextStyle.SHORT, locale)
             val lastMonth = lastDate.month.getDisplayName(TextStyle.SHORT, locale)
             if (firstDate.year == lastDate.year) {
-                "$firstMonth to $lastMonth ${firstDate.year}"
+                UiText.res(R.string.history_months_same_year, firstMonth, lastMonth, firstDate.year)
             } else {
-                "$firstMonth ${firstDate.year} to $lastMonth ${lastDate.year}"
+                UiText.res(R.string.history_months_cross_year, firstMonth, firstDate.year, lastMonth, lastDate.year)
             }
         }
     }
@@ -217,19 +219,19 @@ internal fun computeHeroLabel(
     points: List<UsagePoint>,
     zone: ZoneId,
     locale: Locale,
-): String? {
+): UiText? {
     if (selectedIndex != null && selectedIndex in points.indices) {
         val date = points[selectedIndex].start.atZone(zone).toLocalDate()
         return when (granularity) {
             Granularity.DAY, Granularity.HOUR -> {
-                date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
+                UiText.raw(date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale)))
             }
             Granularity.WEEK -> {
                 val endOfWeek = date.plusDays(6)
                 formatDateRange(date, endOfWeek, locale)
             }
             Granularity.MONTH -> {
-                "${date.month.getDisplayName(TextStyle.FULL, locale)} ${date.year}"
+                UiText.raw("${date.month.getDisplayName(TextStyle.FULL, locale)} ${date.year}")
             }
         }
     }
@@ -262,12 +264,12 @@ internal fun buildHistoryUiState(
     val heroLbl = computeHeroLabel(granularity, selectedIndex, points, zone, locale)
     val heroDesc = if (selectedIndex != null && selectedIndex in points.indices) {
         val selBytes = points[selectedIndex].totalBytes
-        "${spokenBytes(selBytes, units)}, $heroLbl"
+        UiText.res(R.string.history_hero_selected, spokenBytes(selBytes, units), heroLbl ?: UiText.raw(""))
     } else {
         when (granularity) {
-            Granularity.WEEK -> "$spokenTotal this week"
-            Granularity.MONTH -> "$spokenTotal this month"
-            else -> "$spokenTotal total"
+            Granularity.WEEK -> UiText.res(R.string.history_hero_this_week, spokenTotal)
+            Granularity.MONTH -> UiText.res(R.string.history_hero_this_month, spokenTotal)
+            else -> UiText.res(R.string.history_hero_total, spokenTotal)
         }
     }
     return HistoryUiState(
@@ -317,15 +319,15 @@ internal fun computePeriodComparison(granularity: Granularity, points: List<Usag
     val percent = ((abs(diff).toDouble() / previous.toDouble()) * 100).toInt()
 
     val periodLabel = when (granularity) {
-        Granularity.DAY, Granularity.HOUR -> "last week"
-        Granularity.WEEK -> "last week"
-        Granularity.MONTH -> "last month"
+        Granularity.DAY, Granularity.HOUR -> UiText.res(R.string.history_cmp_last_week)
+        Granularity.WEEK -> UiText.res(R.string.history_cmp_last_week)
+        Granularity.MONTH -> UiText.res(R.string.history_cmp_last_month)
     }
 
     val (text, direction) = when {
-        percent == 0 -> "About the same as $periodLabel" to TrendDirection.FLAT
-        diff > 0 -> "$percent% more than $periodLabel" to TrendDirection.UP
-        else -> "$percent% less than $periodLabel" to TrendDirection.DOWN
+        percent == 0 -> UiText.res(R.string.history_cmp_same, periodLabel) to TrendDirection.FLAT
+        diff > 0 -> UiText.res(R.string.history_cmp_plain_more, percent, periodLabel) to TrendDirection.UP
+        else -> UiText.res(R.string.history_cmp_plain_less, percent, periodLabel) to TrendDirection.DOWN
     }
     return ComparisonResult(text, direction)
 }
@@ -517,7 +519,7 @@ fun HistoryContent(
     }
 
     EmberbyteScreenScaffold(
-        title = "History",
+        title = stringResource(R.string.history_title),
         onBack = onBack,
         modifier = modifier,
     ) { padding ->
@@ -545,8 +547,8 @@ fun HistoryContent(
                 item(key = "empty_history") {
                     EmptyState(
                         icon = Icons.Rounded.History,
-                        title = "No history yet",
-                        body = "Usage data will appear here once recorded.",
+                        title = stringResource(R.string.history_empty_title),
+                        body = stringResource(R.string.history_empty_body),
                         modifier = emberbyteAnimateItem(motion),
                     )
                 }
@@ -556,18 +558,18 @@ fun HistoryContent(
                     val summary = when (state.granularity) {
                         Granularity.DAY -> {
                             val highest = state.bars.maxByOrNull { it.bytes }
-                            if (highest != null) "Daily usage, last 14 days, highest ${highest.description}"
-                            else "Daily usage, last 14 days"
+                            if (highest != null) stringResource(R.string.history_chart_daily_highest, highest.description.asString())
+                            else stringResource(R.string.history_chart_daily)
                         }
                         Granularity.WEEK -> {
                             val highest = state.bars.maxByOrNull { it.bytes }
-                            if (highest != null) "Weekly usage, last 12 weeks, highest ${highest.description}"
-                            else "Weekly usage, last 12 weeks"
+                            if (highest != null) stringResource(R.string.history_chart_weekly_highest, highest.description.asString())
+                            else stringResource(R.string.history_chart_weekly)
                         }
                         Granularity.MONTH -> {
                             val highest = state.bars.maxByOrNull { it.bytes }
-                            if (highest != null) "Monthly usage, last 12 months, highest ${highest.description}"
-                            else "Monthly usage, last 12 months"
+                            if (highest != null) stringResource(R.string.history_chart_monthly_highest, highest.description.asString())
+                            else stringResource(R.string.history_chart_monthly)
                         }
                         else -> null
                     }
@@ -590,7 +592,7 @@ fun HistoryContent(
                     val mobileShare = if (total <= 0L) 0f else state.rows.sumOf { it.mobileBytes }.toFloat() / total
                     historySentence(state.rows, state.hourTotals, mobileShare)?.let {
                         Text(
-                            it,
+                            it.asString(),
                             style = EmberbyteType.grotesk(HistoryType.Sentence, 500),
                             color = palette.text,
                             modifier = emberbyteAnimateItem(motion).testTag("history_sentence"),
@@ -616,7 +618,7 @@ fun HistoryContent(
 
                 if (!state.needsUsageAccess && state.hourTotals.any { it > 0L }) {
                     item(key = "hours") {
-                        HourPattern(state.hourTotals, state.units, emberbyteAnimateItem(motion).revealOnce("hours", seen, 0), title = "When you use data, by hour", perDay = 84)
+                        HourPattern(state.hourTotals, state.units, emberbyteAnimateItem(motion).revealOnce("hours", seen, 0), title = stringResource(R.string.history_hours_title), perDay = 84)
                     }
                 }
 
@@ -640,7 +642,7 @@ fun HistoryContent(
             if (state.needsUsageAccess) {
                 item(key = "usage_access_notice") {
                     Text(
-                        "Without usage access only the last 7 days are available; older bars stay empty.",
+                        stringResource(R.string.history_usage_access_notice),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.muted,
                         modifier = emberbyteAnimateItem(motion),

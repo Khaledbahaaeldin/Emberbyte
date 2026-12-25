@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,14 +52,14 @@ class HistoryLabelsTest {
         val bars = historyBars(points, Granularity.DAY, ByteUnits.DECIMAL, zone, Locale.ENGLISH)
 
         // 28 Nov to 30 Nov have initial and number
-        assertEquals("S\n28", bars[0].label)
-        assertEquals("S\n29", bars[1].label)
-        assertEquals("M\n30", bars[2].label)
+        assertEquals("S\n28", bars[0].label.en())
+        assertEquals("S\n29", bars[1].label.en())
+        assertEquals("M\n30", bars[2].label.en())
         // 1 Dec shows month on rollover
-        assertEquals("1 Dec", bars[3].label)
+        assertEquals("1 Dec", bars[3].label.en())
         // 2 Dec (Wed) and 3 Dec (Thu) resume initial and number
-        assertEquals("W\n2", bars[4].label)
-        assertEquals("T\n3", bars[5].label)
+        assertEquals("W\n2", bars[4].label.en())
+        assertEquals("T\n3", bars[5].label.en())
     }
 
     @Test
@@ -66,7 +67,7 @@ class HistoryLabelsTest {
         val date = LocalDate.of(2026, 10, 15) // Thursday
         val point = UsagePoint(date.atStartOfDay(zone).toInstant(), 500_000L, 0L)
         val bars = historyBars(listOf(point), Granularity.DAY, ByteUnits.DECIMAL, zone, Locale.ENGLISH)
-        assertEquals("T\n15", bars.single().label)
+        assertEquals("T\n15", bars.single().label.en())
     }
 
     @Test
@@ -74,7 +75,7 @@ class HistoryLabelsTest {
         val monday = LocalDate.of(2026, 11, 2) // Monday 2 Nov
         val point = UsagePoint(monday.atStartOfDay(zone).toInstant(), 1_000_000_000L, 0L)
         val bars = historyBars(listOf(point), Granularity.WEEK, ByteUnits.DECIMAL, zone, Locale.ENGLISH)
-        assertEquals("2 to 8 Nov", bars.single().label)
+        assertEquals("2 to 8 Nov", bars.single().label.en())
     }
 
     @Test
@@ -86,9 +87,9 @@ class HistoryLabelsTest {
             UsagePoint(d.atStartOfDay(zone).toInstant(), 500_000_000L, 0L)
         }
         val bars = historyBars(points, Granularity.MONTH, ByteUnits.DECIMAL, zone, Locale.ENGLISH)
-        assertEquals("Dec", bars[0].label)
-        assertEquals("Jan 27", bars[1].label)
-        assertEquals("Feb", bars[2].label)
+        assertEquals("Dec", bars[0].label.en())
+        assertEquals("Jan 27", bars[1].label.en())
+        assertEquals("Feb", bars[2].label.en())
     }
 
     @Test
@@ -97,9 +98,9 @@ class HistoryLabelsTest {
         val point = UsagePoint(date.atStartOfDay(zone).toInstant(), 500_000L, 0L)
         val enBars = historyBars(listOf(point), Granularity.DAY, ByteUnits.DECIMAL, zone, Locale.ENGLISH)
         val arBars = historyBars(listOf(point), Granularity.DAY, ByteUnits.DECIMAL, zone, Locale("ar"))
-        assertEquals("T\n15", enBars.single().label)
+        assertEquals("T\n15", enBars.single().label.en())
         // Arabic initial for Thursday is "خ"
-        assertTrue(arBars.single().label.startsWith("خ"))
+        assertTrue(arBars.single().label.en().startsWith("خ"))
     }
 
     @Test
@@ -121,7 +122,7 @@ class HistoryLabelsTest {
         rule.waitForIdle()
         // Check all bars exist and render
         bars.forEach { bar ->
-            rule.onNodeWithText(bar.label, useUnmergedTree = true).assertExists()
+            rule.onNodeWithText(bar.label.en(), useUnmergedTree = true).assertExists()
         }
     }
 }

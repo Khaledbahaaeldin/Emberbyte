@@ -23,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -68,7 +69,7 @@ class UsageBarRowAccessibilityTest {
 
         // Each bar must be reachable in order with its individual description
         sampleBars.forEach { bar ->
-            val node = rule.onNodeWithContentDescription(bar.description)
+            val node = rule.onNodeWithContentDescription(bar.description.resolve(RuntimeEnvironment.getApplication().resources))
             node.assertExists()
             node.assert(hasClickAction())
         }

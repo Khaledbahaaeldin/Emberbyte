@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.getBoundsInRoot
@@ -50,7 +51,7 @@ class HistoryMotionAndPaceTest {
         dayOfCycle = 20, cycleDays = 30, usedBytes = 4_500_000_000L, allowanceBytes = 8_000_000_000L,
         cumulative = (1..20).map { it * 225_000_000L }, projectedEndBytes = if (willPass) 9_100_000_000L else 6_000_000_000L,
         willPass = willPass, passDay = if (willPass) 28 else null,
-        text = if (willPass) "You have used 4.5 GB of 8.0 GB (56%) 20 days into the cycle. At this pace you will finish at 9.1 GB and will pass the plan around day 28." else "under the plan",
+        text = UiText.raw(if (willPass) "You have used 4.5 GB of 8.0 GB (56%) 20 days into the cycle. At this pace you will finish at 9.1 GB and will pass the plan around day 28." else "under the plan"),
     )
 
     private fun state(pace: PlanPace? = null) = HistoryUiState(

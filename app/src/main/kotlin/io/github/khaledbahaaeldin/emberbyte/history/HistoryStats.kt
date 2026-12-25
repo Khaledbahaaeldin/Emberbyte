@@ -1,8 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppUsage
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity
 import io.github.khaledbahaaeldin.emberbyte.engine.model.UsagePoint
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.ui.design.usage.DayUsage
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -12,7 +14,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** The comparison pill under the total, with an arrow and words so it never relies on colour alone. */
-data class PeriodComparison(val text: String, val direction: TrendDirection)
+data class PeriodComparison(val text: UiText, val direction: TrendDirection)
 
 /** An app's share of everything in a period and how its data changed against the equal period before (null = no data then). */
 data class AppShare(val packageName: String, val label: String, val bytes: Long, val percentOfAll: Int, val change: Float?)
@@ -28,14 +30,14 @@ data class VersusAverage(val kind: Kind, val percent: Int) {
     }
 }
 
-private fun comparisonOf(current: Long, previous: Long, phrase: String): PeriodComparison? {
+private fun comparisonOf(current: Long, previous: Long, phrase: UiText): PeriodComparison? {
     if (previous <= 0L) return null
     val change = (current - previous).toFloat() / previous.toFloat()
     val percent = (abs(change) * 100f).roundToInt()
     return when {
-        abs(change) < 0.03f -> PeriodComparison("About the same as $phrase", TrendDirection.FLAT)
-        change > 0f -> PeriodComparison("\u25B2 $percent% more than $phrase", TrendDirection.UP)
-        else -> PeriodComparison("\u25BC $percent% less than $phrase", TrendDirection.DOWN)
+        abs(change) < 0.03f -> PeriodComparison(UiText.res(R.string.history_cmp_same, phrase), TrendDirection.FLAT)
+        change > 0f -> PeriodComparison(UiText.res(R.string.history_cmp_up, percent, phrase), TrendDirection.UP)
+        else -> PeriodComparison(UiText.res(R.string.history_cmp_down, percent, phrase), TrendDirection.DOWN)
     }
 }
 
@@ -50,13 +52,13 @@ internal fun fairComparison(granularity: Granularity, points: List<UsagePoint>, 
             if (points.size < 14) return null
             val last = points.takeLast(7).sumOf { it.totalBytes }
             val before = points.takeLast(14).take(7).sumOf { it.totalBytes }
-            return comparisonOf(last, before, "the 7 days before")
+            return comparisonOf(last, before, UiText.res(R.string.history_phrase_prev_7_days))
         }
         Granularity.WEEK -> {
             if (points.size < 2) return null
             val elapsed = today.dayOfWeek.value.coerceIn(1, 7)
             val previous = points[points.size - 2].totalBytes * elapsed / 7L
-            return comparisonOf(points.last().totalBytes, previous, "the same days last week")
+            return comparisonOf(points.last().totalBytes, previous, UiText.res(R.string.history_phrase_same_days_last_week))
         }
         Granularity.MONTH -> {
             if (points.size < 2) return null
@@ -64,7 +66,7 @@ internal fun fairComparison(granularity: Granularity, points: List<UsagePoint>, 
             val length = previousMonth.lengthOfMonth()
             val elapsed = minOf(today.dayOfMonth, length)
             val previous = points[points.size - 2].totalBytes * elapsed / length
-            return comparisonOf(points.last().totalBytes, previous, "the same days last month")
+            return comparisonOf(points.last().totalBytes, previous, UiText.res(R.string.history_phrase_same_days_last_month))
         }
     }
 }
@@ -172,7 +174,7 @@ data class PlanPace(
     val projectedEndBytes: Long,
     val willPass: Boolean,
     val passDay: Int?,
-    val text: String,
+    val text: UiText,
 )
 
 private fun gigabytes(bytes: Long): String = String.format(java.util.Locale.US, "%.1f GB", bytes / 1_000_000_000.0)
@@ -205,9 +207,15 @@ internal fun cyclePace(
         (dayOfCycle + ((allowance - used).coerceAtLeast(0L).toDouble() / (projected - used) * remainingDays).toInt()).coerceIn(dayOfCycle, cycleDays)
     } else null
     val percent = (used * 100.0 / allowance).toInt()
-    val where = if (dayOfCycle * 2 in (cycleDays - 1)..(cycleDays + 1)) "halfway through the cycle" else "$dayOfCycle days into the cycle"
-    val outcome = if (willPass) "will pass the plan around day ${passDay ?: cycleDays}" else "will finish at ${gigabytes(projected)}, under the plan"
-    val text = "You have used ${gigabytes(used)} of ${gigabytes(allowance)} ($percent%) $where. At this pace you " +
-        if (willPass) "will finish at ${gigabytes(projected)} and $outcome." else "$outcome."
+    val where = if (dayOfCycle * 2 in (cycleDays - 1)..(cycleDays + 1)) {
+        UiText.res(R.string.history_pace_where_halfway)
+    } else {
+        UiText.plural(R.plurals.history_pace_where_days, dayOfCycle, dayOfCycle)
+    }
+    val text = if (willPass) {
+        UiText.res(R.string.history_pace_pass, gigabytes(used), gigabytes(allowance), percent, where, gigabytes(projected), passDay ?: cycleDays)
+    } else {
+        UiText.res(R.string.history_pace_under, gigabytes(used), gigabytes(allowance), percent, where, gigabytes(projected))
+    }
     return PlanPace(dayOfCycle, cycleDays, used, allowance, cumulative, projected, willPass, passDay, text)
 }

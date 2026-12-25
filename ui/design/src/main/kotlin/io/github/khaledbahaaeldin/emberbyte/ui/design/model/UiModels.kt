@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.model
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+
 enum class NetworkKindUi { Mobile, Wifi }
 
 enum class ForecastKind { RunsOut, Safe, Out, ProbablySafe }
@@ -22,15 +24,36 @@ data class AppRowUi(
 
 /** [description] is the spoken form, e.g. "Wednesday, 2.10 gigabytes". */
 data class BarUi(
-    val label: String,
+    val label: UiText,
     val bytes: Long,
-    val description: String,
+    val description: UiText,
     val valueText: String = "",
-    val title: String? = null,
-    val shortLabel: String? = null,
+    val title: UiText? = null,
+    val shortLabel: UiText? = null,
     val isBoundary: Boolean = false,
     /** The mobile part of [bytes]; when above zero the bar is stacked (Wi-Fi below, mobile above). */
     val mobileBytes: Long = 0L,
+)
+
+/** A bar whose words are already final text (a weekday initial, a number); built by tests and mappers with no sentence. */
+fun BarUi(
+    label: String,
+    bytes: Long,
+    description: String,
+    valueText: String = "",
+    title: String? = null,
+    shortLabel: String? = null,
+    isBoundary: Boolean = false,
+    mobileBytes: Long = 0L,
+): BarUi = BarUi(
+    label = UiText.raw(label),
+    bytes = bytes,
+    description = UiText.raw(description),
+    valueText = valueText,
+    title = title?.let { UiText.raw(it) },
+    shortLabel = shortLabel?.let { UiText.raw(it) },
+    isBoundary = isBoundary,
+    mobileBytes = mobileBytes,
 )
 
 data class PermissionPromptUi(val id: String, val title: String, val body: String, val actionLabel: String)

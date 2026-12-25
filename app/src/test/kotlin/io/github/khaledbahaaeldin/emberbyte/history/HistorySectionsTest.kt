@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasScrollAction
@@ -85,7 +86,7 @@ class HistorySectionsTest {
 
     @Test
     fun the_sentence_states_the_weekend_lift_the_hour_and_the_mobile_share() {
-        val sentence = historySentence(rows, hours, mobileShare = 0.18f)!!
+        val sentence = historySentence(rows, hours, mobileShare = 0.18f)!!.en()
         assertTrue(sentence, sentence.startsWith("You use 50% more data on weekends."))
         assertTrue(sentence, sentence.contains("evening, around 7 PM"))
         assertTrue(sentence, sentence.endsWith("18% of it is mobile."))
