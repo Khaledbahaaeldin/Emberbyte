@@ -121,4 +121,19 @@ class PlanScopeTextTest {
         val separate = summarize(listOf(state(plan(AppScope(AppScopeMode.ONLY, setOf("com.web")))), state(plan(AppScope(AppScopeMode.ONLY, setOf("com.video")), id = 2))), now, ZoneOffset.UTC)!!
         assertFalse(separate.overlapping)
     }
+
+    @Test fun the_three_plans_from_issue_17_read_correctly() {
+        val everyDay = DayOfWeek.entries.toSet()
+        val except = AppScope(AppScopeMode.EXCEPT, setOf("com.video"))
+        val day = plan(except, CountedHours(everyDay, LocalTime.of(5, 0), LocalTime.MIDNIGHT), id = 1)
+        val night = plan(except, CountedHours(everyDay, LocalTime.MIDNIGHT, LocalTime.of(5, 0)), id = 2)
+        val video = plan(AppScope(AppScopeMode.ONLY, setOf("com.video")), id = 3)
+        assertEquals(listOf("All except YouTube", "05:00 to 00:00"), chips(day))
+        assertEquals(listOf("All except YouTube", "00:00 to 05:00"), chips(night))
+        assertEquals(listOf("YouTube only"), chips(video))
+        // Day and night never meet, so they do not overlap each other; YouTube-only overlaps neither.
+        assertFalse(scopesOverlap(day, night))
+        assertFalse(scopesOverlap(day, video))
+        assertFalse(scopesOverlap(night, video))
+    }
 }
