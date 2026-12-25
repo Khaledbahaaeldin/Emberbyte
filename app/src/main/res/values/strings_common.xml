@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared screen chrome and amounts (L1) -->
+    <string name="common_back">Back</string>
+    <string name="common_no_data_left">No data left</string>
+    <!-- %1$s an amount such as "3.80 GB" -->
+    <string name="common_amount_left">%1$s left</string>
+    <string name="placeholder_loading">Loading Emberbyte</string>
+</resources>

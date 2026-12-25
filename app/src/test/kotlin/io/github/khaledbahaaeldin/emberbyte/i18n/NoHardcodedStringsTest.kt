@@ -22,16 +22,18 @@ class NoHardcodedStringsTest {
     private val roots = listOf(File("src/main"), File("../ui/design/src/main"))
 
     private val pendingAreas = listOf(
-        "common/", "home/", "nav/", "placeholder/", "EmberbyteApp.kt", "plans/", "settings/", "sampler/",
+        "nav/", "EmberbyteApp.kt", "plans/", "settings/", "sampler/",
     )
 
     /**
      * Files whose words are not translated on purpose: contrast-check diagnostics shown only to
-     * developers, and the theme preset names, which are proper nouns.
+     * developers, the theme preset names, which are proper nouns, and the plain-English twins that the widget
+     * package still calls with String signatures (a parity test keeps them equal to the UiText versions).
      */
     private val notTranslated = setOf(
         "ui/design/theme/palette/ContrastPairs.kt",
         "ui/design/theme/palette/ThemePresets.kt",
+        "common/PlainEnglishText.kt",
     )
 
     /** Literals that are identifiers, date patterns, routes or file names rather than words. */

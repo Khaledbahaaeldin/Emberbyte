@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.data.PermissionState
 import io.github.khaledbahaaeldin.emberbyte.data.SpikeRepository
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
@@ -32,6 +37,8 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class HomeViewModelTest {
     private val clock = Clock.fixed(Instant.parse("2026-10-05T12:00:00Z"), ZoneOffset.UTC)
     private val dispatcher = StandardTestDispatcher()
@@ -59,7 +66,7 @@ class HomeViewModelTest {
         advanceUntilIdle()
         val state = vm.uiState.value
         assertEquals(1_240_000_000L, state.heroBytes)
-        assertEquals("3.80 GB left · runs out Thu (±1 day)", state.subtitle)
+        assertEquals("3.80 GB left · runs out Thu (±1 day)", state.subtitle.enOrNull())
         assertEquals(7, state.week.size)
         assertEquals(3, state.topApps.size)
         job.cancel()

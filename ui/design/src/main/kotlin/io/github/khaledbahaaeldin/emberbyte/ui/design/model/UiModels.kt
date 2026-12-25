@@ -56,9 +56,16 @@ fun BarUi(
     mobileBytes = mobileBytes,
 )
 
-data class PermissionPromptUi(val id: String, val title: String, val body: String, val actionLabel: String)
+data class PermissionPromptUi(val id: String, val title: UiText, val body: UiText, val actionLabel: UiText)
 
-data class GapUi(val message: String)
+/** A prompt whose words are already final text (tests and previews). */
+fun PermissionPromptUi(id: String, title: String, body: String, actionLabel: String): PermissionPromptUi =
+    PermissionPromptUi(id, UiText.raw(title), UiText.raw(body), UiText.raw(actionLabel))
+
+data class GapUi(val message: UiText)
+
+/** A gap banner whose message is already final text (tests and previews). */
+fun GapUi(message: String): GapUi = GapUi(UiText.raw(message))
 
 enum class BudgetStateUi { Ok, Warning, Exceeded }
 

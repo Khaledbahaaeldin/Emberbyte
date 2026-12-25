@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.placeholder
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,12 +22,13 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun StartupPlaceholder() {
     val color = MaterialTheme.colorScheme.surfaceContainerHigh
+    val loadingDescription = stringResource(R.string.placeholder_loading)
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
-            .semantics { contentDescription = "Loading Emberbyte" },
+            .semantics { contentDescription = loadingDescription },
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // One 140 dp rounded block

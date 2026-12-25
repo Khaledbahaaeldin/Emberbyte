@@ -1,5 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.common.remainingLabel
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.common.forecastSentence
 import io.github.khaledbahaaeldin.emberbyte.common.plainBytes
 import io.github.khaledbahaaeldin.emberbyte.common.remainingText
@@ -49,63 +52,6 @@ internal fun UnitSystem.toByteUnits(): ByteUnits = when (this) {
     UnitSystem.BINARY -> ByteUnits.BINARY
 }
 
-private fun confidenceLabel(confidence: Confidence): String = when (confidence) {
-    Confidence.LOW -> "Low confidence"
-    Confidence.MEDIUM -> "Medium confidence"
-    Confidence.HIGH -> "High confidence"
-}
-
-private fun daysBetween(a: Instant, b: Instant): Long = abs(a.epochSecond - b.epochSecond) / 86_400
-
-private fun Forecast.neverRunsOut(): Boolean =
-    runOutEarliest == null && runOutExpected == null && runOutLatest == null
-
-@JvmName("forecastToUiOrNull")
-internal fun forecastToUi(forecast: Forecast?, now: Instant, zone: ZoneId, locale: Locale, remainingBytes: Long? = null): ForecastUi? =
-    forecast?.let { forecastToUi(it, now, zone, locale, remainingBytes) }
-
-internal fun forecastToUi(forecast: Forecast, now: Instant, zone: ZoneId, locale: Locale, remainingBytes: Long? = null): ForecastUi {
-    if (forecast.neverRunsOut()) {
-        return ForecastUi("Safe", "Won't run out this cycle", confidenceLabel(forecast.confidence), ForecastKind.Safe)
-    }
-    val expected = forecast.runOutExpected
-    if (expected != null && expected <= now) {
-        return if (remainingBytes == null || remainingBytes <= 0L) {
-            ForecastUi("Out", "Data used up", confidenceLabel(forecast.confidence), ForecastKind.Out)
-        } else {
-            ForecastUi("today", "runs out", confidenceLabel(forecast.confidence), ForecastKind.RunsOut)
-        }
-    }
-    if (expected == null && forecast.runOutEarliest != null) {
-        val early = forecast.runOutEarliest!!
-        val day = if (Duration.between(now, early) > Duration.ofDays(6)) {
-            DateTimeFormatter.ofPattern("EEE d MMM", locale).format(early.atZone(zone))
-        } else {
-            early.atZone(zone).dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
-        }
-        return ForecastUi("Probably safe", "Could run out as early as $day", confidenceLabel(forecast.confidence), ForecastKind.ProbablySafe)
-    }
-    val at = expected ?: forecast.runOutEarliest ?: forecast.runOutLatest!!
-    val zoned = at.atZone(zone)
-    // Spec section 8: weekday, plus the date once the run-out is more than 6 days away.
-    val headline = if (Duration.between(now, at) > Duration.ofDays(6)) {
-        DateTimeFormatter.ofPattern("EEE d MMM", locale).format(zoned)
-    } else {
-        zoned.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
-    }
-    val spread = max(
-        forecast.runOutEarliest?.let { daysBetween(at, it) } ?: 0L,
-        forecast.runOutLatest?.let { daysBetween(at, it) } ?: 0L,
-    )
-    val detail = when {
-        forecast.runOutLatest == null && forecast.runOutEarliest != null -> "runs out (could be later)"
-        spread == 0L -> "runs out"
-        spread == 1L -> "runs out (±1 day)"
-        else -> "runs out (±$spread days)"
-    }
-    return ForecastUi(headline, detail, confidenceLabel(forecast.confidence))
-}
-
 internal fun spikeTile(event: SpikeEvent, label: String, units: ByteUnits): SpikeTileUi {
     val text = spikeText(event, label, units)
     return SpikeTileUi(
@@ -143,40 +89,40 @@ internal fun buildHomeUiState(
 
     val bars = weekdayBars(week, byteUnits, zone, locale)
 
-    val forecastUi = forecastToUi(forecast, now, zone, locale, planState?.remainingBytes)
+    val forecastUi = forecastToText(forecast, now, zone, locale, planState?.remainingBytes)
     val isToday = validSelection == null
 
     val heroBytes: Long
-    val heroLabel: String
-    val description: String
-    val subtitle: String?
+    val heroLabel: UiText
+    val description: UiText
+    val subtitle: UiText?
     if (validSelection == null) {
         heroBytes = today.totalBytes
-        heroLabel = "Today"
-        description = buildString {
-            append("${spokenBytes(heroBytes, byteUnits)} used today")
-            if (planState != null) {
-                if (planState.remainingBytes <= 0L) append(", no data left")
-                else append(", ${spokenBytes(planState.remainingBytes, byteUnits)} left")
-            }
+        heroLabel = UiText.res(R.string.home_hero_today)
+        val usedToday = spokenBytes(heroBytes, byteUnits)
+        description = when {
+            planState == null -> UiText.res(R.string.home_hero_used_today, usedToday)
+            planState.remainingBytes <= 0L -> UiText.res(R.string.home_hero_used_today_none_left, usedToday)
+            else -> UiText.res(R.string.home_hero_used_today_left, usedToday, spokenBytes(planState.remainingBytes, byteUnits))
         }
         subtitle = planState?.let {
-            val left = remainingText(it.remainingBytes, byteUnits)
+            val left = remainingLabel(it.remainingBytes, byteUnits)
             if (it.remainingBytes <= 0L || forecastUi == null) left
-            else "$left · ${forecastSentence(forecastUi).replaceFirstChar { c -> c.lowercase() }}"
+            else UiText.res(R.string.home_subtitle_with_forecast, left, forecastUi.subtitleSentence)
         }
     } else {
         val point = week[validSelection]
         heroBytes = point.totalBytes
-        heroLabel = point.start.atZone(zone).dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-        description = "${spokenBytes(heroBytes, byteUnits)} used on $heroLabel"
+        val dayName = point.start.atZone(zone).dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+        heroLabel = UiText.raw(dayName)
+        description = UiText.res(R.string.home_hero_used_on, spokenBytes(heroBytes, byteUnits), dayName)
         subtitle = null
     }
 
     val planLine = planState?.let {
         val rem = formatBytes(it.remainingBytes.coerceAtLeast(0L), byteUnits)
         val cap = formatBytes(it.effectiveCapBytes, byteUnits)
-        "${rem.value} ${rem.unit} left of ${cap.value} ${cap.unit}"
+        UiText.res(R.string.home_plan_line, "${rem.value} ${rem.unit}", "${cap.value} ${cap.unit}")
     }
     val planFraction = planState?.let {
         if (it.effectiveCapBytes > 0L) {
@@ -227,9 +173,9 @@ internal fun permissionPrompts(permissions: PermissionState?): List<PermissionPr
             add(
                 PermissionPromptUi(
                     id = "usage_access",
-                    title = "Allow usage access",
-                    body = "See which apps use your data. Until you allow it, Emberbyte shows totals only.",
-                    actionLabel = "Open settings",
+                    title = UiText.res(R.string.home_prompt_usage_title),
+                    body = UiText.res(R.string.home_prompt_usage_body),
+                    actionLabel = UiText.res(R.string.home_prompt_usage_action),
                 ),
             )
         }
@@ -237,9 +183,9 @@ internal fun permissionPrompts(permissions: PermissionState?): List<PermissionPr
             add(
                 PermissionPromptUi(
                     id = "notifications",
-                    title = "Show live usage",
-                    body = "Get today's usage and your current speed in the notification shade.",
-                    actionLabel = "Allow",
+                    title = UiText.res(R.string.home_prompt_live_title),
+                    body = UiText.res(R.string.home_prompt_live_body),
+                    actionLabel = UiText.res(R.string.home_prompt_live_action),
                 ),
             )
         }
@@ -249,13 +195,15 @@ internal fun permissionPrompts(permissions: PermissionState?): List<PermissionPr
 private val MIN_GAP_FOR_BANNER: Duration = Duration.ofMinutes(5)
 private val GAP_BANNER_WINDOW: Duration = Duration.ofHours(24)
 
-private fun gapReasonText(reason: GapReason): String = when (reason) {
-    GapReason.SERVICE_KILLED -> "the app was stopped"
-    GapReason.REBOOT -> "the device restarted"
-    GapReason.COUNTER_RESET -> "the counters reset"
-    GapReason.PERMISSION_MISSING -> "usage access was off"
-    GapReason.DEVICE_ASLEEP -> "the device was asleep"
-}
+private fun gapReasonText(reason: GapReason): UiText = UiText.res(
+    when (reason) {
+        GapReason.SERVICE_KILLED -> R.string.home_gap_reason_stopped
+        GapReason.REBOOT -> R.string.home_gap_reason_restarted
+        GapReason.COUNTER_RESET -> R.string.home_gap_reason_reset
+        GapReason.PERMISSION_MISSING -> R.string.home_gap_reason_access_off
+        GapReason.DEVICE_ASLEEP -> R.string.home_gap_reason_asleep
+    },
+)
 
 /** The newest gap of at least 5 minutes that ended within the last 24 hours, as a banner message. */
 internal fun latestGap(coverage: CoverageStatus, now: Instant, zone: ZoneId, is24Hour: Boolean = true, locale: Locale = Locale.getDefault()): GapUi? {
@@ -270,7 +218,7 @@ internal fun latestGap(coverage: CoverageStatus, now: Instant, zone: ZoneId, is2
     val formatter = DateTimeFormatter.ofPattern(pattern, locale)
     val from = formatter.format(gap.from.atZone(zone))
     val to = formatter.format(gap.to.atZone(zone))
-    return GapUi("Not measured $from–$to because ${gapReasonText(gap.reason)}")
+    return GapUi(UiText.res(R.string.home_gap_message, from, to, gapReasonText(gap.reason)))
 }
 
 private fun AppUsage.toUsageRow() = AppUsageRow(

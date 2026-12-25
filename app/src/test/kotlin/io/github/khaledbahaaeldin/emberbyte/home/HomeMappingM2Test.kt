@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.data.PermissionState
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CoverageGap
@@ -16,6 +21,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class HomeMappingM2Test {
     private val now = Instant.parse("2026-10-07T12:00:00Z")
     private val zone = ZoneOffset.UTC
@@ -37,13 +44,13 @@ class HomeMappingM2Test {
     @Test fun missing_usage_access_prompts_to_open_settings() {
         val prompts = build(permissions = PermissionState(false, true, true)).prompts
         assertEquals(listOf("usage_access"), prompts.map { it.id })
-        assertEquals("Open settings", prompts.single().actionLabel)
+        assertEquals("Open settings", prompts.single().actionLabel.en())
     }
 
     @Test fun missing_notifications_prompts_to_allow() {
         val prompts = build(permissions = PermissionState(true, false, true)).prompts
         assertEquals(listOf("notifications"), prompts.map { it.id })
-        assertEquals("Allow", prompts.single().actionLabel)
+        assertEquals("Allow", prompts.single().actionLabel.en())
     }
 
     @Test fun both_missing_gives_usage_access_first() {
@@ -55,12 +62,12 @@ class HomeMappingM2Test {
 
     @Test fun a_recent_long_gap_is_described_with_clock_times_and_a_reason() {
         val ui = build(coverage = CoverageStatus(listOf(gap(130, 20, GapReason.SERVICE_KILLED)), null))
-        assertEquals("Not measured 09:50–11:40 because the app was stopped", ui.gap?.message)
+        assertEquals("Not measured 09:50–11:40 because the app was stopped", ui.gap?.message.enOrNull())
     }
 
     @Test fun reasons_have_plain_wording() {
-        assertEquals("Not measured 09:50–11:40 because the device restarted", build(coverage = CoverageStatus(listOf(gap(130, 20, GapReason.REBOOT)), null)).gap?.message)
-        assertEquals("Not measured 09:50–11:40 because usage access was off", build(coverage = CoverageStatus(listOf(gap(130, 20, GapReason.PERMISSION_MISSING)), null)).gap?.message)
+        assertEquals("Not measured 09:50–11:40 because the device restarted", build(coverage = CoverageStatus(listOf(gap(130, 20, GapReason.REBOOT)), null)).gap?.message.enOrNull())
+        assertEquals("Not measured 09:50–11:40 because usage access was off", build(coverage = CoverageStatus(listOf(gap(130, 20, GapReason.PERMISSION_MISSING)), null)).gap?.message.enOrNull())
     }
 
     @Test fun very_short_gaps_are_not_worth_a_banner() =
@@ -71,7 +78,7 @@ class HomeMappingM2Test {
 
     @Test fun the_newest_gap_wins() {
         val ui = build(coverage = CoverageStatus(listOf(gap(600, 500, GapReason.REBOOT), gap(130, 20, GapReason.SERVICE_KILLED)), null))
-        assertEquals("Not measured 09:50–11:40 because the app was stopped", ui.gap?.message)
+        assertEquals("Not measured 09:50–11:40 because the app was stopped", ui.gap?.message.enOrNull())
     }
 
     @Test fun hasPlan_follows_the_plan_state() {
@@ -104,12 +111,12 @@ class HomeMappingM2Test {
 
     @Test fun counter_reset_gap_reason_is_described_properly() {
         val ui = build(coverage = CoverageStatus(listOf(gap(130, 20, GapReason.COUNTER_RESET)), null))
-        assertEquals("Not measured 09:50–11:40 because the counters reset", ui.gap?.message)
+        assertEquals("Not measured 09:50–11:40 because the counters reset", ui.gap?.message.enOrNull())
     }
 
     @Test fun five_minute_gap_is_included() {
         val ui = build(coverage = CoverageStatus(listOf(gap(15, 10, GapReason.SERVICE_KILLED)), null))
-        assertEquals("Not measured 11:45–11:50 because the app was stopped", ui.gap?.message)
+        assertEquals("Not measured 11:45–11:50 because the app was stopped", ui.gap?.message.enOrNull())
     }
 
     @Test fun device_asleep_gaps_are_never_shown_in_the_banner() =

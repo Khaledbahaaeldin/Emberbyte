@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.common
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -77,6 +79,7 @@ fun EmberbyteScreenScaffold(
     // A screen with its own bottom bar (for example Save and Discard) already sits above the floating pill, so the
     // reserve defaults to zero there; otherwise it keeps room for the pill.
     val reserve = floatingToolbarReserve ?: if (bottomBar != null) 0.dp else DefaultFloatingToolbarReserve
+    val backDescription = stringResource(R.string.common_back)
     val palette = LocalEmberbytePalette.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -105,7 +108,7 @@ fun EmberbyteScreenScaffold(
                             colors = IconButtonDefaults.iconButtonColors(contentColor = palette.text),
                             modifier = backModifier
                                 .size(48.dp)
-                                .semantics { contentDescription = "Back" },
+                                .semantics { contentDescription = backDescription },
                         ) {
                             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                         }

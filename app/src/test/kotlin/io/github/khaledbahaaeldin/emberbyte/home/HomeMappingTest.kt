@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppUsage
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Confidence
@@ -28,6 +33,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class HomeMappingTest {
     private val now = Instant.parse("2026-10-05T12:00:00Z") // a Monday
     private val zone = ZoneOffset.UTC
@@ -117,27 +124,27 @@ class HomeMappingTest {
     @Test fun hero_defaults_to_today() {
         val ui = build()
         assertTrue(ui.isToday)
-        assertEquals("Today", ui.heroLabel)
+        assertEquals("Today", ui.heroLabel.en())
         assertEquals(1_240_000_000L, ui.heroBytes)
     }
 
     @Test fun hero_description_is_plain_language_with_remaining_data() {
-        assertEquals("1.24 gigabytes used today, 3.80 gigabytes left", build().heroDescription)
+        assertEquals("1.24 gigabytes used today, 3.80 gigabytes left", build().heroDescription.en())
     }
 
     @Test fun subtitle_combines_remaining_data_and_forecast() {
-        assertEquals("3.80 GB left · runs out Thu (±1 day)", build().subtitle)
+        assertEquals("3.80 GB left · runs out Thu (±1 day)", build().subtitle.enOrNull())
     }
 
     @Test fun subtitle_for_a_safe_plan() {
         val ui = build(forecast = forecast(null, null, null))
-        assertEquals("3.80 GB left · won't run out this cycle", ui.subtitle)
+        assertEquals("3.80 GB left · won't run out this cycle", ui.subtitle.enOrNull())
     }
 
     @Test fun no_plan_means_no_subtitle_and_no_remaining_in_the_description() {
         val ui = build(plan = null, forecast = null)
-        assertNull(ui.subtitle)
-        assertEquals("1.24 gigabytes used today", ui.heroDescription)
+        assertNull(ui.subtitle.enOrNull())
+        assertEquals("1.24 gigabytes used today", ui.heroDescription.en())
     }
 
     @Test fun approximate_plan_is_flagged() {
@@ -163,19 +170,19 @@ class HomeMappingTest {
     @Test fun week_has_seven_bars_labelled_by_weekday() {
         val ui = build()
         assertEquals(7, ui.week.size)
-        assertEquals("Tue", ui.week.first().label)
-        assertEquals("Mon", ui.week.last().label)
-        assertEquals("Tuesday, 100 megabytes", ui.week.first().description)
+        assertEquals("Tue", ui.week.first().label.en())
+        assertEquals("Mon", ui.week.last().label.en())
+        assertEquals("Tuesday, 100 megabytes", ui.week.first().description.en())
     }
 
     @Test fun selecting_a_day_switches_the_hero_to_that_day() {
         val ui = build(selectedDay = 2)
         assertFalse(ui.isToday)
         assertEquals(300_000_000L, ui.heroBytes)
-        assertEquals("Thursday", ui.heroLabel)
+        assertEquals("Thursday", ui.heroLabel.en())
         assertEquals(2, ui.selectedDay)
-        assertEquals("300 megabytes used on Thursday", ui.heroDescription)
-        assertNull(ui.subtitle)
+        assertEquals("300 megabytes used on Thursday", ui.heroDescription.en())
+        assertNull(ui.subtitle.enOrNull())
     }
 
     @Test fun out_of_range_selection_falls_back_to_today() {

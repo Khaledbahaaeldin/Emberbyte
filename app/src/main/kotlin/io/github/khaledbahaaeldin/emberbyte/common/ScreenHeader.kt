@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.common
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -29,6 +31,7 @@ internal fun ScreenHeader(
     backModifier: Modifier = Modifier,
 ) {
     val palette = LocalEmberbytePalette.current
+    val backDescription = stringResource(R.string.common_back)
     Row(modifier.fillMaxWidth().statusBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(
             onClick = onBack,
@@ -37,7 +40,7 @@ internal fun ScreenHeader(
             modifier = Modifier
                 .size(48.dp)
                 .semantics {
-                    contentDescription = "Back"
+                    contentDescription = backDescription
                 }
                 .then(backModifier),
         ) {

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.tiles
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,10 +23,10 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PermissionPromptUi
 
 @Composable
 fun PermissionPrompt(model: PermissionPromptUi, onAction: () -> Unit, modifier: Modifier = Modifier) {
-    BentoTile(title = model.title, modifier = modifier.fillMaxWidth(), container = TileContainer.Tertiary) {
-        Text(model.body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+    BentoTile(title = model.title.asString(), modifier = modifier.fillMaxWidth(), container = TileContainer.Tertiary) {
+        Text(model.body.asString(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
         Button(onClick = onAction, modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp)) {
-            Text(model.actionLabel)
+            Text(model.actionLabel.asString())
         }
     }
 }
@@ -45,7 +46,7 @@ fun GapBanner(model: GapUi, modifier: Modifier = Modifier) {
         ) {
             Icon(Icons.Rounded.Info, contentDescription = null)
             ForceLtr {
-                Text(model.message, style = MaterialTheme.typography.bodyMedium)
+                Text(model.message.asString(), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
