@@ -129,5 +129,6 @@
     <queries>
         <intent><action android:name="android.settings.DATA_USAGE_SETTINGS" /></intent>
         <intent><action android:name="android.settings.WIRELESS_SETTINGS" /></intent>
+        <intent><action android:name="android.settings.IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS" /></intent>
     </queries>
 </manifest>
