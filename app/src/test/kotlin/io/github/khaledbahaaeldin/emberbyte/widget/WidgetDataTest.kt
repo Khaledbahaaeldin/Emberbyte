@@ -179,4 +179,74 @@ class WidgetDataTest {
         val data: WidgetData = loadWidgetData(graph, now)
         assertTrue(data.estimated)
     }
+
+    @Test fun week_has_exactly_seven_dated_days_zero_filled_with_today_last() {
+        val zone = ZoneOffset.UTC
+        val today = LocalDate.of(2026, 10, 10)
+        val points = listOf(
+            UsagePoint(today.minusDays(6).atStartOfDay(zone).toInstant(), 100L, 50L),
+            UsagePoint(today.minusDays(3).atStartOfDay(zone).toInstant(), 7L, 0L),
+            UsagePoint(today.atStartOfDay(zone).toInstant(), 1L, 2L),
+        )
+        val week = weekDays(points, today, zone)
+        assertEquals(7, week.size)
+        assertEquals(today, week.last().date)
+        assertEquals(today.minusDays(6), week.first().date)
+        assertEquals(listOf(150L, 0L, 0L, 7L, 0L, 0L, 3L), week.map { it.bytes })
+    }
+
+    @Test fun week_with_no_points_is_seven_zero_days() {
+        val week = weekDays(emptyList(), LocalDate.of(2026, 10, 10), ZoneOffset.UTC)
+        assertEquals(7, week.size)
+        assertTrue(week.all { it.bytes == 0L })
+    }
+
+    @Test fun week_ignores_points_outside_the_seven_days() {
+        val zone = ZoneOffset.UTC
+        val today = LocalDate.of(2026, 10, 10)
+        val old = UsagePoint(today.minusDays(9).atStartOfDay(zone).toInstant(), 999L, 0L)
+        assertTrue(weekDays(listOf(old), today, zone).all { it.bytes == 0L })
+    }
+
+    @Test fun data_carries_all_plans_by_urgency_the_front_plans_allowance_and_a_full_week() = runBlocking {
+        val now = Instant.parse("2026-10-10T12:00:00Z")
+        val graph = AppGraph(app, Clock.fixed(now, ZoneOffset.UTC))
+        val cycle = Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC)
+        graph.planStore.upsertPlan(Plan(id = 21L, name = "Safe", subscriptionId = null, capBytes = 10_000_000_000L, cycle = cycle, rollover = Rollover.None))
+        graph.planStore.upsertPlan(Plan(id = 22L, name = "Urgent", subscriptionId = null, capBytes = 5_000_000_000L, cycle = cycle, rollover = Rollover.None))
+        graph.usage.refreshNow()
+        val usageStore = io.github.khaledbahaaeldin.emberbyte.data.store.UsageStores.create(app)
+        usageStore.addMinute(MinuteTotal(now.minusSeconds(60), NetworkKind.MOBILE, -1, 4_800_000_000L, 0))
+
+        val data = loadWidgetData(graph, now)
+
+        assertEquals(listOf(22L, 21L), data.allPlans.map { it.plan.id })
+        val front = data.plan!!
+        assertEquals(22L, front.plan.id)
+        assertEquals(io.github.khaledbahaaeldin.emberbyte.plans.dailyAllowance(front.remainingBytes, front.daysLeft), data.dailyAllowanceBytes)
+        assertEquals(7, data.week.size)
+        assertEquals(LocalDate.of(2026, 10, 10), data.week.last().date)
+        // The forecast, when there is enough history for one, belongs to the front plan.
+        data.forecast?.let { assertEquals(22L, it.planId) }
+        Unit
+    }
+
+    @Test fun no_active_plan_means_no_allowance_no_forecast_and_no_plans() = runBlocking {
+        val now = Instant.parse("2026-10-10T12:00:00Z")
+        val graph = AppGraph(app, Clock.fixed(now, ZoneOffset.UTC))
+        graph.plans.observePlans().first().forEach { graph.plans.deletePlan(it.id) }
+        val data = loadWidgetData(graph, now)
+        assertTrue(data.allPlans.isEmpty())
+        assertNull(data.dailyAllowanceBytes)
+        assertNull(data.forecast)
+        assertEquals(7, data.week.size)
+    }
+
+    @Test fun permission_missing_still_gives_a_zeroed_week_so_charts_never_crash() = runBlocking {
+        val now = Instant.parse("2026-10-10T12:00:00Z")
+        val graph = AppGraph(app, Clock.fixed(now, ZoneOffset.UTC))
+        val data = loadWidgetData(graph, now, permissionOverride = false)
+        assertEquals(7, data.week.size)
+        assertTrue(data.allPlans.isEmpty())
+    }
 }

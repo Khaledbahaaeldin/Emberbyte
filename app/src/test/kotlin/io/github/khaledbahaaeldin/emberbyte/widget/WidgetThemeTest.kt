@@ -134,4 +134,89 @@ class WidgetThemeTest {
         val expectedCatppuccin = preset("catppuccin").dark
         assertEquals(expectedCatppuccin.primary, palette.primary)
     }
+
+    private fun nightContext(night: Boolean): Context {
+        val base = ApplicationProvider.getApplicationContext<Context>()
+        val cfg = android.content.res.Configuration(base.resources.configuration)
+        cfg.uiMode = (cfg.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+            (if (night) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO)
+        return base.createConfigurationContext(cfg)
+    }
+
+    @Test
+    fun a_chosen_preset_beats_the_app_theme_and_ignores_wallpaper_colours() = runBlocking {
+        val context = nightContext(false)
+        fakeSettings.update {
+            it.copy(themeId = "dusk", themeMode = ThemeMode.DARK, amoledBlack = false, useWallpaperColors = true)
+        }
+        val palette = WidgetTheme.resolve(context, WidgetConfig(themeId = "nord", mode = WidgetMode.LIGHT))
+        assertEquals(preset("nord").light.primary, palette.primary)
+        assertEquals(preset("nord").light.background, palette.background)
+    }
+
+    @Test
+    fun a_preset_without_a_mode_is_auto_and_ignores_the_apps_mode() = runBlocking {
+        fakeSettings.update { it.copy(themeId = "dusk", themeMode = ThemeMode.LIGHT, amoledBlack = false) }
+        val cfg = WidgetConfig(themeId = "nord")
+        assertEquals(preset("nord").dark.primary, WidgetTheme.resolve(nightContext(true), cfg).primary)
+        assertEquals(preset("nord").light.primary, WidgetTheme.resolve(nightContext(false), cfg).primary)
+    }
+
+    @Test
+    fun the_app_theme_without_a_mode_keeps_the_apps_mode() = runBlocking {
+        fakeSettings.update { it.copy(themeId = "dusk", themeMode = ThemeMode.LIGHT, amoledBlack = false, useWallpaperColors = false) }
+        val palette = WidgetTheme.resolve(nightContext(true), WidgetConfig())
+        assertEquals(preset("dusk").light.primary, palette.primary)
+    }
+
+    @Test
+    fun an_explicit_mode_beats_the_apps_mode_on_the_app_theme() = runBlocking {
+        fakeSettings.update { it.copy(themeId = "dusk", themeMode = ThemeMode.LIGHT, amoledBlack = false, useWallpaperColors = false) }
+        val palette = WidgetTheme.resolve(nightContext(false), WidgetConfig(mode = WidgetMode.DARK))
+        assertEquals(preset("dusk").dark.primary, palette.primary)
+    }
+
+    @Test
+    fun amoled_still_applies_to_a_preset_in_dark_but_not_in_light() = runBlocking {
+        fakeSettings.update { it.copy(themeId = "dusk", amoledBlack = true, useWallpaperColors = false) }
+        val dark = WidgetTheme.resolve(nightContext(false), WidgetConfig(themeId = "nord", mode = WidgetMode.DARK))
+        assertEquals(Color.Black, dark.background)
+        val light = WidgetTheme.resolve(nightContext(false), WidgetConfig(themeId = "nord", mode = WidgetMode.LIGHT))
+        assertEquals(preset("nord").light.background, light.background)
+    }
+
+    @Test
+    fun auto_mode_gives_a_day_and_a_night_palette_that_differ() = runBlocking {
+        fakeSettings.update { it.copy(themeId = "dusk", themeMode = ThemeMode.SYSTEM, amoledBlack = false, useWallpaperColors = false) }
+        val p = WidgetTheme.resolvePalettes(nightContext(false), WidgetConfig())
+        assertEquals(preset("dusk").light.surface, p.day.surface)
+        assertEquals(preset("dusk").dark.surface, p.night.surface)
+        assertNotEquals(p.day.surface, p.night.surface)
+    }
+
+    @Test
+    fun a_fixed_mode_gives_the_same_palette_for_day_and_night() = runBlocking {
+        fakeSettings.update { it.copy(themeId = "dusk", amoledBlack = false, useWallpaperColors = false) }
+        val p = WidgetTheme.resolvePalettes(nightContext(false), WidgetConfig(mode = WidgetMode.LIGHT))
+        assertEquals(p.day, p.night)
+    }
+
+    private fun resolvedSurface(night: Boolean): Color = runBlocking {
+        fakeSettings.update { it.copy(themeId = "dusk", themeMode = ThemeMode.SYSTEM, amoledBlack = false, useWallpaperColors = false) }
+        val context = nightContext(night)
+        val provider = WidgetTheme.resolvePalettes(context, WidgetConfig()).colour { it.surface }
+        provider.getColor(context)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "night")
+    fun the_day_night_colour_resolves_to_the_night_colour_under_the_night_qualifier() {
+        assertEquals(preset("dusk").dark.surface, resolvedSurface(night = true))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "notnight")
+    fun the_day_night_colour_resolves_to_the_day_colour_under_the_notnight_qualifier() {
+        assertEquals(preset("dusk").light.surface, resolvedSurface(night = false))
+    }
 }
