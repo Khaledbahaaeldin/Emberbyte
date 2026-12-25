@@ -198,6 +198,58 @@ class PlanEditorViewModelTest {
         job2.cancel()
     }
 
+    @Test fun choosing_apps_and_hours_in_the_editor_creates_a_scoped_plan() = runTest(dispatcher) {
+        val vm = vm(); val job = started(vm)
+        vm.fill()
+        vm.onEvent(PlanEditorEvent.SetScopeMode(AppScopeMode.ONLY))
+        vm.onEvent(PlanEditorEvent.ToggleScopePackage("com.video"))
+        vm.onEvent(PlanEditorEvent.ToggleScopePackage("com.music"))
+        vm.onEvent(PlanEditorEvent.ToggleScopePackage("com.music"))   // tapped twice: off again
+        vm.onEvent(PlanEditorEvent.SetCountedHoursEnabled(true))
+        vm.onEvent(PlanEditorEvent.ToggleCountedDay(DayOfWeek.SUNDAY))
+        vm.onEvent(PlanEditorEvent.SetCountedStart(LocalTime.of(6, 30)))
+        vm.onEvent(PlanEditorEvent.SetCountedEnd(LocalTime.of(23, 0)))
+        assertTrue(vm.uiState.value.isDirty)
+        vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        val saved = plans.observePlans().first().single()
+        assertEquals(AppScope(AppScopeMode.ONLY, setOf("com.video")), saved.scope)
+        assertEquals(CountedHours(DayOfWeek.entries.toSet() - DayOfWeek.SUNDAY, LocalTime.of(6, 30), LocalTime.of(23, 0)), saved.countedHours)
+        job.cancel()
+    }
+
+    @Test fun switching_back_to_all_apps_and_hours_off_clears_them() = runTest(dispatcher) {
+        val stored = Plan(0, "Video", null, 5_000_000_000L, Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC), Rollover.None,
+            scope = AppScope(AppScopeMode.EXCEPT, setOf("com.video")),
+            countedHours = CountedHours(setOf(DayOfWeek.MONDAY), LocalTime.of(5, 0), LocalTime.MIDNIGHT))
+        val id = (plans.upsertPlan(stored) as Outcome.Success).value
+        val vm = vm(id); val job = started(vm)
+        vm.onEvent(PlanEditorEvent.SetScopeMode(AppScopeMode.ALL))
+        vm.onEvent(PlanEditorEvent.SetCountedHoursEnabled(false))
+        vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        val saved = plans.observePlans().first().single()
+        assertEquals(AppScope(), saved.scope)
+        assertNull(saved.countedHours)
+        job.cancel()
+    }
+
+    @Test fun an_only_plan_with_no_app_and_hours_with_no_day_are_refused_with_field_errors() = runTest(dispatcher) {
+        val vm = vm(); val job = started(vm)
+        vm.fill()
+        vm.onEvent(PlanEditorEvent.SetScopeMode(AppScopeMode.EXCEPT))
+        vm.onEvent(PlanEditorEvent.SetCountedHoursEnabled(true))
+        DayOfWeek.entries.forEach { vm.onEvent(PlanEditorEvent.ToggleCountedDay(it)) }
+        vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        assertTrue(plans.observePlans().first().isEmpty())
+        assertTrue("scope.packages" in vm.uiState.value.errors)
+        assertTrue("countedHours.days" in vm.uiState.value.errors)
+        vm.onEvent(PlanEditorEvent.ToggleCountedDay(DayOfWeek.MONDAY))
+        vm.onEvent(PlanEditorEvent.SetCountedStart(LocalTime.of(8, 0)))
+        vm.onEvent(PlanEditorEvent.SetCountedEnd(LocalTime.of(8, 0)))
+        vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        assertTrue("countedHours.time" in vm.uiState.value.errors)
+        job.cancel()
+    }
+
     @Test fun a_missing_plan_id_is_reported() = runTest(dispatcher) {
         val vm = vm(99L); val job = started(vm)
         assertTrue(vm.uiState.value.notFound)

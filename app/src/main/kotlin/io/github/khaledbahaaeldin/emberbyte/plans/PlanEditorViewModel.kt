@@ -13,6 +13,9 @@ import io.github.khaledbahaaeldin.emberbyte.data.source.SimInfoSource
 import io.github.khaledbahaaeldin.emberbyte.data.util.SystemZoneClock
 import io.github.khaledbahaaeldin.emberbyte.engine.plan.CycleCalculator
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AlertRule
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.DateRange
@@ -266,6 +269,24 @@ class PlanEditorViewModel(
 
     fun onEvent(event: PlanEditorEvent) {
         when (event) {
+            is PlanEditorEvent.SetScopeMode -> updateForm {
+                // "All apps" forgets the list so a stale choice can never narrow the plan later.
+                it.copy(scope = AppScope(event.mode, if (event.mode == AppScopeMode.ALL) emptySet() else it.scope.packages))
+            }
+            is PlanEditorEvent.ToggleScopePackage -> updateForm {
+                val packages = it.scope.packages
+                it.copy(scope = it.scope.copy(packages = if (event.packageName in packages) packages - event.packageName else packages + event.packageName))
+            }
+            is PlanEditorEvent.SetCountedHoursEnabled -> updateForm {
+                it.copy(countedHours = if (event.enabled) it.countedHours ?: DEFAULT_COUNTED_HOURS else null)
+            }
+            is PlanEditorEvent.ToggleCountedDay -> updateForm { form ->
+                form.copy(countedHours = form.countedHours?.let { h ->
+                    h.copy(days = if (event.day in h.days) h.days - event.day else h.days + event.day)
+                })
+            }
+            is PlanEditorEvent.SetCountedStart -> updateForm { form -> form.copy(countedHours = form.countedHours?.copy(start = event.time)) }
+            is PlanEditorEvent.SetCountedEnd -> updateForm { form -> form.copy(countedHours = form.countedHours?.copy(end = event.time)) }
             is PlanEditorEvent.SetName -> updateForm { it.copy(name = event.value) }
             is PlanEditorEvent.SetSim -> updateForm { it.copy(subscriptionId = event.subscriptionId) }
             is PlanEditorEvent.SetCap -> updateForm { it.copy(capText = event.text) }
@@ -577,6 +598,9 @@ class PlanEditorViewModel(
     )
 
     private companion object {
+        /** What switching counted hours on starts with: every day, 05:00 to midnight. */
+        val DEFAULT_COUNTED_HOURS = CountedHours(java.time.DayOfWeek.entries.toSet(), java.time.LocalTime.of(5, 0), java.time.LocalTime.MIDNIGHT)
+
         const val KEY_FORM = "form"
     }
 }

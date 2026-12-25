@@ -55,7 +55,7 @@ data class PlanEditorForm(
     val enteredAmount: String = "",
     val enteredUnit: CapUnit = CapUnit.GB,
     val pinned: Boolean = false,
-    /** Not editable yet (A3 adds the controls); carried from the stored plan so saving never resets it to ALL. */
+    /** Edited in the Advanced section; also carried from the stored plan so saving never resets it to ALL. */
     val scope: AppScope = AppScope(),
     val countedHours: CountedHours? = null,
 )
@@ -109,6 +109,12 @@ sealed interface PlanEditorEvent {
     data class RemoveFreeRule(val index: Int) : PlanEditorEvent
     data class ToggleThreshold(val percent: Int) : PlanEditorEvent
     data class SetPinned(val pinned: Boolean) : PlanEditorEvent
+    data class SetScopeMode(val mode: io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode) : PlanEditorEvent
+    data class ToggleScopePackage(val packageName: String) : PlanEditorEvent
+    data class SetCountedHoursEnabled(val enabled: Boolean) : PlanEditorEvent
+    data class ToggleCountedDay(val day: DayOfWeek) : PlanEditorEvent
+    data class SetCountedStart(val time: LocalTime) : PlanEditorEvent
+    data class SetCountedEnd(val time: LocalTime) : PlanEditorEvent
     data object ConfirmPinReplacement : PlanEditorEvent
     data object DismissPinReplacement : PlanEditorEvent
     data object Save : PlanEditorEvent

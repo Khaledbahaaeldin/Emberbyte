@@ -273,6 +273,18 @@ internal fun PlanEditorContent(
                         )
                     }
 
+                    item(key = "scope") {
+                        ScopeSection(
+                            scope = state.form.scope,
+                            countedHours = state.form.countedHours,
+                            availableApps = state.availableApps,
+                            errors = state.errors,
+                            // Open for a plan that is already scoped; a plain plan keeps it folded away.
+                            initiallyExpanded = state.form.scope.mode != io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode.ALL || state.form.countedHours != null,
+                            onEvent = onEvent,
+                        )
+                    }
+
                     item(key = "alerts") {
                         AlertsSection(
                             thresholds = state.form.alertThresholds,
@@ -303,6 +315,9 @@ internal fun PlanEditorContent(
                             key != "everyDays" &&
                             key != "rollover.maxBytes" &&
                             key != "enteredAmount" &&
+                            key != "scope.packages" &&
+                            key != "countedHours.days" &&
+                            key != "countedHours.time" &&
                             !(key.startsWith("addOn.") && key.endsWith(".bytes"))
                     }
                     if (extraErrors.isNotEmpty()) {
