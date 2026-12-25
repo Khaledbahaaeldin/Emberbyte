@@ -142,11 +142,10 @@ internal fun suggestedLimit(averageDaily: Long): Long {
     return (ceil(averageDaily * 1.3 / step) * step).toLong()
 }
 
-internal fun hourLabel(hour: Int): String {
+/** "3 PM" in English; the locale's own hour and day-period text elsewhere (the pattern uses a plain space). */
+internal fun hourLabel(hour: Int, locale: java.util.Locale = java.util.Locale.getDefault()): String {
     val h = ((hour % 24) + 24) % 24
-    val suffix = if (h < 12) "AM" else "PM"
-    val twelve = if (h % 12 == 0) 12 else h % 12
-    return "$twelve $suffix"
+    return java.time.format.DateTimeFormatter.ofPattern("h a", locale).format(java.time.LocalTime.of(h, 0))
 }
 
 private fun partWord(hour: Int): UiText = when (hour) {

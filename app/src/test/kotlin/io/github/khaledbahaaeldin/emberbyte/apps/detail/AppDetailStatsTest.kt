@@ -183,6 +183,13 @@ class AppDetailStatsTest {
         assertEquals("12 PM", hourLabel(12))
         assertEquals("7 PM", hourLabel(19))
         assertEquals("11 PM", hourLabel(23))
+        assertEquals("3 PM", hourLabel(15, java.util.Locale.US))
+    }
+
+    @Test fun the_hour_label_follows_the_locale_instead_of_hard_coded_AM_and_PM() {
+        val arabic = hourLabel(15, java.util.Locale.forLanguageTag("ar"))
+        assertEquals(false, arabic.contains("PM"))
+        assertEquals(false, arabic.contains("AM"))
     }
 
     @Test
