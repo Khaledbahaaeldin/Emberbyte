@@ -39,7 +39,7 @@ class NoHardcodedStringsTest {
         Regex(""".*[\[\]^].*"""), // regular expressions
         Regex("""[A-Z][a-z]+([A-Z][a-z]+)+"""), // PascalCase animation labels
         Regex("""[a-z]+([A-Z_.][A-Za-z0-9_.]*)+"""), // camelCase, snake_case, dotted keys
-        Regex("""[HhmsSaEdMyLu:. ,/'\-]+"""), // java.time patterns: "HH:mm", "d MMM yyyy"
+        Regex("""(?=.*(?:([A-Za-z])\1|:|[A-Z]))[HhmsSaEdMyLu:. ,/'\-]+"""), // java.time patterns with a colon, a doubled letter or a capital: "HH:mm", "d MMM yyyy"
         Regex("""[a-z_]+[?/=].*"""), // routes and query strings
         Regex("""[A-Za-z0-9_.-]+\.(?:ebk|csv|json|txt|png)"""), // file names
         Regex("""(?:https?|package|content|file):.*"""), // uris
@@ -53,8 +53,13 @@ class NoHardcodedStringsTest {
     private val sentence = Regex("""[A-Za-z]{2,}[ ,.:;!?'’-]+[A-Za-z]{2,}|[A-Z][a-z]{1,}(?:-[A-Za-z]+)?""")
     private val wordInTemplate = Regex("""(?<![A-Za-z0-9_:.=/-])[A-Za-z]{2,}(?![A-Za-z0-9_:.=/])""")
 
-    /** Exact literals that are symbols or units, not words; "Emberbyte navigation log" is a clipboard label that is never shown. */
-    private val allowedLiterals = setOf("Emberbyte navigation log", "B", "KB", "MB", "GB", "TB", "PB", "KiB", "MiB", "GiB", "TiB", "PiB", "•", "·", "–", "—", "…", "%", "/", "+", "-", "×")
+    /**
+     * Exact literals that are symbols or units, not words. Each entry and why it is allowed:
+     *  - unit symbols (B..PiB), "0 B" (a zero amount in the same symbols) and the bullets, dashes and signs: universal symbols;
+     *  - "MIT": the licence id, a data key compared in code, shown through the licence's own pill text;
+     *  - "URL": a clipboard label that the system never shows to the user.
+     * (The old note follows:) "Emberbyte navigation log" is a clipboard label that is never shown. */
+    private val allowedLiterals = setOf("Emberbyte navigation log", "B", "KB", "MB", "GB", "TB", "PB", "KiB", "MiB", "GiB", "TiB", "PiB", "•", "0 B", "MIT", "URL", "·", "–", "—", "…", "%", "/", "+", "-", "×")
 
     /** Lines that are not UI text: logging, preconditions, test tags, previews, annotations, keys. */
     private val ignoredLine = Regex(
@@ -142,6 +147,47 @@ class NoHardcodedStringsTest {
     private fun hasWords(stripped: String) =
         stripped.any { it.isLetter() } && notWords.none { it.matches(stripped.trim()) }
 
+    /** A branch result: the literal follows `->`, `else` or `if (...)`, so a lowercase word there is what the user reads. */
+    private val branchResult = Regex("""(?:->|\belse|\bif\s*\([^"]*\))\s*$""")
+
+    /** Short upper-case tokens ("AM", "OK", "SIM") are words too. Unit symbols are in [allowedLiterals]. */
+    private val shortCaps = Regex("""[A-Z]{2,4}""")
+
+    /** Offenders in one file's text; [path] is relative to the emberbyte package. Separate from the file walk so tests can feed it throwaway code. */
+    private fun scan(path: String, text: String): List<String> {
+        val out = mutableListOf<String>()
+        val lines = text.lines()
+        lines.forEachIndexed { i, line ->
+            val t = line.trimStart()
+            if (t.startsWith("*") || t.startsWith("/*") || t.startsWith("//")) return@forEachIndexed
+            if (ignoredLine.containsMatchIn(line)) return@forEachIndexed
+            for (span in literalSpans(line)) {
+                val inner = line.substring(span.first + 1, span.last)
+                if (inner in allowedLiterals) continue
+                val stripped = withoutTemplates(inner)
+                if (!hasWords(stripped)) continue
+                var before = line.substring(0, span.first)
+                if (before.isBlank() && i > 0) before = lines[i - 1].trimEnd() + " "
+                val callSite = callSitePrefix.containsMatchIn(before.trimEnd()) || callSitePrefix.containsMatchIn(before)
+                if (callSite && Regex("""\blabel\s*=\s*$""").containsMatchIn(before) && stripped.none { it.isUpperCase() || it == ' ' }) continue
+                val hasTemplate = stripped != inner
+                val branch = branchResult.containsMatchIn(before.trimEnd()) && stripped.trim().any { it.isLetter() }
+                val caps = shortCaps.matches(stripped.trim())
+                val reads = callSite || branch || caps || sentence.containsMatchIn(stripped) || (hasTemplate && wordInTemplate.containsMatchIn(stripped))
+                if (reads) out += "$path:${i + 1}: \"$inner\""
+            }
+        }
+        // Raw triple-quoted strings were skipped line by line above; check them as a whole.
+        Regex("\"\"\"(.*?)\"\"\"", RegexOption.DOT_MATCHES_ALL).findAll(text).forEach { m ->
+            val body = withoutTemplates(m.groupValues[1])
+            if (hasWords(body) && body.trim() !in allowedLiterals) {
+                val lineNo = text.substring(0, m.range.first).count { it == '\n' } + 1
+                if (!ignoredLine.containsMatchIn(lines[lineNo - 1])) out += "$path:$lineNo: raw string \"\"\"${m.groupValues[1].trim().take(40)}\"\"\""
+            }
+        }
+        return out
+    }
+
     private fun offenders(): List<String> {
         val out = mutableListOf<String>()
         for (root in roots) {
@@ -151,28 +197,33 @@ class NoHardcodedStringsTest {
                     .removePrefix("io/github/khaledbahaaeldin/emberbyte/")
                 if (path.startsWith("widget/") || path in notTranslated) return@forEach
                 if (pendingAreas.any { path.startsWith(it) }) return@forEach
-                val lines = file.readText().lines()
-                lines.forEachIndexed { i, line ->
-                    val t = line.trimStart()
-                    if (t.startsWith("*") || t.startsWith("/*") || t.startsWith("//")) return@forEachIndexed
-                    if (ignoredLine.containsMatchIn(line)) return@forEachIndexed
-                    for (span in literalSpans(line)) {
-                        val inner = line.substring(span.first + 1, span.last)
-                        if (inner in allowedLiterals) continue
-                        val stripped = withoutTemplates(inner)
-                        if (!hasWords(stripped)) continue
-                        var before = line.substring(0, span.first)
-                        if (before.isBlank() && i > 0) before = lines[i - 1].trimEnd() + " "
-                        val callSite = callSitePrefix.containsMatchIn(before.trimEnd()) || callSitePrefix.containsMatchIn(before)
-                        if (callSite && Regex("""\blabel\s*=\s*$""").containsMatchIn(before) && stripped.none { it.isUpperCase() || it == ' ' }) continue
-                        val hasTemplate = stripped != inner
-                        val reads = callSite || sentence.containsMatchIn(stripped) || (hasTemplate && wordInTemplate.containsMatchIn(stripped))
-                        if (reads) out += "$path:${i + 1}: \"$inner\""
-                    }
-                }
+                out += scan(path, file.readText())
             }
         }
         return out.distinct()
+    }
+
+    @Test
+    fun a_raw_triple_quoted_sentence_is_caught() {
+        val found = scan("x/Y.kt", "val s = \"\"\"\n    Your data is almost gone.\n\"\"\"\n")
+        assertTrue(found.toString(), found.any { it.contains("raw string") })
+    }
+
+    @Test
+    fun a_lowercase_word_chosen_by_if_else_or_when_is_caught() {
+        assertTrue(scan("x/Y.kt", "val w = if (n > 1) \"days\" else \"day\"\n").size == 2)
+        assertTrue(scan("x/Y.kt", "val w = when (k) {\n    A -> \"today\"\n    else -> \"later\"\n}\n").size == 2)
+    }
+
+    @Test
+    fun a_short_upper_case_token_such_as_AM_is_caught() {
+        assertTrue(scan("x/Y.kt", "val s = if (h < 12) \"AM\" else \"PM\"\n").size == 2)
+        assertTrue(scan("x/Y.kt", "val unit = \"GB\"\n").isEmpty()) // unit symbols stay allowed
+    }
+
+    @Test
+    fun an_ordinary_resource_lookup_is_not_flagged() {
+        assertTrue(scan("x/Y.kt", "val s = stringResource(R.string.ok)\nval k = prefs[\"theme\"]\n").isEmpty())
     }
 
     @Test
