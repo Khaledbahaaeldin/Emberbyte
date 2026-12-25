@@ -20,13 +20,6 @@
     <!-- Lets the app ask the user to stop battery optimisation, so measuring keeps running in the background. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- Package visibility (Android 11+): lets resolveActivity see the per-app data-restriction settings page. -->
-    <queries>
-        <intent>
-            <action android:name="android.settings.IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS" />
-        </intent>
-    </queries>
-
     <application
         android:name=".EmberbyteApplication"
         android:allowBackup="false"
@@ -132,7 +125,7 @@
         </receiver>
     </application>
 
-    <!-- Lets the Data bar widget check which settings screen exists on Android 11+. Not a permission. -->
+    <!-- Package visibility (Android 11+): lets the app see which settings screens exist (per-app data restriction, data usage, wireless). Not a permission. -->
     <queries>
         <intent><action android:name="android.settings.DATA_USAGE_SETTINGS" /></intent>
         <intent><action android:name="android.settings.WIRELESS_SETTINGS" /></intent>
