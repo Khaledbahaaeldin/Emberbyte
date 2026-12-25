@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import androidx.compose.foundation.lazy.LazyListState
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
@@ -78,10 +79,10 @@ internal fun PlanEditorContent(
     onBack: () -> Unit,
     onPrompt: (String) -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val palette = LocalEmberbytePalette.current
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val backRequester = remember { FocusRequester() }
 
@@ -129,8 +130,7 @@ internal fun PlanEditorContent(
                             listState.animateScrollToItem(
                                 dangerZoneIndex(
                                     hasPreview = state.preview != null,
-                                    hasThisCycle = state.isNew || state.form.firstCycle != FirstCycle.PhoneRecord ||
-                                        state.form.firstCycleChoice != FirstCycleChoice.PhoneRecord || (state.preview?.isEstimated == true),
+                                    hasThisCycle = showsThisCycle(state),
                                     hasWhatIf = state.whatIf != null,
                                 ),
                             )
@@ -227,11 +227,7 @@ internal fun PlanEditorContent(
                         )
                     }
 
-                    val showFirstCycle = state.isNew ||
-                        state.form.firstCycle != FirstCycle.PhoneRecord ||
-                        state.form.firstCycleChoice != FirstCycleChoice.PhoneRecord ||
-                        (state.preview?.isEstimated == true)
-                    if (showFirstCycle) {
+                    if (showsThisCycle(state)) {
                         item(key = "this_cycle") {
                             ThisCycleSection(
                                 countedSoFarText = state.preview?.usedAmountText ?: "0 GB",
