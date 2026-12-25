@@ -223,7 +223,10 @@ class WidgetDataTest {
         assertEquals(listOf(22L, 21L), data.allPlans.map { it.plan.id })
         val front = data.plan!!
         assertEquals(22L, front.plan.id)
+        // The very function the Plans screen uses, and a real figure (200 MB left over the days left).
         assertEquals(io.github.khaledbahaaeldin.emberbyte.plans.dailyAllowance(front.remainingBytes, front.daysLeft), data.dailyAllowanceBytes)
+        assertTrue("daysLeft=${front.daysLeft}", front.daysLeft > 0 && front.remainingBytes > 0L)
+        assertEquals(front.remainingBytes / front.daysLeft, data.dailyAllowanceBytes)
         assertEquals(7, data.week.size)
         assertEquals(LocalDate.of(2026, 10, 10), data.week.last().date)
         // The forecast, when there is enough history for one, belongs to the front plan.
@@ -248,5 +251,14 @@ class WidgetDataTest {
         val data = loadWidgetData(graph, now, permissionOverride = false)
         assertEquals(7, data.week.size)
         assertTrue(data.allPlans.isEmpty())
+    }
+
+    @Test fun the_allowance_is_never_a_figure_on_the_last_day_or_with_nothing_left() {
+        val dailyAllowance = { r: Long, d: Int -> io.github.khaledbahaaeldin.emberbyte.plans.dailyAllowance(r, d) }
+        assertNull(dailyAllowance(5_000_000_000L, 0))
+        assertNull(dailyAllowance(5_000_000_000L, -1))
+        assertNull(dailyAllowance(0L, 10))
+        assertNull(dailyAllowance(-1L, 10))
+        assertEquals(500_000_000L, dailyAllowance(5_000_000_000L, 10))
     }
 }
