@@ -74,6 +74,25 @@ class NewWidgetsTest {
         assertFalse("Primary SIM" in W.texts(allowance(W.data(allowance = 1L), WidgetConfig(shape = WidgetShape.SUNNY))))
     }
 
+    @Test fun allowance_notes_when_the_sample_is_old_in_every_state_but_never_when_it_is_fresh() {
+        val old = W.NOW.minusSeconds(45 * 60)
+        val fresh = W.NOW.minusSeconds(5 * 60)
+        val states = mapOf(
+            "per day" to W.data(plan = W.planState(id = 5L), allowance = 200_000_000L, lastSampleAt = old),
+            "over the cap" to W.data(plan = W.planState(used = 10_300_000_000L), allowance = null, lastSampleAt = old),
+            "starts later" to W.data(plan = W.planState(dormant = true, used = 0L), lastSampleAt = old),
+            "no plan" to W.data(plan = null, allPlans = emptyList(), lastSampleAt = old),
+        )
+        for ((name, d) in states) {
+            val texts = W.texts(allowance(d))
+            assertTrue("$name: $texts", texts.any { it.startsWith("Updated 11:15") })
+        }
+        for ((name, d) in states) {
+            val texts = W.texts(allowance(d.copy(lastSampleAt = fresh)))
+            assertFalse("$name fresh: $texts", texts.any { it.startsWith("Updated") })
+        }
+    }
+
     // ---- Data bar
 
     @Test fun data_bar_button_opens_android_data_settings_and_the_bar_opens_home() {
@@ -171,6 +190,27 @@ class NewWidgetsTest {
         val texts = W.texts(plans(W.data(plan = over, allPlans = listOf(over, later))))
         assertTrue(texts.toString(), "Over the cap" in texts)
         assertTrue(texts.toString(), "Starts 1 Nov" in texts)
+    }
+
+    private fun manyPlans(n: Int) = (1..n).map { W.planState(id = it.toLong(), name = "Plan $it", used = it * 100_000_000L) }
+
+    @Test fun all_plans_says_how_many_more_there_are_and_that_line_opens_the_plans_screen() {
+        val six = manyPlans(6)
+        val small = plans(W.data(plan = six.first(), allPlans = six), s4x2)       // 2 rows
+        assertEquals(listOf("Plan 1", "Plan 2"), W.texts(small).filter { it.startsWith("Plan ") })
+        assertTrue(W.texts(small).toString(), "+4 more" in W.texts(small))
+        assertTrue(W.descriptions(small).toString(), W.descriptions(small).any { it.contains("+4 more") })
+        assertTrue(W.intents(small).toString(), "emberbyte://plans" in W.intents(small))
+
+        val tall = plans(W.data(plan = six.first(), allPlans = six), s4x4)         // 4 rows
+        assertTrue(W.texts(tall).toString(), "+2 more" in W.texts(tall))
+    }
+
+    @Test fun all_plans_has_no_more_line_when_everything_fits() {
+        val two = manyPlans(2)
+        assertFalse(W.texts(plans(W.data(plan = two.first(), allPlans = two), s4x2)).any { it.endsWith(" more") })
+        val four = manyPlans(4)
+        assertFalse(W.texts(plans(W.data(plan = four.first(), allPlans = four), s4x4)).any { it.endsWith(" more") })
     }
 
     @Test fun all_plans_empty_and_blocked() {

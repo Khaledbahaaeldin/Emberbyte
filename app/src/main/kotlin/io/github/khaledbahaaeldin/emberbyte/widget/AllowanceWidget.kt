@@ -125,9 +125,10 @@ internal fun AllowanceLayout(
                         WText(perDay.unit, accent, WidgetType.UnitSmall, bold = true)
                     }
                     if (shape == WidgetShape.ROUNDED && plan != null) WText(plan.plan.name, text, WidgetType.Label, bold = true)
-                    context.updatedText(data)?.let { WText(it, muted, WidgetType.Caption) }
                 }
             }
+            // Old data is said in every state that shows data (spec 8.4), the permission card aside.
+            if (state != WidgetState.NO_ACCESS) context.updatedText(data)?.let { WText(it, muted, WidgetType.Caption) }
         }
     }
 }

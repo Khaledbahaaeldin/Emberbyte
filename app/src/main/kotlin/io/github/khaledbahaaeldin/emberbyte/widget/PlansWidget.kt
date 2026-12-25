@@ -99,7 +99,8 @@ internal fun PlansLayout(
     val description = if (state == WidgetState.NO_ACCESS) {
         context.ws(R.string.w_cd_usage_blocked)
     } else {
-        context.ws(R.string.w_all_plans) + ": " + shown.joinToString { it.plan.name }
+        context.ws(R.string.w_all_plans) + ": " + shown.joinToString { it.plan.name } +
+            if (plans.size > shown.size) ", " + context.ws(R.string.w_more_plans, plans.size - shown.size) else ""
     }
 
     WidgetCard(
@@ -121,6 +122,16 @@ internal fun PlansLayout(
             }
             Spacer(GlanceModifier.height(4.dp))
             for (p in shown) PlanRow(p, data, palettes, trackWidth)
+            val hidden = plans.size - shown.size
+            if (hidden > 0) {
+                val more = context.ws(R.string.w_more_plans, hidden)
+                WText(
+                    more, muted, WidgetType.Caption,
+                    modifier = GlanceModifier.fillMaxWidth().padding(top = 2.dp)
+                        .clickable(plansAction(context))
+                        .semantics { contentDescription = more },
+                )
+            }
         }
     }
 }
