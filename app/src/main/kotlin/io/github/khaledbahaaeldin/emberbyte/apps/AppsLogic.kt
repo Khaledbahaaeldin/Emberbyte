@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppSort
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.AppRowUi
 
@@ -10,11 +12,11 @@ internal fun activeFilterCount(network: AppsNetwork, sort: AppSort, showSystemAp
         (if (showSystemApps) 1 else 0)
 
 /** The period as it reads in the summary label ("Apps used today", "... in 7 days"). */
-internal fun periodLabel(range: AppsRange): String = when (range) {
-    AppsRange.TODAY -> "today"
-    AppsRange.LAST_7_DAYS -> "in 7 days"
-    AppsRange.LAST_30_DAYS -> "in 30 days"
-    AppsRange.THIS_MONTH, AppsRange.CYCLE -> "this cycle"
+internal fun periodLabel(range: AppsRange): UiText = when (range) {
+    AppsRange.TODAY -> UiText.res(R.string.apps_period_today)
+    AppsRange.LAST_7_DAYS -> UiText.res(R.string.apps_period_7_days)
+    AppsRange.LAST_30_DAYS -> UiText.res(R.string.apps_period_30_days)
+    AppsRange.THIS_MONTH, AppsRange.CYCLE -> UiText.res(R.string.apps_period_cycle)
 }
 
 /** Share of the split bar kept for the smaller side so it stays visible (about 14 dp of a 300 dp bar). */
@@ -43,8 +45,8 @@ internal fun mostUsed(rows: List<AppRowUi>, network: AppsNetwork): AppRowUi? =
     rows.maxByOrNull { networkAmount(it, network) }
 
 /** The sort as shown on the list header and in the filter chip. */
-internal fun sortLabel(sort: AppSort): String = when (sort) {
-    AppSort.NAME -> "Name"
-    AppSort.BYTES_ASC -> "Least data"
-    AppSort.BYTES_DESC, AppSort.SCREEN_TIME_DESC -> "Most data"
+internal fun sortLabel(sort: AppSort): UiText = when (sort) {
+    AppSort.NAME -> UiText.res(R.string.apps_sort_name)
+    AppSort.BYTES_ASC -> UiText.res(R.string.apps_sort_least)
+    AppSort.BYTES_DESC, AppSort.SCREEN_TIME_DESC -> UiText.res(R.string.apps_sort_most)
 }

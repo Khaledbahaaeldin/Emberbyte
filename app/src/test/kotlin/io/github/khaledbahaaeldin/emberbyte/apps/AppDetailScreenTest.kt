@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -115,7 +116,7 @@ class AppDetailScreenTest {
     private fun show2(state: AppDetailUiState, expected: String) {
         // The same screen with another state: composed fresh to keep one setContent per test.
         assertEquals(expected, io.github.khaledbahaaeldin.emberbyte.apps.detail.changeLabel(
-            io.github.khaledbahaaeldin.emberbyte.apps.detail.changeFraction(state.totalBytes, state.previousTotalBytes), 7).text)
+            io.github.khaledbahaaeldin.emberbyte.apps.detail.changeFraction(state.totalBytes, state.previousTotalBytes), 7).text.en())
     }
 
     @Test

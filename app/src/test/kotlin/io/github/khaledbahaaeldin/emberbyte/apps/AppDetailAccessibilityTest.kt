@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -171,7 +172,7 @@ class AppDetailAccessibilityTest {
         val updatedBudget = initialBudget.copy(
             fraction = 0.7f,
             percentText = "70%",
-            usedText = "700 MB of 1 GB",
+            usedText = UiText.raw("700 MB of 1 GB"),
         )
         var state by mutableStateOf(sampleAppDetailState.copy(budget = initialBudget))
         rule.setContent {

@@ -1,5 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,6 +63,11 @@ internal fun AppsSearchRow(
     val focused by interaction.collectIsFocusedAsState()
     val largeText = LocalDensity.current.fontScale > 1.15f
     val fieldShape = if (focused) AppsShapes.SearchFieldFocused else AppsShapes.SearchField
+    val filtersDescription = if (activeFilterCount > 0) {
+        pluralStringResource(R.plurals.apps_filters_active, activeFilterCount, activeFilterCount)
+    } else {
+        stringResource(R.string.apps_filters)
+    }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -69,12 +77,12 @@ internal fun AppsSearchRow(
         TextField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = { Text("Search apps", style = EmberbyteType.grotesk(AppsType.Search, 500), color = palette.muted) },
+            placeholder = { Text(stringResource(R.string.apps_search_hint), style = EmberbyteType.grotesk(AppsType.Search, 500), color = palette.muted) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = palette.muted) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { onQueryChange("") }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = palette.muted)
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.apps_clear_search), tint = palette.muted)
                     }
                 }
             },
@@ -107,7 +115,7 @@ internal fun AppsSearchRow(
                 .background(palette.primary)
                 .clickable(role = Role.Button, onClick = onOpenFilters)
                 .semantics {
-                    contentDescription = if (activeFilterCount > 0) "Filters, $activeFilterCount active" else "Filters"
+                    contentDescription = filtersDescription
                 }
                 .testTag("apps_filters_button"),
             contentAlignment = Alignment.Center,

@@ -1,5 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppSort
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.AppRowUi
 import org.junit.Assert.assertEquals
@@ -7,6 +11,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class AppsLogicTest {
     @Test
     fun active_filter_count_ignores_defaults() {
@@ -18,11 +24,11 @@ class AppsLogicTest {
 
     @Test
     fun period_label_names_each_range() {
-        assertEquals("today", periodLabel(AppsRange.TODAY))
-        assertEquals("in 7 days", periodLabel(AppsRange.LAST_7_DAYS))
-        assertEquals("in 30 days", periodLabel(AppsRange.LAST_30_DAYS))
-        assertEquals("this cycle", periodLabel(AppsRange.CYCLE))
-        assertEquals("this cycle", periodLabel(AppsRange.THIS_MONTH))
+        assertEquals("today", periodLabel(AppsRange.TODAY).en())
+        assertEquals("in 7 days", periodLabel(AppsRange.LAST_7_DAYS).en())
+        assertEquals("in 30 days", periodLabel(AppsRange.LAST_30_DAYS).en())
+        assertEquals("this cycle", periodLabel(AppsRange.CYCLE).en())
+        assertEquals("this cycle", periodLabel(AppsRange.THIS_MONTH).en())
     }
 
     @Test
@@ -58,8 +64,8 @@ class AppsLogicTest {
 
     @Test
     fun sort_label_names_the_sort() {
-        assertEquals("Most data", sortLabel(AppSort.BYTES_DESC))
-        assertEquals("Least data", sortLabel(AppSort.BYTES_ASC))
-        assertEquals("Name", sortLabel(AppSort.NAME))
+        assertEquals("Most data", sortLabel(AppSort.BYTES_DESC).en())
+        assertEquals("Least data", sortLabel(AppSort.BYTES_ASC).en())
+        assertEquals("Name", sortLabel(AppSort.NAME).en())
     }
 }

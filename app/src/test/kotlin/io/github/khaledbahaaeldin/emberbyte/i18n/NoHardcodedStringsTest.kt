@@ -22,7 +22,7 @@ class NoHardcodedStringsTest {
     private val roots = listOf(File("src/main"), File("../ui/design/src/main"))
 
     private val pendingAreas = listOf(
-        "common/", "home/", "nav/", "placeholder/", "EmberbyteApp.kt", "apps/", "plans/", "settings/", "sampler/",
+        "common/", "home/", "nav/", "placeholder/", "EmberbyteApp.kt", "plans/", "settings/", "sampler/",
     )
 
     /**

@@ -1,5 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,15 +33,16 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalett
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.linkText
 
 /** One active (non-default) filter as a removable chip. */
-internal data class ActiveFilter(val kind: AppFilterKind, val label: String)
+internal data class ActiveFilter(val kind: AppFilterKind, val label: UiText)
 
 /** The chips for the filters that differ from the defaults, labelled in full ("Network: Mobile", "Sort: Least data"). */
 internal fun activeFilters(network: AppsNetwork, sort: AppSort, showSystemApps: Boolean): List<ActiveFilter> = buildList {
     if (network != AppsNetwork.ALL) {
-        add(ActiveFilter(AppFilterKind.NETWORK, "Network: ${if (network == AppsNetwork.MOBILE) "Mobile" else "Wi-Fi"}"))
+        val name = UiText.res(if (network == AppsNetwork.MOBILE) R.string.apps_network_mobile else R.string.apps_network_wifi)
+        add(ActiveFilter(AppFilterKind.NETWORK, UiText.res(R.string.apps_filter_network, name)))
     }
-    if (sort != AppSort.BYTES_DESC) add(ActiveFilter(AppFilterKind.SORT, "Sort: ${sortLabel(sort)}"))
-    if (showSystemApps) add(ActiveFilter(AppFilterKind.SYSTEM_APPS, "System apps"))
+    if (sort != AppSort.BYTES_DESC) add(ActiveFilter(AppFilterKind.SORT, UiText.res(R.string.apps_filter_sort, sortLabel(sort))))
+    if (showSystemApps) add(ActiveFilter(AppFilterKind.SYSTEM_APPS, UiText.res(R.string.apps_filter_system)))
 }
 
 /**
@@ -58,19 +63,21 @@ internal fun AppsFilterChips(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         filters.forEach { filter ->
+            val filterLabel = filter.label.asString()
+            val removeDescription = stringResource(R.string.apps_filter_remove_description, filterLabel)
             Row(
                 modifier = Modifier
                     .heightIn(min = 32.dp)
                     .clip(AppsShapes.Chip)
                     .background(palette.primary.copy(alpha = 0.16f))
-                    .clickable(role = Role.Button, onClickLabel = "Remove filter") { onRemove(filter.kind) }
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.apps_filter_remove)) { onRemove(filter.kind) }
                     .padding(start = 12.dp, end = 8.dp)
-                    .semantics { contentDescription = "Remove ${filter.label} filter" }
+                    .semantics { contentDescription = removeDescription }
                     .testTag("apps_chip_${filter.kind.name.lowercase()}"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(filter.label, style = EmberbyteType.grotesk(AppsType.Chip, 600), color = palette.linkText)
+                Text(filterLabel, style = EmberbyteType.grotesk(AppsType.Chip, 600), color = palette.linkText)
                 Icon(Icons.Rounded.Close, contentDescription = null, tint = palette.linkText, modifier = Modifier.size(16.dp))
             }
         }
@@ -84,7 +91,7 @@ internal fun AppsFilterChips(
                     .testTag("apps_chip_reset"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Reset", style = EmberbyteType.grotesk(AppsType.Chip, 700), color = palette.linkText)
+                Text(stringResource(R.string.apps_reset), style = EmberbyteType.grotesk(AppsType.Chip, 700), color = palette.linkText)
             }
         }
     }

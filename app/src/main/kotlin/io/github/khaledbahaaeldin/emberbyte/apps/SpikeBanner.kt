@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,21 +43,21 @@ internal fun SpikeBanner(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(palette.warn.copy(alpha = 0.14f))
-            .clickable(onClickLabel = "Open app", role = Role.Button, onClick = onOpen)
+            .clickable(onClickLabel = stringResource(R.string.apps_spike_open), role = Role.Button, onClick = onOpen)
             .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp)
             .testTag("apps_spike_banner"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-            Text("Spike detected", style = MaterialTheme.typography.labelMedium, color = palette.muted)
+            Text(stringResource(R.string.apps_spike_detected), style = MaterialTheme.typography.labelMedium, color = palette.muted)
             Text(spike.title, style = MaterialTheme.typography.titleSmall, color = palette.text)
             ForceLtr {
                 Text(spike.detail, style = MaterialTheme.typography.bodySmall, color = palette.muted)
             }
         }
         TextButton(onClick = onDismiss, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-            Text("Dismiss", color = palette.linkText)
+            Text(stringResource(R.string.apps_spike_dismiss), color = palette.linkText)
         }
     }
 }

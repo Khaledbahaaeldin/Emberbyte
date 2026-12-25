@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -91,7 +92,7 @@ class AppDetailBudgetContentTest {
             period = BudgetPeriod.CYCLE,
             planId = null,
             warnAtPercent = 80,
-            errors = mapOf("limitBytes" to "Enter a number greater than zero", "planId" to "That plan no longer exists"),
+            errors = mapOf("limitBytes" to UiText.raw("Enter a number greater than zero"), "planId" to UiText.raw("That plan no longer exists")),
             saving = false,
             isEdit = false,
         )

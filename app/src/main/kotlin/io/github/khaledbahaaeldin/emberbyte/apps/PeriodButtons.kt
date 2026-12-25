@@ -1,5 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -31,13 +34,13 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion
 
-private data class PeriodOption(val range: AppsRange, val label: String, val spoken: String)
+private data class PeriodOption(val range: AppsRange, @StringRes val label: Int, @StringRes val spoken: Int)
 
 private val PERIODS = listOf(
-    PeriodOption(AppsRange.TODAY, "Today", "Today"),
-    PeriodOption(AppsRange.LAST_7_DAYS, "7 days", "Last 7 days"),
-    PeriodOption(AppsRange.LAST_30_DAYS, "30 days", "Last 30 days"),
-    PeriodOption(AppsRange.CYCLE, "Cycle", "This cycle"),
+    PeriodOption(AppsRange.TODAY, R.string.apps_button_today, R.string.apps_button_today_spoken),
+    PeriodOption(AppsRange.LAST_7_DAYS, R.string.apps_button_7_days, R.string.apps_button_7_days_spoken),
+    PeriodOption(AppsRange.LAST_30_DAYS, R.string.apps_button_30_days, R.string.apps_button_30_days_spoken),
+    PeriodOption(AppsRange.CYCLE, R.string.apps_button_cycle, R.string.apps_button_cycle_spoken),
 )
 
 /**
@@ -69,6 +72,7 @@ fun PeriodButtons(
 private fun RowScope.PeriodButton(option: PeriodOption, selected: Boolean, shape: Shape, onClick: () -> Unit) {
     val palette = LocalEmberbytePalette.current
     val reduce = LocalReduceMotion.current
+    val spoken = stringResource(option.spoken)
     val spec = if (reduce) snap() else tween<androidx.compose.ui.graphics.Color>(300)
     val container by animateColorAsState(if (selected) palette.primary else palette.text.copy(alpha = 0.09f), spec, label = "periodContainer")
     val content by animateColorAsState(if (selected) palette.onPrimary else palette.text, spec, label = "periodContent")
@@ -82,14 +86,14 @@ private fun RowScope.PeriodButton(option: PeriodOption, selected: Boolean, shape
             .padding(horizontal = 4.dp)
             .semantics {
                 this.selected = selected
-                contentDescription = option.spoken
+                contentDescription = spoken
             }
             .testTag("period_${option.range.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = option.label,
+            text = stringResource(option.label),
             style = EmberbyteType.grotesk(AppsType.Period, 700),
             color = content,
             maxLines = 1,

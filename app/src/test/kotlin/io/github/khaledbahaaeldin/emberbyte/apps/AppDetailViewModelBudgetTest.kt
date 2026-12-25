@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.data.budget.RoomBudgetRepository
 import io.github.khaledbahaaeldin.emberbyte.data.fake.FakeSettingsRepository
@@ -210,7 +212,7 @@ class AppDetailViewModelBudgetTest {
         val status = budgets.observeStatuses().first().first { it.budget.packageName == "com.video" }
         assertEquals(1L, status.budget.planId)
         assertEquals(BudgetPeriod.CYCLE, status.budget.period)
-        assertEquals("this cycle (Main)", vm.uiState.value.budget?.periodText)
+        assertEquals("this cycle (Main)", vm.uiState.value.budget?.periodText.enOrNull())
 
         // Now test when there are no plans: CYCLE without plan says "this month"
         planStore.setArchived(1L, true)
@@ -225,7 +227,7 @@ class AppDetailViewModelBudgetTest {
         vm.onEvent(AppDetailEvent.SaveBudget)
         advanceUntilIdle()
 
-        assertEquals("this month", vm.uiState.value.budget?.periodText)
+        assertEquals("this month", vm.uiState.value.budget?.periodText.enOrNull())
 
         job.cancel()
     }
@@ -251,13 +253,13 @@ class AppDetailViewModelBudgetTest {
         val vm = vm()
         val job = started(vm)
 
-        assertEquals("0 B of 750 MB mobile data", vm.uiState.value.budget?.usedText)
+        assertEquals("0 B of 750 MB mobile data", vm.uiState.value.budget?.usedText.enOrNull())
 
         // Add a 2-hour window row of usage
         usage.upsertHourly(listOf(HourlyUsage(Instant.parse("2026-10-05T10:00:00Z"), 10001, NetworkKind.MOBILE, 1, 612_000_000L, 0L)))
         advanceUntilIdle()
 
-        assertEquals("612 MB of 750 MB mobile data", vm.uiState.value.budget?.usedText)
+        assertEquals("612 MB of 750 MB mobile data", vm.uiState.value.budget?.usedText.enOrNull())
 
         job.cancel()
     }
@@ -294,7 +296,7 @@ class AppDetailViewModelBudgetTest {
         advanceUntilIdle()
 
         assertEquals(ByteUnits.BINARY, vm.uiState.value.units)
-        assertTrue(vm.uiState.value.budget?.usedText?.contains("GiB") == true)
+        assertTrue(vm.uiState.value.budget?.usedText?.en()?.contains("GiB") == true)
 
         job.cancel()
     }
@@ -308,7 +310,7 @@ class AppDetailViewModelBudgetTest {
         vm.onEvent(AppDetailEvent.SaveBudget)
         advanceUntilIdle()
 
-        assertEquals(mapOf("limitBytes" to "Enter a number greater than zero"), vm.uiState.value.editor!!.errors)
+        assertEquals(mapOf("limitBytes" to "Enter a number greater than zero"), vm.uiState.value.editor!!.errors.mapValues { it.value.en() })
 
         // SetBudgetLimit clears errors
         vm.onEvent(AppDetailEvent.SetBudgetLimit("5"))
@@ -384,8 +386,8 @@ class AppDetailViewModelBudgetTest {
         // Budget counts the full day (pre-existing 600 MB) and labels mobile data today
         val b = vm.uiState.value.budget
         assertNotNull(b)
-        assertEquals("600 MB of 1.00 GB mobile data", b?.usedText)
-        assertEquals("today", b?.periodText)
+        assertEquals("600 MB of 1.00 GB mobile data", b?.usedText.enOrNull())
+        assertEquals("today", b?.periodText.enOrNull())
         assertEquals("60%", b?.percentText)
 
         job.cancel()

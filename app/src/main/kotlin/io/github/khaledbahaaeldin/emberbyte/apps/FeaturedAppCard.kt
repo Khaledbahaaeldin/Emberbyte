@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -61,7 +63,7 @@ fun FeaturedAppCard(
     val amount = networkAmount(app, network)
     val sharePercent = if (totalBytes > 0) (amount.toFloat() / totalBytes.toFloat() * 100f).roundToInt() else 0
     val formatted = formatBytes(amount, units)
-    val description = "Most used: ${app.label}, ${plainBytes(amount, units)}, $sharePercent% of total"
+    val description = stringResource(R.string.apps_featured_description, app.label, plainBytes(amount, units), sharePercent)
 
     Row(
         modifier = modifier
@@ -86,7 +88,7 @@ fun FeaturedAppCard(
         AppIcon(label = app.label, icon = icon, shape = shapeFor(app.packageName), size = 64.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = "MOST USED",
+                text = stringResource(R.string.apps_featured_caption),
                 style = EmberbyteType.grotesk(AppsType.MostCaption, 700).copy(letterSpacing = 0.12.em),
                 color = tile.onContainerSecondary,
             )
@@ -107,7 +109,7 @@ fun FeaturedAppCard(
                     maxLines = 1,
                 )
                 Text(
-                    text = "$sharePercent% of total",
+                    text = stringResource(R.string.apps_percent_of_total, sharePercent),
                     style = EmberbyteType.grotesk(AppsType.MostSub, 500),
                     color = tile.onContainerSecondary,
                     maxLines = 1,

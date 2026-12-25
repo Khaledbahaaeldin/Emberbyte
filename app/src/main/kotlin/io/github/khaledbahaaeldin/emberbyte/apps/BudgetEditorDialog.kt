@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,7 +72,7 @@ fun BudgetEditorDialog(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val limitError = editor.errors["limitBytes"]
+            val limitError = editor.errors["limitBytes"]?.asString()
             OutlinedTextField(
                 value = editor.limitText,
                 onValueChange = { raw ->
@@ -198,7 +199,7 @@ fun BudgetEditorDialog(
                     }
 
                     editor.errors["planId"]?.let {
-                        Text(it, color = palette.danger, style = MaterialTheme.typography.bodySmall)
+                        Text(it.asString(), color = palette.danger, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -218,11 +219,11 @@ fun BudgetEditorDialog(
                 modifier = Modifier.fillMaxWidth(),
             )
             editor.errors["warnAtPercent"]?.let {
-                Text(it, color = palette.danger, style = MaterialTheme.typography.bodySmall)
+                Text(it.asString(), color = palette.danger, style = MaterialTheme.typography.bodySmall)
             }
 
             editor.errors["form"]?.let {
-                Text(it, color = palette.danger, style = MaterialTheme.typography.bodySmall)
+                Text(it.asString(), color = palette.danger, style = MaterialTheme.typography.bodySmall)
             }
         }
     }

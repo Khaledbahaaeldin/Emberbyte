@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.R
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -338,7 +340,7 @@ class AppDetailViewModel(
                 val ed = _editor.value ?: return
                 val bytes = bytesOf(ed.limitText, ed.unit, currentSettings.unitSystem)
                 if (bytes == null) {
-                    _editor.value = ed.copy(errors = mapOf("limitBytes" to "Enter a number greater than zero"))
+                    _editor.value = ed.copy(errors = mapOf("limitBytes" to UiText.res(R.string.apps_budget_error_limit)))
                     return
                 }
                 viewModelScope.launch {
@@ -359,16 +361,16 @@ class AppDetailViewModel(
                         is Outcome.Failure -> {
                             when (val error = result.error) {
                                 is EmberbyteError.Invalid -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf(error.field to error.reason))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf(error.field to UiText.raw(error.reason)))
                                 }
                                 EmberbyteError.NotFound -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf("planId" to "That plan no longer exists"))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf("planId" to UiText.res(R.string.apps_budget_error_plan_gone)))
                                 }
                                 is EmberbyteError.Storage -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to error.cause))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to UiText.raw(error.cause)))
                                 }
                                 else -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to "Could not save budget"))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to UiText.res(R.string.apps_budget_error_save)))
                                 }
                             }
                         }

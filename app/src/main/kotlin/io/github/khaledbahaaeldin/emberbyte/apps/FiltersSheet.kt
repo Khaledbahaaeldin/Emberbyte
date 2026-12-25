@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,9 +37,6 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.AppsType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 
-private val NETWORK_OPTIONS = listOf("All", "Mobile", "Wi-Fi")
-private val SORT_OPTIONS = listOf("Most", "Least", "Name")
-
 /**
  * The Apps filters: Network, Sort by and Show system apps. The period lives on the page as buttons. The sheet edits a
  * draft: Reset clears the draft only, Apply commits it and closes the sheet.
@@ -52,6 +51,16 @@ fun FiltersSheetContent(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalEmberbytePalette.current
+    val networkOptions = listOf(
+        stringResource(R.string.apps_filters_network_all),
+        stringResource(R.string.apps_network_mobile),
+        stringResource(R.string.apps_network_wifi),
+    )
+    val sortOptions = listOf(
+        stringResource(R.string.apps_filters_sort_most),
+        stringResource(R.string.apps_filters_sort_least),
+        stringResource(R.string.apps_sort_name),
+    )
     var currentNetwork by remember(network) { mutableStateOf(network) }
     var currentSort by remember(sort) { mutableStateOf(sort) }
     var currentShowSystemApps by remember(showSystemApps) { mutableStateOf(showSystemApps) }
@@ -77,16 +86,16 @@ fun FiltersSheetContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = "Filters",
+            text = stringResource(R.string.apps_filters),
             style = EmberbyteType.grotesk(AppsType.SheetTitle, 700),
             color = palette.text,
             modifier = Modifier.semantics { heading() },
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Network", style = EmberbyteType.grotesk(AppsType.SheetLabel, 600), color = palette.muted)
+            Text(stringResource(R.string.apps_filters_network), style = EmberbyteType.grotesk(AppsType.SheetLabel, 600), color = palette.muted)
             ConnectedButtonGroup(
-                options = NETWORK_OPTIONS,
+                options = networkOptions,
                 selectedIndex = networkIndex,
                 onSelect = { idx ->
                     currentNetwork = when (idx) {
@@ -99,9 +108,9 @@ fun FiltersSheetContent(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Sort by", style = EmberbyteType.grotesk(AppsType.SheetLabel, 600), color = palette.muted)
+            Text(stringResource(R.string.apps_filters_sort_by), style = EmberbyteType.grotesk(AppsType.SheetLabel, 600), color = palette.muted)
             ConnectedButtonGroup(
-                options = SORT_OPTIONS,
+                options = sortOptions,
                 selectedIndex = sortIndex,
                 onSelect = { idx ->
                     currentSort = when (idx) {
@@ -119,9 +128,9 @@ fun FiltersSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Show system apps", style = EmberbyteType.grotesk(AppsType.SheetLabel, 600), color = palette.text)
+                Text(stringResource(R.string.apps_filters_show_system), style = EmberbyteType.grotesk(AppsType.SheetLabel, 600), color = palette.text)
                 Text(
-                    text = "Include OS and pre-installed background processes",
+                    text = stringResource(R.string.apps_filters_show_system_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.muted,
                 )
@@ -142,7 +151,7 @@ fun FiltersSheetContent(
                 },
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("apps_filters_reset"),
             ) {
-                Text("Reset", style = EmberbyteType.grotesk(AppsType.SheetButton, 700))
+                Text(stringResource(R.string.apps_reset), style = EmberbyteType.grotesk(AppsType.SheetButton, 700))
             }
             Button(
                 onClick = {
@@ -152,7 +161,7 @@ fun FiltersSheetContent(
                 colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = palette.onPrimary),
                 modifier = Modifier.weight(1.6f).heightIn(min = 52.dp).testTag("apps_filters_apply"),
             ) {
-                Text("Apply", style = EmberbyteType.grotesk(AppsType.SheetButton, 700))
+                Text(stringResource(R.string.apps_filters_apply), style = EmberbyteType.grotesk(AppsType.SheetButton, 700))
             }
         }
     }
