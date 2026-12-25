@@ -484,7 +484,7 @@ class PlanEditorViewModel(
                 FreeRule(it.id, currentPlanId, it.label, it.days, it.start, it.end, it.packageName?.trim()?.ifEmpty { null })
             }
             val draftErrors = plans.validateDraft(lenientPlan, lenientAddOns, lenientFreeRules)
-            val mergedErrors = LinkedHashMap(draftErrors.mapValues { UiText.raw(it.value) })
+            val mergedErrors = LinkedHashMap(draftErrors.mapValues { validationMessage(it.value) })
             mergedErrors.putAll(domainResult.errors)
             _state.update { it.copy(errors = mergedErrors) }
             return
@@ -494,7 +494,7 @@ class PlanEditorViewModel(
         // Validate the entire draft first before writing anything.
         val draftErrors = plans.validateDraft(ok.plan, ok.addOns, ok.freeRules)
         if (draftErrors.isNotEmpty()) {
-            _state.update { it.copy(errors = draftErrors.mapValues { UiText.raw(it.value) }) }
+            _state.update { it.copy(errors = draftErrors.mapValues { validationMessage(it.value) }) }
             return
         }
 
@@ -513,7 +513,7 @@ class PlanEditorViewModel(
             }
             is Outcome.Failure -> {
                 val err = when (val e = res.error) {
-                    is EmberbyteError.Invalid -> mapOf(e.field to UiText.raw(e.reason))
+                    is EmberbyteError.Invalid -> mapOf(e.field to validationMessage(e.reason))
                     else -> mapOf("form" to UiText.res(R.string.plans_editor_save_failed))
                 }
                 _state.update { it.copy(errors = err, saving = false) }

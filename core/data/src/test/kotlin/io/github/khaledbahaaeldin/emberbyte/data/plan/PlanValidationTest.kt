@@ -92,4 +92,28 @@ class PlanValidationTest {
         val first = PlanValidation.plan(badPlan)
         assertEquals("name", first?.field)
     }
+
+    @Test fun reasons_are_stable_codes_the_app_can_map_to_resources() {
+        val all = PlanValidation.planAll(
+            Plan(
+                id = 0, name = "", subscriptionId = -1, capBytes = 0L,
+                cycle = Cycle.MonthlyOnDay(0, LocalTime.MIDNIGHT, ZoneOffset.UTC),
+                rollover = Rollover.Capped(0L),
+            ),
+        )
+        assertEquals(ValidationCode.NAME_LENGTH, all["name"])
+        assertEquals(ValidationCode.CAP_POSITIVE, all["capBytes"])
+        assertEquals(ValidationCode.DAY_OF_MONTH_RANGE, all["cycle.dayOfMonth"])
+        assertEquals(ValidationCode.AMOUNT_POSITIVE, all["rollover.maxBytes"])
+        assertEquals(ValidationCode.CHOOSE_SIM, all["subscriptionId"])
+        val from = Instant.parse("2026-10-05T00:00:00Z")
+        val addOn = AddOn(0, 1, "Boost", 1, from, from.plusSeconds(60))
+        val rule = FreeRule(0, 1, "Night", setOf(DayOfWeek.MONDAY), LocalTime.of(0, 0), LocalTime.of(6, 0), null)
+        val scoped = PlanValidation.planAll(ok.copy(scope = AppScope(AppScopeMode.ONLY, emptySet())))
+        assertEquals(ValidationCode.CHOOSE_APP, scoped["scope.packages"])
+        assertEquals(ValidationCode.LABEL_REQUIRED, PlanValidation.freeRule(rule.copy(label = ""))?.reason)
+        assertEquals(ValidationCode.CHOOSE_DAY, PlanValidation.freeRule(rule.copy(days = emptySet()))?.reason)
+        assertEquals(ValidationCode.START_END_DIFFER, PlanValidation.freeRule(rule.copy(end = LocalTime.of(0, 0)))?.reason)
+        assertEquals(ValidationCode.AFTER_START, PlanValidation.addOn(addOn.copy(validUntil = from))?.reason)
+    }
 }
