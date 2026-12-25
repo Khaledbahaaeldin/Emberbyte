@@ -23,7 +23,7 @@ class NoHardcodedStringsTest {
 
     private val pendingAreas = listOf(
         "common/", "home/", "nav/", "placeholder/", "EmberbyteApp.kt", "apps/", "history/",
-        "plans/", "settings/", "onboarding/", "sampler/", "whatsnew/",
+        "plans/", "settings/", "sampler/",
     )
 
     /**
