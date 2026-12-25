@@ -22,10 +22,11 @@ object SpikeNotifier {
             DeepLinks.intent(context, DeepLinks.app(event.packageName)),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val dataSettings = DataSettingsIntent.resolve(context, event.packageName)
         val settings = PendingIntent.getActivity(
             context,
             id xor 0x5E77,
-            DataSettingsIntent.forPackage(context, event.packageName),
+            dataSettings.intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(context, NotificationChannels.SPIKES)
@@ -36,6 +37,7 @@ object SpikeNotifier {
             .setAutoCancel(true)
             .setContentIntent(open)
             .addAction(0, context.getString(R.string.notification_action_data_settings), settings)
+            .apply { if (dataSettings.appInfoOnly) setSubText(context.getString(R.string.restrict_hint_mobile_data)) }
             .build()
         context.getSystemService(NotificationManager::class.java).notify(TAG, id, notification)
     }

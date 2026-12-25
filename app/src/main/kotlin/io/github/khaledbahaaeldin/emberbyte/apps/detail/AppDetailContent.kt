@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.HistoryToggleOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,13 +73,15 @@ fun AppDetailContent(
     onOpenSettings: (() -> Unit)? = null,
     icon: ImageBitmap? = null,
     zone: ZoneId = ZoneId.systemDefault(),
+    onRestrictInSettings: (() -> Unit)? = null,
+    restrictNeedsHint: Boolean = false,
 ) {
     EmberbyteCrossfade(targetState = state.isLoading, modifier = modifier.fillMaxSize()) { loading ->
         if (loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState(label = "Loading app details") }
         } else {
             Box(Modifier.fillMaxSize()) {
-                DetailBody(state, onEvent, onBack, onOpenSettings, icon, zone)
+                DetailBody(state, onEvent, onBack, onOpenSettings, icon, zone, onRestrictInSettings, restrictNeedsHint)
                 if (state.showBudgetRemovedUndo) {
                     val palette = LocalEmberbytePalette.current
                     androidx.compose.material3.Surface(
@@ -131,6 +134,8 @@ private fun DetailBody(
     onOpenSettings: (() -> Unit)?,
     icon: ImageBitmap?,
     zone: ZoneId,
+    onRestrictInSettings: (() -> Unit)?,
+    restrictNeedsHint: Boolean,
 ) {
     val palette = LocalEmberbytePalette.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
@@ -331,6 +336,30 @@ private fun DetailBody(
                         modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("detail_settings_button"),
                     ) {
                         Text("App settings", style = EmberbyteType.grotesk(DetailType.Button, 700))
+                    }
+                }
+            }
+        }
+
+        if (onRestrictInSettings != null && !state.packageName.startsWith("uid:")) {
+            item(key = "restrict") {
+                Column(emberbyteAnimateItem(motion).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedButton(
+                        onClick = onRestrictInSettings,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("detail_restrict_button"),
+                    ) {
+                        Text(
+                            androidx.compose.ui.res.stringResource(io.github.khaledbahaaeldin.emberbyte.R.string.detail_restrict_in_settings),
+                            style = EmberbyteType.grotesk(DetailType.Button, 700),
+                        )
+                    }
+                    if (restrictNeedsHint) {
+                        Text(
+                            androidx.compose.ui.res.stringResource(io.github.khaledbahaaeldin.emberbyte.R.string.restrict_hint_mobile_data),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.muted,
+                            modifier = Modifier.testTag("detail_restrict_hint"),
+                        )
                     }
                 }
             }

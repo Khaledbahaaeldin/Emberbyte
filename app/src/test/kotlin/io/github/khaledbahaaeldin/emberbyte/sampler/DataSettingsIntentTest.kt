@@ -52,4 +52,34 @@ class DataSettingsIntentTest {
         assertEquals(Uri.parse("package:com.video"), intent.data)
         assertTrue((intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0)
     }
+
+    @Test
+    fun resolve_flags_the_app_info_fallback_so_the_screen_can_show_the_hint() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val target = DataSettingsIntent.resolve(context, "com.video")
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, target.intent.action)
+        assertTrue(target.appInfoOnly)
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun resolve_does_not_flag_the_hint_when_the_data_restriction_page_exists() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val restrictionIntent = Intent(
+            Settings.ACTION_IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS,
+            Uri.parse("package:com.video"),
+        )
+        val resolveInfo = ResolveInfo().apply {
+            activityInfo = ActivityInfo().apply {
+                packageName = "com.android.settings"
+                name = "DataSettingsActivity"
+                applicationInfo = ApplicationInfo().apply { packageName = "com.android.settings" }
+            }
+        }
+        shadowOf(context.packageManager).addResolveInfoForIntent(restrictionIntent, resolveInfo)
+
+        val target = DataSettingsIntent.resolve(context, "com.video")
+        assertEquals(Settings.ACTION_IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS, target.intent.action)
+        assertTrue(!target.appInfoOnly)
+    }
 }

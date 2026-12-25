@@ -412,6 +412,8 @@ fun AppDetailContent(
     modifier: Modifier = Modifier,
     onOpenSettings: (() -> Unit)? = null,
     icon: ImageBitmap? = null,
+    onRestrictInSettings: (() -> Unit)? = null,
+    restrictNeedsHint: Boolean = false,
 ) = io.github.khaledbahaaeldin.emberbyte.apps.detail.AppDetailContent(
     state = state,
     onEvent = onEvent,
@@ -419,6 +421,8 @@ fun AppDetailContent(
     modifier = modifier,
     onOpenSettings = onOpenSettings,
     icon = icon,
+    onRestrictInSettings = onRestrictInSettings,
+    restrictNeedsHint = restrictNeedsHint,
 )
 
 @Composable
@@ -430,6 +434,9 @@ fun AppDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val restrict = remember(state.packageName) {
+        io.github.khaledbahaaeldin.emberbyte.sampler.DataSettingsIntent.resolve(context, state.packageName)
+    }
     val icon by produceState<ImageBitmap?>(initialValue = null, state.packageName, iconProvider) {
         value = iconProvider?.icon(state.packageName)
     }
@@ -440,7 +447,17 @@ fun AppDetailScreen(
         onOpenSettings = { openAppSettings(context, state.packageName) },
         modifier = modifier,
         icon = icon,
+        onRestrictInSettings = { startSettings(context, restrict.intent) },
+        restrictNeedsHint = restrict.appInfoOnly,
     )
+}
+
+private fun startSettings(context: Context, intent: Intent) {
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // The phone has no such settings page; nothing to do.
+    }
 }
 
 private fun openAppSettings(context: Context, packageName: String) {
