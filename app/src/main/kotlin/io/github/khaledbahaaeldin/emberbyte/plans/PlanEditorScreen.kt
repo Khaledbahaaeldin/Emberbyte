@@ -125,7 +125,14 @@ internal fun PlanEditorContent(
                     onBack = handleBack,
                     onJumpToDelete = {
                         scope.launch {
-                            listState.animateScrollToItem(9)
+                            listState.animateScrollToItem(
+                                dangerZoneIndex(
+                                    hasPreview = state.preview != null,
+                                    hasThisCycle = state.isNew || state.form.firstCycle != FirstCycle.PhoneRecord ||
+                                        state.form.firstCycleChoice != FirstCycleChoice.PhoneRecord || (state.preview?.isEstimated == true),
+                                    hasWhatIf = state.whatIf != null,
+                                ),
+                            )
                         }
                     },
                     backFocusRequester = backRequester,
