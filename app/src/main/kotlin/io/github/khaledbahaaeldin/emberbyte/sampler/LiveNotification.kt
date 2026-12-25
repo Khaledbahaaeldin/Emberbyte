@@ -1,11 +1,12 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationCompat
 import io.github.khaledbahaaeldin.emberbyte.R
-import io.github.khaledbahaaeldin.emberbyte.common.remainingText
+import io.github.khaledbahaaeldin.emberbyte.common.remainingLabel
 import io.github.khaledbahaaeldin.emberbyte.common.spokenBytes
 import io.github.khaledbahaaeldin.emberbyte.nav.DeepLinks
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
@@ -30,15 +31,28 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.EmberbytePal
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.ThemePresets
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.toArgb
 
-data class LiveProgress(val fractionUsed: Float, val chip: String)
+data class LiveProgress(val fractionUsed: Float, val chip: UiText)
+
+/** A progress whose chip is already final text (tests and previews). */
+fun LiveProgress(fractionUsed: Float, chip: String): LiveProgress = LiveProgress(fractionUsed, UiText.raw(chip))
 
 data class LiveNotificationText(
-    val title: String,
-    val text: String?,
-    val contentDescription: String = "",
+    val title: UiText,
+    val text: UiText?,
+    val contentDescription: UiText = UiText.raw(""),
     val progress: LiveProgress? = null,
     val state: BudgetStateUi = BudgetStateUi.Ok,
 )
+
+/** A notification whose words are already final text (tests and previews). */
+fun LiveNotificationText(
+    title: String,
+    text: String?,
+    contentDescription: String = "",
+    progress: LiveProgress? = null,
+    state: BudgetStateUi = BudgetStateUi.Ok,
+): LiveNotificationText =
+    LiveNotificationText(UiText.raw(title), text?.let { UiText.raw(it) }, UiText.raw(contentDescription), progress, state)
 
 fun liveNotificationStateOf(planState: PlanState?): BudgetStateUi {
     if (planState == null) return BudgetStateUi.Ok
@@ -125,37 +139,39 @@ fun liveNotificationText(
     val spokenToday = spokenBytes(todayBytes, units)
     val parts = buildList {
         if (remainingBytes != null) {
-            add(remainingText(remainingBytes, units))
+            add(remainingLabel(remainingBytes, units))
         }
         if (showSpeed) {
             val speed = formatBytes(rxBps, units)
-            add(if (offline) "No connection" else "↓ ${speed.value} ${speed.unit}/s")
+            add(if (offline) UiText.res(R.string.live_no_connection) else UiText.res(R.string.live_speed_down, speed.value, speed.unit))
         }
     }
     val spokenParts = buildList {
-        add("$spokenToday used today")
+        add(UiText.res(R.string.live_spoken_used_today, spokenToday))
         if (remainingBytes != null) {
-            add("${spokenBytes(remainingBytes, units)} left")
+            add(UiText.res(R.string.alert_left, spokenBytes(remainingBytes, units)))
         }
         if (showSpeed) {
             if (offline) {
-                add("No connection")
+                add(UiText.res(R.string.live_no_connection))
             } else {
                 val speed = formatBytes(rxBps, units)
-                val unitSpoken = when (speed.unit) {
-                    "GB", "GiB" -> "gigabytes"
-                    "MB", "MiB" -> "megabytes"
-                    "KB", "KiB" -> "kilobytes"
-                    else -> "bytes"
-                }
-                add("${speed.value} $unitSpoken per second download")
+                val unitSpoken = UiText.res(
+                    when (speed.unit) {
+                        "GB", "GiB" -> R.string.live_unit_gigabytes
+                        "MB", "MiB" -> R.string.live_unit_megabytes
+                        "KB", "KiB" -> R.string.live_unit_kilobytes
+                        else -> R.string.live_unit_bytes
+                    },
+                )
+                add(UiText.res(R.string.live_spoken_speed, speed.value, unitSpoken))
             }
         }
     }
     return LiveNotificationText(
-        title = "${today.value} ${today.unit} today",
-        text = parts.joinToString(" · ").ifEmpty { null },
-        contentDescription = spokenParts.joinToString(". ") + ".",
+        title = UiText.res(R.string.live_title_today, today.value, today.unit),
+        text = if (parts.isEmpty()) null else joinDot(parts),
+        contentDescription = joinSentences(spokenParts),
         progress = progress,
         state = state,
     )
@@ -278,9 +294,9 @@ open class LiveNotificationBuilder(
         return NotificationCompat.Builder(context, NotificationChannels.LIVE)
             .setSmallIcon(R.drawable.ic_stat_ember)
             .setColor(colorArgb)
-            .setContentTitle(text.title)
-            .setContentText(text.text)
-            .setTicker(text.contentDescription)
+            .setContentTitle(text.title.resolve(context.resources))
+            .setContentText(text.text?.resolve(context.resources))
+            .setTicker(text.contentDescription.resolve(context.resources))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -312,9 +328,9 @@ open class LiveNotificationBuilder(
         val builder = Notification.Builder(context, NotificationChannels.LIVE)
             .setSmallIcon(R.drawable.ic_stat_ember)
             .setColor(colorArgb)
-            .setContentTitle(text.title)
-            .setContentText(text.text)
-            .setTicker(text.contentDescription)
+            .setContentTitle(text.title.resolve(context.resources))
+            .setContentText(text.text?.resolve(context.resources))
+            .setTicker(text.contentDescription.resolve(context.resources))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -327,7 +343,7 @@ open class LiveNotificationBuilder(
         }
 
         platformCaller.setProgressStyle(builder, progress.fractionUsed, colorArgb)
-        platformCaller.setShortCriticalText(builder, progress.chip)
+        platformCaller.setShortCriticalText(builder, progress.chip.resolve(context.resources))
 
         val settings = settingsSupplier()
         val isDismissedToday = promotedDismissedOnSupplier() == todaySupplier()

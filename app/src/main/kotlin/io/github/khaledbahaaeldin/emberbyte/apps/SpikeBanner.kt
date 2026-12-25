@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.ui.res.stringResource
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
@@ -51,9 +52,9 @@ internal fun SpikeBanner(
     ) {
         Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
             Text(stringResource(R.string.apps_spike_detected), style = MaterialTheme.typography.labelMedium, color = palette.muted)
-            Text(spike.title, style = MaterialTheme.typography.titleSmall, color = palette.text)
+            Text(spike.title.asString(), style = MaterialTheme.typography.titleSmall, color = palette.text)
             ForceLtr {
-                Text(spike.detail, style = MaterialTheme.typography.bodySmall, color = palette.muted)
+                Text(spike.detail.asString(), style = MaterialTheme.typography.bodySmall, color = palette.muted)
             }
         }
         TextButton(onClick = onDismiss, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {

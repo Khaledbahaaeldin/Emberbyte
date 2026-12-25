@@ -13,11 +13,15 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.model.NetworkKindUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PermissionPromptUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanChipUi
 
+/** A spike tile whose words are already final text (tests and previews). */
+fun SpikeTileUi(id: Long, packageName: String, title: String, detail: String): SpikeTileUi =
+    SpikeTileUi(id, packageName, UiText.raw(title), UiText.raw(detail))
+
 data class SpikeTileUi(
     val id: Long,
     val packageName: String,
-    val title: String,
-    val detail: String,
+    val title: UiText,
+    val detail: UiText,
 )
 
 data class HomeUiState(

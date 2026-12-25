@@ -128,7 +128,7 @@ fun ThemeGalleryContent(
     ) {
         val palette = LocalEmberbytePalette.current
         val preset = ThemePresets.firstOrNull { it.id == themeId } ?: ThemePresets.first()
-        val navItems = remember { Destination.entries.map { it.toNavBarItem() } }
+        val navItems = Destination.entries.map { it.toNavBarItem() }
         val contrast = PaletteContrastRegistry[themeId to dark]
             ?: PaletteContrastInfo("4.5", "3.0", "none")
 

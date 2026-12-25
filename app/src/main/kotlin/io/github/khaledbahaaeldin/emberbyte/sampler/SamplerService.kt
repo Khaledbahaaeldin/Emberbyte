@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 
 private const val TAG = "SamplerService"
+private const val CATCH_UP_JOB = "catch-up"
 private const val NOTIFICATION_ID = 1001
 private const val CATCH_UP_INTERVAL_MS = 5 * 60 * 1000L
 private const val INITIAL_BACKOFF_MS = 1_000L
@@ -92,7 +93,7 @@ class SamplerService : Service() {
     private suspend fun supervise(graph: AppGraph, builder: LiveNotificationBuilder) = supervisorScope {
         launch { retrying("sampler") { graph.sampler.run() } }
         launch {
-            retrying("catch-up") {
+            retrying(CATCH_UP_JOB) {
                 while (true) {
                     val t0 = System.nanoTime()
                     graph.catchUp.run()

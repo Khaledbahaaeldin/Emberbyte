@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom navigation names and the discard-changes dialog (L1) -->
+    <string name="nav_home">Home</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_plans">Plans</string>
+    <string name="nav_discard_title">Discard changes?</string>
+    <string name="nav_discard_confirm">Discard</string>
+    <string name="nav_discard_keep">Keep editing</string>
+    <string name="nav_discard_body">You edited this plan. If you leave now, those changes are lost.</string>
+</resources>

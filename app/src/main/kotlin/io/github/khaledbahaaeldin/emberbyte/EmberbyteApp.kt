@@ -163,7 +163,7 @@ private fun AppScaffold(graph: AppGraph, startOnboarding: Boolean, hapticsEnable
         visibility.show()
     }
     val selected = Destination.fromRoute(route)
-    val items = remember { Destination.entries.map { it.toNavBarItem() } }
+    val items = Destination.entries.map { it.toNavBarItem() }
     val motion = MaterialTheme.motionScheme
     val reduceMotion = LocalReduceMotion.current
     val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
