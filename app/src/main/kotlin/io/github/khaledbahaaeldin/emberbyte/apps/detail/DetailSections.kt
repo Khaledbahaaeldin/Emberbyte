@@ -204,6 +204,7 @@ internal fun DetailRangeButtons(
     Row(modifier.fillMaxWidth().testTag("detail_range"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         DetailRange.entries.forEachIndexed { index, range ->
             val isSelected = range == selected
+            val rangeLabel = androidx.compose.ui.res.pluralStringResource(R.plurals.apps_detail_range_days, range.days, range.days)
             Box(
                 modifier = Modifier
                     .weight(if (isSelected) 1.25f else 1f)
@@ -213,13 +214,13 @@ internal fun DetailRangeButtons(
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSelect(range) }
                     .semantics {
                         this.selected = isSelected
-                        contentDescription = "${range.days} days"
+                        contentDescription = rangeLabel
                     }
                     .testTag("detail_range_${range.days}"),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    "${range.days} days",
+                    rangeLabel,
                     style = EmberbyteType.grotesk(DetailType.Button, 700),
                     color = if (isSelected) palette.onPrimary else palette.text,
                     maxLines = 1,
@@ -306,14 +307,15 @@ internal fun DetailChart(
                         }
                         val dim = selected != null && selected != index
                         val dayText = point.dayTitle(zone, locale)
-                        val amountText = spokenBytes(point.totalBytes, state.units)
+                        val amountText = spokenBytes(point.totalBytes, state.units).asString()
+                        val dayDescription = stringResource(R.string.common_spoken_pair, dayText, amountText)
                         Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .graphicsLayer { alpha = if (dim) 0.4f else 1f }
                                 .semantics {
-                                    contentDescription = "$dayText, $amountText"
+                                    contentDescription = dayDescription
                                     this.selected = selected == index
                                 }
                                 .testTag("detail_bar_$index"),
@@ -458,6 +460,7 @@ fun HourPattern(
                                 pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 400f))
                             }
                         }
+                        val hourDescription = stringResource(R.string.common_spoken_pair, hourLabel(hour), spokenBytes(value, units).asString())
                         Box(
                             Modifier
                                 .weight(1f)
@@ -472,7 +475,7 @@ fun HourPattern(
                                 .background(palette.primary.copy(alpha = hourIntensity(value, max)))
                                 .then(if (selected == hour) Modifier.background(palette.text.copy(alpha = 0.25f)) else Modifier)
                                 .semantics {
-                                    contentDescription = "${hourLabel(hour)}, ${spokenBytes(value, units)}"
+                                    contentDescription = hourDescription
                                     this.selected = selected == hour
                                 }
                                 .testTag("detail_hour_$hour"),

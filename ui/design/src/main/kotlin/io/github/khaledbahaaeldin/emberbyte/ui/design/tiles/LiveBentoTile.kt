@@ -266,7 +266,7 @@ fun LiveBentoTile(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = "${if (dir == LiveDirection.Upload) "↓" else "↑"} ${other.value} ${other.unit}/s",
+                            text = stringResource(R.string.design_live_other_rate, if (dir == LiveDirection.Upload) "\u2193" else "\u2191", other.value, other.unit),
                             style = EmberbyteType.grotesk(BentoType.Sub, 600),
                             color = onContainer,
                             maxLines = 1,

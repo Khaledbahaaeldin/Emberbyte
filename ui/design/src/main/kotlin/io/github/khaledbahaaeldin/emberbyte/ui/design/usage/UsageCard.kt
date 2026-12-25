@@ -102,7 +102,7 @@ fun UsageCard(
     val isToday = state.selectedIndex == state.days.lastIndex
     val weekday = selected?.date?.dayOfWeek?.getDisplayName(TextStyle.FULL, locale).orEmpty()
     val pillText = if (isToday) stringResource(R.string.design_today) else weekday
-    val dayWord = if (isToday) "today" else weekday
+    val dayWord = if (isToday) stringResource(R.string.design_today_word) else weekday
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(

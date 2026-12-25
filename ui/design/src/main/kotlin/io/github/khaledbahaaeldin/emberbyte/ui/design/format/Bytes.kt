@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.format
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -75,15 +76,19 @@ private fun roundForDisplay(value: Double): BigDecimal {
     return rounded
 }
 
-fun spokenUnit(unit: String): String = when (unit) {
-    "B" -> "bytes"
-    "KB" -> "kilobytes"
-    "MB" -> "megabytes"
-    "GB" -> "gigabytes"
-    "TB" -> "terabytes"
-    "KiB" -> "kibibytes"
-    "MiB" -> "mebibytes"
-    "GiB" -> "gibibytes"
-    "TiB" -> "tebibytes"
-    else -> unit
+/** The unit as a screen reader should say it ("megabytes"); a symbol that is not a known unit is read as it is. */
+fun spokenUnit(unit: String): io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText {
+    val id = when (unit) {
+        "B" -> R.string.design_unit_bytes
+        "KB" -> R.string.design_unit_kilobytes
+        "MB" -> R.string.design_unit_megabytes
+        "GB" -> R.string.design_unit_gigabytes
+        "TB" -> R.string.design_unit_terabytes
+        "KiB" -> R.string.design_unit_kibibytes
+        "MiB" -> R.string.design_unit_mebibytes
+        "GiB" -> R.string.design_unit_gibibytes
+        "TiB" -> R.string.design_unit_tebibytes
+        else -> return io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText.raw(unit)
+    }
+    return io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText.res(id)
 }

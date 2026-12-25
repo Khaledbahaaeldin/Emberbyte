@@ -76,6 +76,19 @@
 
     <!-- UsageCard -->
     <string name="design_today">Today</string>
+    <string name="design_today_word">today</string>
+    <!-- %1$s an arrow symbol, %2$s a number, %3$s its unit -->
+    <string name="design_live_other_rate">%1$s %2$s %3$s/s</string>
+    <!-- Units as a screen reader says them -->
+    <string name="design_unit_bytes">bytes</string>
+    <string name="design_unit_kilobytes">kilobytes</string>
+    <string name="design_unit_megabytes">megabytes</string>
+    <string name="design_unit_gigabytes">gigabytes</string>
+    <string name="design_unit_terabytes">terabytes</string>
+    <string name="design_unit_kibibytes">kibibytes</string>
+    <string name="design_unit_mebibytes">mebibytes</string>
+    <string name="design_unit_gibibytes">gibibytes</string>
+    <string name="design_unit_tebibytes">tebibytes</string>
     <string name="design_top_apps">Top apps</string>
     <string name="design_network_chip">Network: %1$s</string>
     <string name="design_system_apps">System apps</string>

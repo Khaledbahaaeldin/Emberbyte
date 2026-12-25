@@ -22,9 +22,11 @@ import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.ui.design.R
 import androidx.compose.ui.res.stringResource
 
+@androidx.compose.runtime.Composable
 internal fun spokenNetworkBytes(bytes: Long, units: ByteUnits): String {
     val f = formatBytes(bytes, units)
     val displayVal = if (f.value.contains(".") && f.value.endsWith("0")) {
@@ -32,7 +34,7 @@ internal fun spokenNetworkBytes(bytes: Long, units: ByteUnits): String {
     } else {
         f.value
     }
-    return "$displayVal ${spokenUnit(f.unit)}"
+    return "$displayVal ${spokenUnit(f.unit).asString()}"
 }
 
 /**

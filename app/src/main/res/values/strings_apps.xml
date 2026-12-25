@@ -210,4 +210,8 @@
     <string name="apps_detail_projection_under">At today\'s pace you will stay under the limit by about %1$s.</string>
     <string name="apps_detail_edit">Edit</string>
     <string name="apps_detail_remove">Remove</string>
+    <plurals name="apps_detail_range_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>

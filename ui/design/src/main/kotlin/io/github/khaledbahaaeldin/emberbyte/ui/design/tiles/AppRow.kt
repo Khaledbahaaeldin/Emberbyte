@@ -40,15 +40,17 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ForceLtr
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.AppRowUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.AppShape
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.shapeFor
 import io.github.khaledbahaaeldin.emberbyte.ui.design.R
 import androidx.compose.ui.res.stringResource
 
+@Composable
 private fun spoken(bytes: Long, units: ByteUnits): String {
     val f = formatBytes(bytes, units)
-    return "${f.value} ${spokenUnit(f.unit)}"
+    return "${f.value} ${spokenUnit(f.unit).asString()}"
 }
 
 @Composable
@@ -120,7 +122,7 @@ fun AppRow(
 ) {
     val palette = LocalEmberbytePalette.current
     val total = formatBytes(bytes, units)
-    val rowDescription = stringResource(R.string.design_row_spoken_mobile_wifi, label, total.value, spokenUnit(total.unit), spoken(mobileBytes, units), spoken(wifiBytes, units))
+    val rowDescription = stringResource(R.string.design_row_spoken_mobile_wifi, label, total.value, spokenUnit(total.unit).asString(), spoken(mobileBytes, units), spoken(wifiBytes, units))
     val interactionSource = remember { MutableInteractionSource() }
 
     Row(

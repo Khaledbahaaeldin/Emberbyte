@@ -512,11 +512,6 @@ fun HistoryContent(
     val palette = LocalEmberbytePalette.current
     val motion = rememberEmberbyteMotion()
     val seen = remember { mutableSetOf<String>() }
-    val unit = when (state.granularity) {
-        Granularity.WEEK -> "week"
-        Granularity.MONTH -> "month"
-        else -> "day"
-    }
 
     EmberbyteScreenScaffold(
         title = stringResource(R.string.history_title),

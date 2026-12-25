@@ -188,7 +188,7 @@ internal fun ActivityCalendar(
                                     date.dayOfWeek.getDisplayName(TextStyle.FULL, locale),
                                     date.dayOfMonth,
                                     date.month.getDisplayName(TextStyle.FULL, locale),
-                                    spokenBytes(total, units),
+                                    spokenBytes(total, units).asString(),
                                 )
                                 val reduceCells = io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion.current
                                 val pop = remember { androidx.compose.animation.core.Animatable(if (reduceCells || !RevealGate.enabled) 1f else 0f) }

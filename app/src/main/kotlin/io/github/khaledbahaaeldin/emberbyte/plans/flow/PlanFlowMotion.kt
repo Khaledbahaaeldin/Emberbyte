@@ -39,17 +39,18 @@ internal fun flowPageAlpha(d: Float): Float =
 internal fun flowRevealFraction(q: Float, index: Int): Float =
     ((q - 0.22f - 0.07f * index) / 0.45f).coerceIn(0f, 1f)
 
+@androidx.compose.runtime.Composable
 internal fun ordinalDay(day: Int): String {
     val mod100 = day % 100
-    val suffix = if (mod100 in 11..13) {
-        "th"
+    val id = if (mod100 in 11..13) {
+        io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_th
     } else {
         when (day % 10) {
-            1 -> "st"
-            2 -> "nd"
-            3 -> "rd"
-            else -> "th"
+            1 -> io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_st
+            2 -> io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_nd
+            3 -> io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_rd
+            else -> io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_th
         }
     }
-    return "$day$suffix"
+    return androidx.compose.ui.res.stringResource(id, day)
 }

@@ -196,7 +196,7 @@ private fun DetailBody(
                         style = EmberbyteType.grotesk(DetailType.Total, 700),
                         unitStyle = EmberbyteType.grotesk(DetailType.TotalUnit, 600),
                         color = palette.primary,
-                        contentDescription = pluralStringResource(R.plurals.apps_detail_used_last_days_spoken, days, spokenBytes(state.totalBytes, state.units), days),
+                        contentDescription = pluralStringResource(R.plurals.apps_detail_used_last_days_spoken, days, spokenBytes(state.totalBytes, state.units).asString(), days),
                         modifier = Modifier.testTag("detail_total"),
                     )
                 }

@@ -80,7 +80,7 @@ fun HistoryHeader(
         val displayBytes = selectedPoint?.totalBytes ?: state.totalBytes
         val formatted = formatBytes(displayBytes, state.units)
         val heroDesc = state.heroDescription?.asString() ?: run {
-            val spokenTotal = spokenBytes(displayBytes, state.units)
+            val spokenTotal = spokenBytes(displayBytes, state.units).asString()
             when (state.granularity) {
                 Granularity.WEEK -> stringResource(R.string.history_hero_this_week, spokenTotal)
                 Granularity.MONTH -> stringResource(R.string.history_hero_this_month, spokenTotal)
