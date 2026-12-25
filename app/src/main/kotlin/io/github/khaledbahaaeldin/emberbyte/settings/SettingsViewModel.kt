@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
@@ -130,7 +132,7 @@ class SettingsViewModel(
     }
 
     /** Toggles one of the four hub switches; returns a snackbar message if blocked, else null. */
-    fun toggleSwitch(id: HubSwitchId, isDark: Boolean): String? {
+    fun toggleSwitch(id: HubSwitchId, isDark: Boolean): UiText? {
         val current = hubState.value.settings
         return when (id) {
             HubSwitchId.Live -> {
@@ -139,7 +141,7 @@ class SettingsViewModel(
             }
             HubSwitchId.Speed -> {
                 if (!current.liveNotificationEnabled) {
-                    "Turn on the live notification first"
+                    UiText.res(R.string.switch_blocked_speed)
                 } else {
                     update { it.copy(notificationShowsSpeed = !it.notificationShowsSpeed) }
                     null
@@ -151,7 +153,7 @@ class SettingsViewModel(
             }
             HubSwitchId.Amoled -> {
                 if (!isDark) {
-                    "AMOLED black only applies in dark mode"
+                    UiText.res(R.string.switch_blocked_amoled)
                 } else {
                     update { it.copy(amoledBlack = !it.amoledBlack) }
                     null

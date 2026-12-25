@@ -64,6 +64,7 @@ fun SettingsScreen(
     }
 
     val context = LocalContext.current
+    val resources = context.resources
     val versionName = remember(context) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
@@ -136,7 +137,7 @@ fun SettingsScreen(
                         onToggleSwitch = { id ->
                             val msg = viewModel.toggleSwitch(id, isDark)
                             if (msg != null) {
-                                scope.launch { snackbarHostState.showSnackbar(msg) }
+                                scope.launch { snackbarHostState.showSnackbar(msg.resolve(resources)) }
                             }
                         },
                         onSelectThemeMode = { mode ->

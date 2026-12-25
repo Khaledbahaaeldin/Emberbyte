@@ -1,5 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import androidx.compose.runtime.Composable
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -22,16 +26,20 @@ private val FDROID_PACKAGES = setOf(
     "org.fdroid.fdroid.privileged",
 )
 
-enum class UpdateSource(val displayName: String) {
-    Obtainium("Obtainium"),
-    OrionStore("Orion Store"),
-    FDroid("F-Droid"),
-    Other("Other"),
-    Unknown("Unknown");
+enum class UpdateSource(@StringRes val nameRes: Int) {
+    Obtainium(R.string.update_source_obtainium),
+    OrionStore(R.string.update_source_orion),
+    FDroid(R.string.update_source_fdroid),
+    Other(R.string.update_source_other),
+    Unknown(R.string.update_source_unknown);
 
     val isKnownUpdater: Boolean
         get() = this == Obtainium || this == OrionStore || this == FDroid
 }
+
+/** The name shown to the user, in their language. */
+val UpdateSource.displayName: String
+    @Composable get() = stringResource(nameRes)
 
 fun classifyInstaller(installerPackageName: String?): UpdateSource {
     val trimmed = installerPackageName?.trim()

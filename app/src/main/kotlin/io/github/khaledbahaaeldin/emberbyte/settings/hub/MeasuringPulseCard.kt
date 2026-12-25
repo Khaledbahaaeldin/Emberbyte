@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.settings.hub
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,17 +76,21 @@ internal fun MeasuringPulseCard(
     val topColor = lerp(baseSurface, tintTarget, if (amoled) 0.18f else if (isWarning) 0.34f else 0.30f)
     val bottomColor = lerp(baseSurface, tintTarget, if (amoled) 0.08f else 0.14f)
 
-    val (headline, body, ctaLabel) = pulseCopy(health, missedHours(strip))
-    val lastSampleText = formatLastSample(lastSampleAt, now)
+    val (headlineText, bodyText, ctaText) = pulseCopy(health, missedHours(strip))
+    val headline = headlineText.asString()
+    val body = bodyText.asString()
+    val ctaLabel = ctaText?.asString()
+    val lastSampleText = formatLastSample(lastSampleAt, now).asString()
     val missedCount = missedHours(strip)
-    val rangeText = missedRange(strip, zone)
+    val rangeText = missedRange(strip, zone)?.asString()
     val stripDescription = if (missedCount > 0 && rangeText != null) {
-        "$missedCount hours missed between $rangeText"
+        pluralStringResource(R.plurals.pulse_missed_between, missedCount, missedCount, rangeText)
     } else if (strip.isEmpty()) {
-        "No samples yet"
+        stringResource(R.string.pulse_no_samples_yet)
     } else {
-        "All 24 hours sampled"
+        stringResource(R.string.pulse_all_sampled)
     }
+    val cardDescription = stringResource(R.string.pulse_card_description, health.score, headline)
 
     val shape = mixedCorners(large = 40.dp, small = 14.dp, smallCorner = Corner.BottomStart)
     Surface(
@@ -89,7 +98,7 @@ internal fun MeasuringPulseCard(
             .fillMaxWidth()
             .testTag("pulse_card")
             .semantics {
-                contentDescription = "Measuring, ${health.score} of 4 checks pass. $headline"
+                contentDescription = cardDescription
             }
             .clip(shape)
             .clickable(onClick = onOpenKeepMeasuring),
@@ -174,13 +183,13 @@ internal fun MeasuringPulseCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "Samples taken, last 24 h",
+                        text = stringResource(R.string.pulse_samples_title),
                         style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro),
                         color = palette.muted,
                     )
                     if (missedCount > 0) {
                         Text(
-                            text = "$missedCount h missed",
+                            text = stringResource(R.string.pulse_missed_short, missedCount),
                             style = EmberbyteType.heading(SettingsType.Micro),
                             color = palette.warn,
                         )
@@ -197,7 +206,7 @@ internal fun MeasuringPulseCard(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         Text(
-                            text = "No samples recorded yet",
+                            text = stringResource(R.string.pulse_no_samples_recorded),
                             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro),
                             color = palette.muted,
                             modifier = Modifier.padding(horizontal = 10.dp),
@@ -216,9 +225,9 @@ internal fun MeasuringPulseCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("24 h ago", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
-                        Text("12 h", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
-                        Text("now", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
+                        Text(stringResource(R.string.pulse_axis_24h_ago), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
+                        Text(stringResource(R.string.pulse_axis_12h), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
+                        Text(stringResource(R.string.pulse_axis_now), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
                     }
                 }
             }
@@ -269,41 +278,41 @@ private fun SampleStripCanvas(
     }
 }
 
-private fun pulseCopy(health: MeasuringHealth, missedHours: Int): Triple<String, String, String?> =
+private fun pulseCopy(health: MeasuringHealth, missedHours: Int): Triple<UiText, UiText, UiText?> =
     when {
         health.pausedWithGap -> Triple(
-            "Android paused you last night",
-            "$missedHours hours of usage were not counted. Allow background use to stop that.",
-            "Fix battery",
+            UiText.res(R.string.pulse_paused_title),
+            UiText.plural(R.plurals.pulse_paused_body, missedHours, missedHours),
+            UiText.res(R.string.pulse_fix_battery),
         )
         health.primary == HealthAction.TurnOnLive -> Triple(
-            "Numbers are stale",
-            "Turn on the live notification so Emberbyte keeps sampling in the background.",
-            "Turn on",
+            UiText.res(R.string.pulse_stale_title),
+            UiText.res(R.string.pulse_stale_body),
+            UiText.res(R.string.pulse_turn_on),
         )
         health.primary == HealthAction.AllowUsageAccess -> Triple(
-            "Usage access is off",
-            "Allow usage access so Emberbyte can read per-app mobile and Wi-Fi totals.",
-            "Allow",
+            UiText.res(R.string.pulse_usage_off_title),
+            UiText.res(R.string.pulse_usage_off_body),
+            UiText.res(R.string.pulse_allow),
         )
         health.primary == HealthAction.FixBattery -> Triple(
-            "Battery restriction active",
-            "Allow unrestricted background use so Android does not pause counting.",
-            "Fix battery",
+            UiText.res(R.string.pulse_battery_title),
+            UiText.res(R.string.pulse_battery_body),
+            UiText.res(R.string.pulse_fix_battery),
         )
         else -> Triple(
-            "Counting everything",
-            "Sampling every 15 minutes, even with the screen off.",
+            UiText.res(R.string.pulse_ok_title),
+            UiText.res(R.string.pulse_ok_body),
             null,
         )
     }
 
-private fun formatLastSample(lastSampleAt: Instant?, now: Instant): String {
-    if (lastSampleAt == null) return "Waiting for first sample"
+private fun formatLastSample(lastSampleAt: Instant?, now: Instant): UiText {
+    if (lastSampleAt == null) return UiText.res(R.string.pulse_waiting_first)
     val mins = ChronoUnit.MINUTES.between(lastSampleAt, now).coerceAtLeast(0L)
     return when {
-        mins < 1L -> "Last sample just now"
-        mins < 60L -> "Last sample $mins min ago"
-        else -> "Last sample ${mins / 60L} h ago"
+        mins < 1L -> UiText.res(R.string.pulse_last_just_now)
+        mins < 60L -> UiText.res(R.string.pulse_last_minutes, mins.toInt())
+        else -> UiText.res(R.string.pulse_last_hours, (mins / 60L).toInt())
     }
 }

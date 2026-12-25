@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,11 +43,11 @@ fun LicensesScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
-            ScreenHeader(title = "Open-source licences", onBack = onBack)
+            ScreenHeader(title = stringResource(R.string.about_licences), onBack = onBack)
         }
         item {
             Text(
-                text = "NOTICE",
+                text = stringResource(R.string.licences_notice),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.semantics { heading() },
@@ -70,7 +71,7 @@ fun LicensesScreen(
         }
         item {
             Text(
-                text = "Roboto Flex OFL 1.1",
+                text = stringResource(R.string.licences_roboto_flex),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.semantics { heading() },

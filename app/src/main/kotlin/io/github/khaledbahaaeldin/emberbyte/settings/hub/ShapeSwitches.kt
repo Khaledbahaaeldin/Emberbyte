@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.settings.hub
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
@@ -97,6 +98,7 @@ private fun ShapeSwitchTile(
     val shape: Shape = if (progress <= 0.01f) CircleShape else MorphShape(morph, progress)
     val rotationDeg = if (reduceMotion) 0f else 24f * progress
 
+    val captionText = item.caption.asString()
     val containerColor = if (item.checked && item.enabled) palette.primary else palette.surface2
     val iconTint = if (item.checked && item.enabled) palette.background else palette.text
     val icon: ImageVector = when (item.id) {
@@ -110,7 +112,7 @@ private fun ShapeSwitchTile(
         modifier = modifier
             .testTag("hub_switch_${item.id.name.lowercase()}")
             .semantics(mergeDescendants = true) {
-                stateDescription = item.caption
+                stateDescription = captionText
             }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -140,13 +142,13 @@ private fun ShapeSwitchTile(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = item.label,
+            text = item.label.asString(),
             style = EmberbyteType.heading(SettingsType.PulseBody),
             color = palette.text,
             textAlign = TextAlign.Center,
         )
         Text(
-            text = item.caption,
+            text = item.caption.asString(),
             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro),
             color = if (item.enabled) palette.muted else palette.warn,
             textAlign = TextAlign.Center,

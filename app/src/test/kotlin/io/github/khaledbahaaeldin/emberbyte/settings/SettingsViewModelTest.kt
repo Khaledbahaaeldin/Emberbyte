@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
 import android.net.Uri
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
@@ -136,7 +137,7 @@ class SettingsViewModelTest {
 
         val message = vm.toggleSwitch(HubSwitchId.Speed, isDark = true)
         advanceUntilIdle()
-        assertEquals("Turn on the live notification first", message)
+        assertEquals("Turn on the live notification first", message.enOrNull())
         assertTrue(repo.observe().first().notificationShowsSpeed)
         job.cancel()
     }

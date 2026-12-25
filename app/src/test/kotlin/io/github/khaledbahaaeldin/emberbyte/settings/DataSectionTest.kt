@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
@@ -191,7 +192,7 @@ class DataSectionTest {
     fun message_is_shown_under_rows_with_dismiss_button() {
         var dismissed = false
         show(
-            uiState = DataUiState(message = "Usage exported", isError = false),
+            uiState = DataUiState(message = UiText.raw("Usage exported"), isError = false),
             onClearMessage = { dismissed = true },
         )
 

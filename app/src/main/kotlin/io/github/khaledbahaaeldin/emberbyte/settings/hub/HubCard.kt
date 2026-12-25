@@ -2,6 +2,8 @@
 
 package io.github.khaledbahaaeldin.emberbyte.settings.hub
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -135,12 +137,12 @@ internal fun LookAndFeelCard(
     val rot: () -> Float = { if (reduceMotion) 0f else (seconds.value * 12f) % 360f }
 
     HubCardContainer(
-        title = "Look and feel",
-        subtitle = "$themeName · $modeLabel",
+        title = stringResource(R.string.hub_look_title),
+        subtitle = stringResource(R.string.hub_theme_subtitle, themeName, modeLabel),
         tint = palette.primary,
         smallCorner = Corner.TopEnd,
         amoled = amoled,
-        contentDescriptionText = "Look and feel, $themeName, $modeLabel",
+        contentDescriptionText = stringResource(R.string.hub_cd_three, stringResource(R.string.hub_look_title), themeName, modeLabel),
         testTag = "hub_card_look_and_feel",
         onClick = onClick,
         modifier = modifier,
@@ -189,17 +191,17 @@ internal fun NotificationsCard(
 ) {
     val palette = LocalEmberbytePalette.current
     val status = when {
-        !liveOn -> "Off"
-        speedOn -> "On, speed shown"
-        else -> "On"
+        !liveOn -> stringResource(R.string.hub_status_off)
+        speedOn -> stringResource(R.string.hub_status_on_speed)
+        else -> stringResource(R.string.hub_status_on)
     }
     HubCardContainer(
-        title = "Notifications",
+        title = stringResource(R.string.hub_notifications_title),
         subtitle = status,
         tint = palette.accent,
         smallCorner = Corner.BottomStart,
         amoled = amoled,
-        contentDescriptionText = "Notifications, $status",
+        contentDescriptionText = stringResource(R.string.hub_cd_two, stringResource(R.string.hub_notifications_title), status),
         testTag = "hub_card_notifications",
         onClick = onClick,
         modifier = modifier,
@@ -227,7 +229,7 @@ internal fun NotificationsCard(
                     )
                     if (speedOn && liveOn) {
                         Text(
-                            text = "1.4 MB/s",
+                            text = stringResource(R.string.hub_sample_speed),
                             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro),
                             color = palette.primary,
                         )
@@ -261,14 +263,14 @@ internal fun AlertsCard(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalEmberbytePalette.current
-    val status = if (spikesOn) "Spike alerts on" else "Off"
+    val status = stringResource(if (spikesOn) R.string.hub_alerts_on else R.string.hub_status_off)
     HubCardContainer(
-        title = "Alerts",
+        title = stringResource(R.string.alerts_title),
         subtitle = status,
         tint = palette.warn,
         smallCorner = Corner.BottomEnd,
         amoled = amoled,
-        contentDescriptionText = "Alerts, $status",
+        contentDescriptionText = stringResource(R.string.hub_cd_two, stringResource(R.string.alerts_title), status),
         testTag = "hub_card_alerts",
         onClick = onClick,
         modifier = modifier,
@@ -312,14 +314,14 @@ internal fun UnitsCard(
 ) {
     val palette = LocalEmberbytePalette.current
     val big = if (unitSystem == UnitSystem.DECIMAL) "GB" else "GiB"
-    val sub = if (unitSystem == UnitSystem.DECIMAL) "Decimal · 1000" else "Binary · 1024"
+    val sub = stringResource(if (unitSystem == UnitSystem.DECIMAL) R.string.hub_units_decimal else R.string.hub_units_binary)
     HubCardContainer(
-        title = "Units",
+        title = stringResource(R.string.hub_units_title),
         subtitle = sub,
         tint = palette.primary,
         smallCorner = Corner.TopStart,
         amoled = amoled,
-        contentDescriptionText = "Units, $sub",
+        contentDescriptionText = stringResource(R.string.hub_cd_two, stringResource(R.string.hub_units_title), sub),
         testTag = "hub_card_units",
         onClick = onClick,
         modifier = modifier,
@@ -345,12 +347,12 @@ internal fun DataAndBackupCard(
 ) {
     val palette = LocalEmberbytePalette.current
     HubCardContainer(
-        title = "Data and backup",
-        subtitle = "$storageText · $sinceText",
+        title = stringResource(R.string.data_title),
+        subtitle = stringResource(R.string.hub_two_dot, storageText, sinceText),
         tint = palette.accent,
         smallCorner = Corner.TopEnd,
         amoled = amoled,
-        contentDescriptionText = "Data and backup, $storageText, $backupLabel",
+        contentDescriptionText = stringResource(R.string.hub_cd_three, stringResource(R.string.data_title), storageText, backupLabel),
         testTag = "hub_card_data",
         onClick = onClick,
         modifier = modifier,
@@ -424,12 +426,12 @@ internal fun AboutCard(
     val seconds = rememberAmbientSeconds(!reduceMotion)
 
     HubCardContainer(
-        title = "About",
-        subtitle = "$versionName · $updateStatus",
+        title = stringResource(R.string.about_title),
+        subtitle = stringResource(R.string.hub_two_dot, versionName, updateStatus),
         tint = palette.primary,
         smallCorner = Corner.BottomStart,
         amoled = amoled,
-        contentDescriptionText = "About, $versionName, $updateStatus",
+        contentDescriptionText = stringResource(R.string.hub_cd_three, stringResource(R.string.about_title), versionName, updateStatus),
         testTag = "hub_card_about",
         onClick = onClick,
         modifier = modifier,

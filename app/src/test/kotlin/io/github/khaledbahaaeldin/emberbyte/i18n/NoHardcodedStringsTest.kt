@@ -22,7 +22,7 @@ class NoHardcodedStringsTest {
     private val roots = listOf(File("src/main"), File("../ui/design/src/main"))
 
     private val pendingAreas = listOf(
-        "nav/", "EmberbyteApp.kt", "settings/", "sampler/",
+        "nav/", "EmberbyteApp.kt", "sampler/",
     )
 
     /**
@@ -60,7 +60,7 @@ class NoHardcodedStringsTest {
 
     /** Lines that are not UI text: logging, preconditions, test tags, previews, annotations, keys. */
     private val ignoredLine = Regex(
-        """(?:@Preview|@Suppress|\b(?:Log\.[a-z]\(|Timber|require\(|check\(|error\(|IllegalArgumentException|IllegalStateException|testTag|TAG\b|route|Routes\.|key\s*=|stringPreferencesKey|intPreferencesKey|booleanPreferencesKey|longPreferencesKey|setAction|putExtra|getStringExtra|const val|deepLink|Uri\.|animate[A-Za-z]*\(|updateTransition|Crossfade|AnimatedContent|InfiniteTransition|rememberTransition))""",
+        """(?:@Preview|@Suppress|\b(?:Log\.[a-z]\(|Timber|require\(|check\(|error\(|IllegalArgumentException|IllegalStateException|FileNotFoundException|testTag|TAG\b|route|Routes\.|key\s*=|stringPreferencesKey|intPreferencesKey|booleanPreferencesKey|longPreferencesKey|setAction|putExtra|getStringExtra|const val|deepLink|Uri\.|animate[A-Za-z]*\(|updateTransition|Crossfade|AnimatedContent|InfiniteTransition|rememberTransition))""",
     )
 
     /** End (exclusive) of the string literal that starts at [i], skipping nested templates; -1 if it does not close on this line. */

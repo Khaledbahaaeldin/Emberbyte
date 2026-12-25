@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,7 +33,7 @@ enum class ExportRange { LAST_7_DAYS, LAST_30_DAYS, LAST_90_DAYS, ALL }
 
 data class DataUiState(
     val busy: Boolean = false,
-    val message: String? = null,
+    val message: UiText? = null,
     val isError: Boolean = false,
 )
 
@@ -114,7 +116,7 @@ class DataViewModel(
                 stream.use { out ->
                     when (val outcome = export.exportCsv(dateRange, out)) {
                         is Outcome.Success -> {
-                            _uiState.update { it.copy(busy = false, message = "Usage exported", isError = false) }
+                            _uiState.update { it.copy(busy = false, message = UiText.res(R.string.data_msg_exported), isError = false) }
                         }
                         is Outcome.Failure -> {
                             _uiState.update { it.copy(busy = false, message = mapExportError(outcome.error), isError = true) }
@@ -125,7 +127,7 @@ class DataViewModel(
                 _uiState.update { it.copy(busy = false) }
                 throw e
             } catch (_: Exception) {
-                _uiState.update { it.copy(busy = false, message = "Could not open the file", isError = true) }
+                _uiState.update { it.copy(busy = false, message = UiText.res(R.string.data_msg_open_failed), isError = true) }
             }
         }
     }
@@ -138,7 +140,7 @@ class DataViewModel(
                 stream.use { out ->
                     when (val outcome = export.exportJson(out)) {
                         is Outcome.Success -> {
-                            _uiState.update { it.copy(busy = false, message = "Everything exported as JSON", isError = false) }
+                            _uiState.update { it.copy(busy = false, message = UiText.res(R.string.data_msg_exported_json), isError = false) }
                         }
                         is Outcome.Failure -> {
                             _uiState.update { it.copy(busy = false, message = mapExportError(outcome.error), isError = true) }
@@ -149,7 +151,7 @@ class DataViewModel(
                 _uiState.update { it.copy(busy = false) }
                 throw e
             } catch (_: Exception) {
-                _uiState.update { it.copy(busy = false, message = "Could not open the file", isError = true) }
+                _uiState.update { it.copy(busy = false, message = UiText.res(R.string.data_msg_open_failed), isError = true) }
             }
         }
     }
@@ -166,14 +168,15 @@ class DataViewModel(
                     when (val outcome = backup.createBackup(out, passphrase)) {
                         is Outcome.Success -> {
                             settings?.update { it.copy(lastBackupAt = clock.instant()) }
-                            _uiState.update { it.copy(busy = false, message = "Backup saved", isError = false) }
+                            _uiState.update { it.copy(busy = false, message = UiText.res(R.string.data_msg_backup_saved), isError = false) }
                         }
                         is Outcome.Failure -> {
                             val msg = when (val err = outcome.error) {
-                                is EmberbyteError.Invalid -> err.reason
-                                is EmberbyteError.Storage -> if (err.cause.startsWith("Backup failed")) err.cause else "Backup failed: ${err.cause}"
-                                is EmberbyteError.Unexpected -> "Backup failed: ${err.cause}"
-                                else -> "Backup failed"
+                                is EmberbyteError.Invalid -> UiText.raw(err.reason)
+                                is EmberbyteError.Storage ->
+                                    if (err.cause.startsWith(BACKUP_FAILED_PREFIX)) UiText.raw(err.cause) else UiText.res(R.string.data_msg_backup_failed_cause, err.cause)
+                                is EmberbyteError.Unexpected -> UiText.res(R.string.data_msg_backup_failed_cause, err.cause)
+                                else -> UiText.res(R.string.data_msg_backup_failed)
                             }
                             _uiState.update { it.copy(busy = false, message = msg, isError = true) }
                         }
@@ -183,7 +186,7 @@ class DataViewModel(
                 _uiState.update { it.copy(busy = false) }
                 throw e
             } catch (_: Exception) {
-                _uiState.update { it.copy(busy = false, message = "Could not open the file", isError = true) }
+                _uiState.update { it.copy(busy = false, message = UiText.res(R.string.data_msg_open_failed), isError = true) }
             } finally {
                 passphrase.fill('\u0000')
             }
@@ -213,12 +216,13 @@ class DataViewModel(
                         is Outcome.Failure -> {
                             val msg = when (val err = outcome.error) {
                                 is EmberbyteError.Invalid -> when (err.field) {
-                                    "passphrase" -> "Wrong passphrase or damaged file"
-                                    else -> err.reason
+                                    "passphrase" -> UiText.res(R.string.data_msg_wrong_passphrase)
+                                    else -> UiText.raw(err.reason)
                                 }
-                                is EmberbyteError.Storage -> if (err.cause.startsWith("Restore failed")) err.cause else "Restore failed: ${err.cause}"
-                                is EmberbyteError.Unexpected -> "Restore failed: ${err.cause}"
-                                else -> "Restore failed"
+                                is EmberbyteError.Storage ->
+                                    if (err.cause.startsWith(RESTORE_FAILED_PREFIX)) UiText.raw(err.cause) else UiText.res(R.string.data_msg_restore_failed_cause, err.cause)
+                                is EmberbyteError.Unexpected -> UiText.res(R.string.data_msg_restore_failed_cause, err.cause)
+                                else -> UiText.res(R.string.data_msg_restore_failed)
                             }
                             _uiState.update { it.copy(busy = false, message = msg, isError = true) }
                         }
@@ -228,7 +232,7 @@ class DataViewModel(
                 _uiState.update { it.copy(busy = false) }
                 throw e
             } catch (_: Exception) {
-                _uiState.update { it.copy(busy = false, message = "Could not open the file", isError = true) }
+                _uiState.update { it.copy(busy = false, message = UiText.res(R.string.data_msg_open_failed), isError = true) }
             } finally {
                 passphrase.fill('\u0000')
             }
@@ -239,27 +243,30 @@ class DataViewModel(
         _uiState.update { it.copy(message = null, isError = false) }
     }
 
-    fun showMessage(message: String, isError: Boolean = false) {
+    fun showMessage(message: UiText, isError: Boolean = false) {
         _uiState.update { it.copy(message = message, isError = isError) }
     }
 
-    private fun mapExportError(error: EmberbyteError): String = when (error) {
-        is EmberbyteError.Storage -> "Export failed: ${error.cause}"
-        is EmberbyteError.Unexpected -> "Export failed: ${error.cause}"
-        is EmberbyteError.Invalid -> error.reason
-        else -> "Export failed"
+    private fun mapExportError(error: EmberbyteError): UiText = when (error) {
+        is EmberbyteError.Storage -> UiText.res(R.string.data_msg_export_failed_cause, error.cause)
+        is EmberbyteError.Unexpected -> UiText.res(R.string.data_msg_export_failed_cause, error.cause)
+        is EmberbyteError.Invalid -> UiText.raw(error.reason)
+        else -> UiText.res(R.string.data_msg_export_failed)
     }
 
-    private fun formatRestoreSummary(summary: RestoreSummary): String {
+    private fun formatRestoreSummary(summary: RestoreSummary): UiText {
         val nf = NumberFormat.getIntegerInstance(Locale.ENGLISH)
-        val plansPart = "${nf.format(summary.plans)} ${if (summary.plans == 1) "plan" else "plans"}"
-        val budgetsPart = "${nf.format(summary.budgets)} ${if (summary.budgets == 1) "budget" else "budgets"}"
-        val usagePart = "${nf.format(summary.usageRows)} ${if (summary.usageRows == 1) "usage row" else "usage rows"}"
-        val skippedPart = if (summary.skippedUsageRows > 0) {
-            " (${nf.format(summary.skippedUsageRows)} skipped because the app is not installed)"
+        val plansPart = UiText.plural(R.plurals.data_restored_plans, summary.plans, nf.format(summary.plans))
+        val budgetsPart = UiText.plural(R.plurals.data_restored_budgets, summary.budgets, nf.format(summary.budgets))
+        val usagePart = UiText.plural(R.plurals.data_restored_usage_rows, summary.usageRows, nf.format(summary.usageRows))
+        return if (summary.skippedUsageRows > 0) {
+            UiText.res(R.string.data_restored_summary_skipped, plansPart, budgetsPart, usagePart, nf.format(summary.skippedUsageRows))
         } else {
-            ""
+            UiText.res(R.string.data_restored_summary, plansPart, budgetsPart, usagePart)
         }
-        return "Restored $plansPart, $budgetsPart and $usagePart$skippedPart"
     }
 }
+
+// Backup and restore errors that already start with these words arrive fully worded from the data layer.
+private const val BACKUP_FAILED_PREFIX = "Backup failed"
+private const val RESTORE_FAILED_PREFIX = "Restore failed"

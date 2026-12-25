@@ -1,5 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.settings.hub
 
+import androidx.compose.ui.platform.LocalContext
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,7 +74,8 @@ internal fun SettingsSearchOverlay(
     val palette = LocalEmberbytePalette.current
     var query by rememberSaveable { mutableStateOf("") }
     val index = remember { defaultSettingsSearchIndex() }
-    val results = remember(index, query) { searchSettings(index, query) }
+    val resources = LocalContext.current.resources
+    val results = remember(index, query) { searchSettings(index, query) { it.resolve(resources) } }
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
@@ -98,7 +103,7 @@ internal fun SettingsSearchOverlay(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.common_back),
                         tint = palette.text,
                     )
                 }
@@ -107,7 +112,7 @@ internal fun SettingsSearchOverlay(
                     onValueChange = { query = it },
                     placeholder = {
                         Text(
-                            text = "Search settings",
+                            text = stringResource(R.string.settings_search_hint),
                             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.RowTitle),
                             color = palette.muted,
                         )
@@ -116,7 +121,7 @@ internal fun SettingsSearchOverlay(
                     trailingIcon = {
                         if (query.isNotEmpty()) {
                             IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Rounded.Clear, contentDescription = "Clear", tint = palette.muted)
+                                Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.settings_search_clear), tint = palette.muted)
                             }
                         } else {
                             Icon(Icons.Rounded.Search, contentDescription = null, tint = palette.muted)
@@ -147,7 +152,7 @@ internal fun SettingsSearchOverlay(
                         .padding(vertical = 32.dp, horizontal = 16.dp),
                 ) {
                     Text(
-                        text = "Nothing matches \"$query\". Try battery, backup or theme.",
+                        text = stringResource(R.string.settings_search_no_match, query),
                         style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.RowTitle),
                         color = palette.muted,
                     )
@@ -187,12 +192,12 @@ internal fun SettingsSearchOverlay(
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = item.name,
+                                    text = item.name.asString(),
                                     style = EmberbyteType.heading(SettingsType.RowTitle),
                                     color = palette.text,
                                 )
                                 Text(
-                                    text = item.areaTitle,
+                                    text = item.areaTitle.asString(),
                                     style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Caption),
                                     color = palette.muted,
                                 )

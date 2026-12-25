@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CoverageGap
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CoverageStatus
@@ -13,6 +18,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class SettingsStatsTest {
     private val now = Instant.parse("2026-11-20T10:00:00Z")
     private val recentSample = now.minusSeconds(10 * 60L)
@@ -125,23 +132,23 @@ class SettingsStatsTest {
             GapReason.SERVICE_KILLED,
         )
         val strip = sampleStrip(CoverageStatus(listOf(gap), recentSample), now, ZoneOffset.UTC)
-        assertEquals("23:00 to 02:00", missedRange(strip, ZoneOffset.UTC))
+        assertEquals("23:00 to 02:00", missedRange(strip, ZoneOffset.UTC).enOrNull())
     }
 
     @Test
     fun search_matches_name_and_area_case_insensitively() {
         val index = defaultSettingsSearchIndex()
-        val byName = searchSettings(index, "bAtTeRy")
+        val byName = searchSettings(index, "bAtTeRy") { it.en() }
         assertTrue(byName.any { it.id == "battery" })
-        val byArea = searchSettings(index, "LOOK AND FEEL")
+        val byArea = searchSettings(index, "LOOK AND FEEL") { it.en() }
         assertTrue(byArea.any { it.id == "amoled" })
     }
 
     @Test
     fun search_empty_query_returns_all() {
         val index = defaultSettingsSearchIndex()
-        assertEquals(index, searchSettings(index, ""))
-        assertEquals(index, searchSettings(index, "   "))
+        assertEquals(index, searchSettings(index, "") { it.en() })
+        assertEquals(index, searchSettings(index, "   ") { it.en() })
     }
 
     @Test
@@ -149,7 +156,7 @@ class SettingsStatsTest {
         val switches = switchState(Settings(liveNotificationEnabled = false, notificationShowsSpeed = true), isDark = true)
         val speed = switches.first { it.id == HubSwitchId.Speed }
         assertFalse(speed.enabled)
-        assertEquals("Needs live", speed.caption)
+        assertEquals("Needs live", speed.caption.en())
     }
 
     @Test
@@ -157,7 +164,7 @@ class SettingsStatsTest {
         val switches = switchState(Settings(amoledBlack = true), isDark = false)
         val amoled = switches.first { it.id == HubSwitchId.Amoled }
         assertFalse(amoled.enabled)
-        assertEquals("Dark only", amoled.caption)
+        assertEquals("Dark only", amoled.caption.en())
     }
 
     @Test

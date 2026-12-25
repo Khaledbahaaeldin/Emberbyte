@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CoverageStatus
 import java.time.Instant
@@ -50,9 +52,9 @@ enum class SettingsArea {
 
 data class SettingEntry(
     val id: String,
-    val name: String,
+    val name: UiText,
     val area: SettingsArea,
-    val areaTitle: String,
+    val areaTitle: UiText,
     val highlightKey: String = id,
 )
 
@@ -65,10 +67,10 @@ enum class HubSwitchId {
 
 data class SwitchUi(
     val id: HubSwitchId,
-    val label: String,
+    val label: UiText,
     val checked: Boolean,
     val enabled: Boolean,
-    val caption: String,
+    val caption: UiText,
 )
 
 data class StorageRowCounts(
@@ -146,81 +148,93 @@ internal fun sampleStrip(
 
 internal fun missedHours(strip: List<SampleHour>): Int = strip.count { it.isGap }
 
-internal fun missedRange(strip: List<SampleHour>, zone: ZoneId): String? {
+internal fun missedRange(strip: List<SampleHour>, zone: ZoneId): UiText? {
     val first = strip.firstOrNull { it.isGap } ?: return null
     val last = strip.lastOrNull { it.isGap } ?: return null
     val startText = TIME_FORMAT.format(first.hourStart.atZone(zone))
     val endText = TIME_FORMAT.format(last.hourStart.plus(1L, ChronoUnit.HOURS).atZone(zone))
-    return "$startText to $endText"
+    return UiText.res(R.string.settings_missed_range, startText, endText)
 }
 
-internal fun defaultSettingsSearchIndex(): List<SettingEntry> = listOf(
-    SettingEntry("live_notification", "Live notification", SettingsArea.Notifications, "Notifications"),
-    SettingEntry("show_speed", "Show speed", SettingsArea.Notifications, "Notifications"),
-    SettingEntry("live_updates", "Live updates", SettingsArea.Notifications, "Notifications"),
-    SettingEntry("spike_alerts", "Spike alerts", SettingsArea.Alerts, "Alerts"),
-    SettingEntry("theme", "Theme and colours", SettingsArea.LookAndFeel, "Look and feel"),
-    SettingEntry("theme_mode", "Dark, light or system", SettingsArea.LookAndFeel, "Look and feel"),
-    SettingEntry("amoled", "AMOLED black", SettingsArea.LookAndFeel, "Look and feel"),
-    SettingEntry("units", "Units", SettingsArea.Units, "Units"),
-    SettingEntry("export_csv", "Export CSV", SettingsArea.DataAndBackup, "Data and backup"),
-    SettingEntry("export_json", "Export JSON", SettingsArea.DataAndBackup, "Data and backup"),
-    SettingEntry("encrypted_backup", "Encrypted backup", SettingsArea.DataAndBackup, "Data and backup"),
-    SettingEntry("restore_backup", "Restore backup", SettingsArea.DataAndBackup, "Data and backup"),
-    SettingEntry("battery", "Battery unrestricted", SettingsArea.KeepMeasuring, "Keep measuring"),
-    SettingEntry("usage_access", "Usage access", SettingsArea.KeepMeasuring, "Keep measuring"),
-    SettingEntry("check_updates", "Check for updates", SettingsArea.About, "About"),
-    SettingEntry("licences", "Licences", SettingsArea.About, "About"),
-    SettingEntry("source_code", "Source code", SettingsArea.About, "About"),
-    SettingEntry("copy_debug_log", "Copy debug log", SettingsArea.About, "About"),
-)
+internal fun defaultSettingsSearchIndex(): List<SettingEntry> {
+    val notifications = UiText.res(R.string.hub_notifications_title)
+    val lookAndFeel = UiText.res(R.string.hub_look_title)
+    val dataAndBackup = UiText.res(R.string.data_title)
+    val keepMeasuring = UiText.res(R.string.settings_area_keep_measuring)
+    val about = UiText.res(R.string.about_title)
+    return listOf(
+        SettingEntry("live_notification", UiText.res(R.string.settings_live_notification), SettingsArea.Notifications, notifications),
+        SettingEntry("show_speed", UiText.res(R.string.settings_show_speed), SettingsArea.Notifications, notifications),
+        SettingEntry("live_updates", UiText.res(R.string.settings_live_updates), SettingsArea.Notifications, notifications),
+        SettingEntry("spike_alerts", UiText.res(R.string.alerts_spike_title), SettingsArea.Alerts, UiText.res(R.string.alerts_title)),
+        SettingEntry("theme", UiText.res(R.string.settings_theme_colours), SettingsArea.LookAndFeel, lookAndFeel),
+        SettingEntry("theme_mode", UiText.res(R.string.settings_theme_mode), SettingsArea.LookAndFeel, lookAndFeel),
+        SettingEntry("amoled", UiText.res(R.string.settings_amoled_black), SettingsArea.LookAndFeel, lookAndFeel),
+        SettingEntry("units", UiText.res(R.string.hub_units_title), SettingsArea.Units, UiText.res(R.string.hub_units_title)),
+        SettingEntry("export_csv", UiText.res(R.string.data_export_csv), SettingsArea.DataAndBackup, dataAndBackup),
+        SettingEntry("export_json", UiText.res(R.string.data_export_json), SettingsArea.DataAndBackup, dataAndBackup),
+        SettingEntry("encrypted_backup", UiText.res(R.string.data_backup_row), SettingsArea.DataAndBackup, dataAndBackup),
+        SettingEntry("restore_backup", UiText.res(R.string.data_restore_row), SettingsArea.DataAndBackup, dataAndBackup),
+        SettingEntry("battery", UiText.res(R.string.settings_battery_unrestricted), SettingsArea.KeepMeasuring, keepMeasuring),
+        SettingEntry("usage_access", UiText.res(R.string.settings_usage_access), SettingsArea.KeepMeasuring, keepMeasuring),
+        SettingEntry("check_updates", UiText.res(R.string.about_check_updates), SettingsArea.About, about),
+        SettingEntry("licences", UiText.res(R.string.settings_licences_short), SettingsArea.About, about),
+        SettingEntry("source_code", UiText.res(R.string.about_source_code), SettingsArea.About, about),
+        SettingEntry("copy_debug_log", UiText.res(R.string.about_copy_debug), SettingsArea.About, about),
+    )
+}
 
-internal fun searchSettings(index: List<SettingEntry>, query: String): List<SettingEntry> {
+/** Filters the index by what the user typed; [resolve] turns each name into the text the user sees in their language. */
+internal fun searchSettings(index: List<SettingEntry>, query: String, resolve: (UiText) -> String): List<SettingEntry> {
     val q = query.trim().lowercase()
     if (q.isEmpty()) return index
     return index.filter { entry ->
-        entry.name.lowercase().contains(q) || entry.areaTitle.lowercase().contains(q)
+        resolve(entry.name).lowercase().contains(q) || resolve(entry.areaTitle).lowercase().contains(q)
     }
 }
 
-internal fun switchState(settings: Settings, isDark: Boolean): List<SwitchUi> = listOf(
-    SwitchUi(
-        id = HubSwitchId.Live,
-        label = "Live",
-        checked = settings.liveNotificationEnabled,
-        enabled = true,
-        caption = if (settings.liveNotificationEnabled) "On" else "Off",
-    ),
-    SwitchUi(
-        id = HubSwitchId.Speed,
-        label = "Speed",
-        checked = settings.notificationShowsSpeed,
-        enabled = settings.liveNotificationEnabled,
-        caption = when {
-            !settings.liveNotificationEnabled -> "Needs live"
-            settings.notificationShowsSpeed -> "On"
-            else -> "Off"
-        },
-    ),
-    SwitchUi(
-        id = HubSwitchId.Spikes,
-        label = "Spikes",
-        checked = settings.spikeAlertsEnabled,
-        enabled = true,
-        caption = if (settings.spikeAlertsEnabled) "On" else "Off",
-    ),
-    SwitchUi(
-        id = HubSwitchId.Amoled,
-        label = "AMOLED",
-        checked = settings.amoledBlack,
-        enabled = isDark,
-        caption = when {
-            !isDark -> "Dark only"
-            settings.amoledBlack -> "On"
-            else -> "Off"
-        },
-    ),
-)
+internal fun switchState(settings: Settings, isDark: Boolean): List<SwitchUi> {
+    val on = UiText.res(R.string.switch_caption_on)
+    val off = UiText.res(R.string.switch_caption_off)
+    return listOf(
+        SwitchUi(
+            id = HubSwitchId.Live,
+            label = UiText.res(R.string.switch_live),
+            checked = settings.liveNotificationEnabled,
+            enabled = true,
+            caption = if (settings.liveNotificationEnabled) on else off,
+        ),
+        SwitchUi(
+            id = HubSwitchId.Speed,
+            label = UiText.res(R.string.switch_speed),
+            checked = settings.notificationShowsSpeed,
+            enabled = settings.liveNotificationEnabled,
+            caption = when {
+                !settings.liveNotificationEnabled -> UiText.res(R.string.switch_caption_needs_live)
+                settings.notificationShowsSpeed -> on
+                else -> off
+            },
+        ),
+        SwitchUi(
+            id = HubSwitchId.Spikes,
+            label = UiText.res(R.string.switch_spikes),
+            checked = settings.spikeAlertsEnabled,
+            enabled = true,
+            caption = if (settings.spikeAlertsEnabled) on else off,
+        ),
+        SwitchUi(
+            id = HubSwitchId.Amoled,
+            label = UiText.res(R.string.switch_amoled),
+            checked = settings.amoledBlack,
+            enabled = isDark,
+            caption = when {
+                !isDark -> UiText.res(R.string.switch_caption_dark_only)
+                settings.amoledBlack -> on
+                else -> off
+            },
+        ),
+    )
+}
 
 internal fun passphraseStrength(passphrase: CharArray): Int {
     if (passphrase.size < 8) return 0

@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings as AndroidSettings
@@ -90,8 +92,8 @@ internal fun NotificationsContent(
     ) {
         item(key = "banner") {
             SettingsPageBanner(
-                title = "Notifications",
-                subtitle = if (settings.liveNotificationEnabled) "Live notification active" else "Live notification off",
+                title = stringResource(R.string.hub_notifications_title),
+                subtitle = stringResource(if (settings.liveNotificationEnabled) R.string.notif_subtitle_active else R.string.notif_subtitle_off),
                 icon = Icons.Rounded.NotificationsActive,
                 tint = palette.accent,
                 amoled = amoledDark,
@@ -115,8 +117,8 @@ internal fun NotificationsContent(
             ) {
                 SettingsUniformRow(
                     icon = Icons.Rounded.NotificationsActive,
-                    title = "Live notification",
-                    subtitle = "Shows today's data in your notification shade",
+                    title = stringResource(R.string.settings_live_notification),
+                    subtitle = stringResource(R.string.notif_live_sub),
                     highlighted = highlightKey == "live_notification",
                     onClick = { onToggleLive(!settings.liveNotificationEnabled) },
                     trailing = {
@@ -129,12 +131,8 @@ internal fun NotificationsContent(
                 )
                 SettingsUniformRow(
                     icon = Icons.Rounded.Speed,
-                    title = "Show live speed",
-                    subtitle = if (settings.liveNotificationEnabled) {
-                        "Displays current download/upload rate"
-                    } else {
-                        "Turn on live notification to show speed"
-                    },
+                    title = stringResource(R.string.notif_speed_title),
+                    subtitle = stringResource(if (settings.liveNotificationEnabled) R.string.notif_speed_sub_on else R.string.notif_speed_sub_off),
                     highlighted = highlightKey == "show_speed",
                     onClick = if (settings.liveNotificationEnabled) {
                         { onToggleSpeed(!settings.notificationShowsSpeed) }
@@ -152,8 +150,8 @@ internal fun NotificationsContent(
                 )
                 SettingsUniformRow(
                     icon = Icons.Rounded.NotificationsActive,
-                    title = "Hide the status bar notification",
-                    subtitle = "Android requires it while Emberbyte measures. Hiding it does not stop measuring.",
+                    title = stringResource(R.string.notif_hide_title),
+                    subtitle = stringResource(R.string.notif_hide_sub),
                     highlighted = highlightKey == "hide_notification",
                     onClick = {
                         runCatching { context.startActivity(NotificationChannels.liveChannelSettingsIntent(context)) }
@@ -168,8 +166,8 @@ internal fun NotificationsContent(
                 )
                 SettingsUniformRow(
                     icon = Icons.Rounded.Update,
-                    title = "Live updates",
-                    subtitle = "Manage Android promoted live notifications",
+                    title = stringResource(R.string.settings_live_updates),
+                    subtitle = stringResource(R.string.notif_live_updates_sub),
                     highlighted = highlightKey == "live_updates",
                     onClick = {
                         val action = if (Build.VERSION.SDK_INT >= 36) {
@@ -222,13 +220,13 @@ private fun NotificationShadePreview(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = if (liveOn) "Emberbyte · 3.42 GB today" else "Live notification is off",
+                    text = stringResource(if (liveOn) R.string.notif_preview_on else R.string.notif_preview_off),
                     style = EmberbyteType.heading(SettingsType.RowTitle),
                     color = palette.text,
                 )
                 if (liveOn && speedOn) {
                     Text(
-                        text = "1.4 MB/s",
+                        text = stringResource(R.string.hub_sample_speed),
                         style = EmberbyteType.heading(SettingsType.Caption),
                         color = palette.primary,
                     )

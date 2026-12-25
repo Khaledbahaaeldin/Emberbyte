@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import android.net.Uri
 
 import androidx.compose.foundation.layout.Arrangement
@@ -152,7 +153,7 @@ fun DataSection(
         }
 
         EmberbyteAnimatedVisibility(visible = uiState.message != null) {
-            val msg = uiState.message.orEmpty()
+            val msg = uiState.message?.asString().orEmpty()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
