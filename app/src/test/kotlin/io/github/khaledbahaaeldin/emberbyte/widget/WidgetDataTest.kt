@@ -117,7 +117,7 @@ class WidgetDataTest {
         val usageStore = io.github.khaledbahaaeldin.emberbyte.data.store.UsageStores.create(app)
         usageStore.addMinute(MinuteTotal(now.minusSeconds(60), NetworkKind.MOBILE, -1, 4_800_000_000L, 0))
 
-        val data: WidgetData = loadWidgetData(graph, now)
+        val data: WidgetData = loadWidgetData(graph, now, app)
         assertNotNull(data.plan)
         assertEquals(2L, data.plan?.plan?.id)
         assertEquals("Urgent Plan", data.plan?.plan?.name)
@@ -146,20 +146,22 @@ class WidgetDataTest {
         )
         graph.planStore.upsertPlan(dormantPlan)
 
-        val data: WidgetData = loadWidgetData(graph, now)
+        val data: WidgetData = loadWidgetData(graph, now, app)
         // Dormant front candidate is skipped: front is null, so data.plan is null
         assertNull(data.plan)
 
         // For a dormant-only set, dormantText resolves to "Starts 1 Nov"
-        val dormantText = resolveDormantText(graph, now)
+        val dormantText = resolveDormantText(graph, now, app)
         assertEquals("Starts 1 Nov", dormantText)
+        // The words come from the string resources, so a translation reaches them.
+        assertEquals(app.getString(io.github.khaledbahaaeldin.emberbyte.R.string.w_starts_on, "1 Nov"), dormantText)
     }
 
     @Test fun permission_missing_gives_the_permission_block_and_no_figures() = runBlocking {
         val now = Instant.parse("2026-10-10T12:00:00Z")
         val graph = AppGraph(app, Clock.fixed(now, ZoneOffset.UTC))
 
-        val data: WidgetData = loadWidgetData(graph, now, permissionOverride = false)
+        val data: WidgetData = loadWidgetData(graph, now, app, permissionOverride = false)
         assertFalse(data.permissionGranted)
     }
 
@@ -176,7 +178,7 @@ class WidgetDataTest {
         // Add minute row with unknown subscription -1 -> triggers isApproximate = true
         usageStore.addMinute(MinuteTotal(now.minusSeconds(120), NetworkKind.MOBILE, -1, 500_000_000L, 0))
 
-        val data: WidgetData = loadWidgetData(graph, now)
+        val data: WidgetData = loadWidgetData(graph, now, app)
         assertTrue(data.estimated)
     }
 
@@ -218,7 +220,7 @@ class WidgetDataTest {
         val usageStore = io.github.khaledbahaaeldin.emberbyte.data.store.UsageStores.create(app)
         usageStore.addMinute(MinuteTotal(now.minusSeconds(60), NetworkKind.MOBILE, -1, 4_800_000_000L, 0))
 
-        val data = loadWidgetData(graph, now)
+        val data = loadWidgetData(graph, now, app)
 
         assertEquals(listOf(22L, 21L), data.allPlans.map { it.plan.id })
         val front = data.plan!!
@@ -238,7 +240,7 @@ class WidgetDataTest {
         val now = Instant.parse("2026-10-10T12:00:00Z")
         val graph = AppGraph(app, Clock.fixed(now, ZoneOffset.UTC))
         graph.plans.observePlans().first().forEach { graph.plans.deletePlan(it.id) }
-        val data = loadWidgetData(graph, now)
+        val data = loadWidgetData(graph, now, app)
         assertTrue(data.allPlans.isEmpty())
         assertNull(data.dailyAllowanceBytes)
         assertNull(data.forecast)
@@ -248,7 +250,7 @@ class WidgetDataTest {
     @Test fun permission_missing_still_gives_a_zeroed_week_so_charts_never_crash() = runBlocking {
         val now = Instant.parse("2026-10-10T12:00:00Z")
         val graph = AppGraph(app, Clock.fixed(now, ZoneOffset.UTC))
-        val data = loadWidgetData(graph, now, permissionOverride = false)
+        val data = loadWidgetData(graph, now, app, permissionOverride = false)
         assertEquals(7, data.week.size)
         assertTrue(data.allPlans.isEmpty())
     }

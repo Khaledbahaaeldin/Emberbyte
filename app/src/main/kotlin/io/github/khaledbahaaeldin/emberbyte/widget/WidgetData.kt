@@ -1,6 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.widget
 
 import android.content.Context
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.AppGraph
 import io.github.khaledbahaaeldin.emberbyte.data.PlanRepository
 import io.github.khaledbahaaeldin.emberbyte.data.SettingsRepository
@@ -79,6 +80,7 @@ internal fun weekDays(points: List<UsagePoint>, today: java.time.LocalDate, zone
 suspend fun loadWidgetData(
     graph: AppGraph,
     now: Instant,
+    context: Context,
     permissionOverride: Boolean? = null,
     speedTimeoutMillis: Long = 500L,
 ): WidgetData {
@@ -128,7 +130,7 @@ suspend fun loadWidgetData(
     val lastSampleAt = graph.usage.observeCoverage().firstOrNull()?.lastSampleAt
 
     val estimated = frontPlan?.isApproximate ?: false
-    val dormantText = if (frontPlan == null) resolveDormantText(graph, now) else null
+    val dormantText = if (frontPlan == null) resolveDormantText(graph, now, context) else null
     val settings = graph.settings.observe().firstOrNull()
     val units = settings?.unitSystem ?: UnitSystem.DECIMAL
 
@@ -157,14 +159,14 @@ suspend fun loadWidgetData(
 /**
  * Returns formatted "Starts <date>" text when all plans are dormant, or null.
  */
-suspend fun resolveDormantText(graph: AppGraph, now: Instant): String? {
+suspend fun resolveDormantText(graph: AppGraph, now: Instant, context: Context): String? {
     val activeStates = graph.plans.observeActivePlanStates().firstOrNull() ?: emptyList()
     val dormantOnly = activeStates.filter { it.isDormant }
     if (dormantOnly.isEmpty()) return null
 
-    val earliest = dormantOnly.mapNotNull { it.startsAt }.minOrNull() ?: return "Starts next cycle"
+    val earliest = dormantOnly.mapNotNull { it.startsAt }.minOrNull() ?: return context.getString(R.string.w_starts_next_cycle)
     val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-    return "Starts ${formatter.format(earliest.atZone(graph.clock.zone))}"
+    return context.getString(R.string.w_starts_on, formatter.format(earliest.atZone(graph.clock.zone)))
 }
 
 // -------------------------------------------------------------------------

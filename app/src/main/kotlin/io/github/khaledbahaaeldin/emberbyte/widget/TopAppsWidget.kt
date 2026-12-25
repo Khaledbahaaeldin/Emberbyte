@@ -38,7 +38,7 @@ class TopAppsWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val graph = (context.applicationContext as EmberbyteApplication).graph
-        val data = loadWidgetData(graph, Instant.now(graph.clock))
+        val data = loadWidgetData(graph, Instant.now(graph.clock), context)
         val config = WidgetConfigStore.read(context, id)
         val palettes = WidgetTheme.resolvePalettes(context, config)
         val budget = ImageBudget()
