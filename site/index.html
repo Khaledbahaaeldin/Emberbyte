@@ -31,6 +31,7 @@
   <symbol id="m-gh" viewBox="0 0 24 24"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></symbol>
   <symbol id="m-orion" viewBox="175 231 600 600"><path d="M506 253.2A30 30 0 0 1 557.2 257.3L666.3 475.7A30 30 0 0 1 638.4 519.1L378.9 509.1A30 30 0 0 1 355.7 461.6Z"/><circle cx="339.5" cy="679.5" r="140"/><rect x="500" y="550" width="250" height="250" rx="30"/></symbol>
   <symbol id="m-obt" viewBox="69.3 97 60 60"><path d="m 109.8808,153.22596 c -0.73146,-0.38777 -5.00657,-2.75679 -25.032416,-13.87149 -5.57273,-3.09297 -10.93823,-6.06723 -11.92332,-6.60948 -2.23728,-1.23152 -2.58105,-1.53456 -2.58105,-2.27528 0,-0.3879 0.89293,-2.87231 2.98561,-8.30689 1.64209,-4.2644 3.09426,-8.0014 3.22705,-8.30444 0.3024,-0.69008 0.78972,-1.27621 1.26573,-1.52236 0.44558,-0.23042 11.58052,-4.29685 12.14814,-4.43644 0.61355,-0.1509 1.1428,0.13977 1.45487,0.79901 0.14976,0.31638 0.77213,1.94934 1.38303,3.6288 0.6109,1.67945 1.52036,4.16275 2.02104,5.51844 1.14709,3.10604 1.18992,3.54589 0.3912,4.01771 -0.2117,0.12505 -1.58874,0.66539 -3.06009,1.20075 -1.47136,0.53536 -2.87533,1.08982 -3.11993,1.23213 -0.56422,0.32826 -0.64913,0.83523 -0.20815,1.24273 0.17523,0.16193 3.00434,1.77571 6.28691,3.58618 9.174936,5.06035 8.665596,4.83136 9.277626,4.17097 0.29987,-0.32356 5.78141,-14.266 6.09596,-15.50521 0.1344,-0.5295 0.11969,-0.60308 -0.16695,-0.83519 -0.39165,-0.31714 -0.335,-0.33071 -3.93797,0.9431 -3.56937,1.26192 -3.90926,1.28864 -4.38744,0.34488 -0.25108,-0.49556 -4.095796,-11.05481 -4.334456,-11.90432 -0.15438,-0.5495 0.0344,-1.0717 0.49701,-1.37482 0.19228,-0.12598 2.990116,-1.19935 6.217406,-2.38526 4.78924,-1.75986 6.0081,-2.15842 6.63117,-2.16837 0.8037,-0.0128 0.90917,0.0424 15.64514,8.19599 1.02104,0.56495 1.56579,1.15961 1.56579,1.70925 0,0.21814 -3.6538,9.91011 -8.11957,21.53771 -6.2982,16.39877 -8.19916,21.21114 -8.4744,21.45338 -0.46789,0.41179 -0.8512,0.39392 -1.74794,-0.0815 z"/></symbol>
+  {{shape_symbols}}
   <symbol id="go" viewBox="0 0 256 256"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></symbol>
 </svg>
 <div id="top" class="sentinel" aria-hidden="true"></div>
@@ -97,20 +98,29 @@
 
 <section class="wrap pace" id="features" aria-labelledby="h-pace">
   <h2 id="h-pace" data-r>Runs out on the 4th. <span>Renews on the 12th.</span></h2>
-  <div class="card" data-r>
-    <img src="assets/ui/plan_warning.webp" alt="A plan card for a work SIM: 4.15 GB left of 14 GB, 70 percent used on day 15 of 30, with the warning: runs out 4 December, 8 days early" width="996" height="1080" loading="lazy">
-    <div class="bars" data-r aria-hidden="true">
-      <span class="b1"><img src="assets/ui/bar_time.webp" alt="" width="456" height="32"></span>
-      <span class="b2"><img src="assets/ui/bar_data.webp" alt="" width="642" height="32"></span>
+  <p class="body" data-r><b>Half the month, 70% of the data.</b> Emberbyte learns how you use yours and tells you on day 15, not on the day it stops.</p>
+  <figure class="x month" data-x="month" data-r>
+    <div class="axis" role="img" aria-label="A 14 GB plan on day 15 of 30, with 70 percent used. At this pace it runs out on 4 December, 8 days early. With 10 GB more it lasts until it renews on 12 December.">
+      <div class="lane"><span class="k">Time</span><span class="bar"><i class="fill time"><i></i></i></span><span class="v">day 15 of 30</span></div>
+      <div class="lane"><span class="k">Data</span><span class="bar"><i class="fill data"><i></i></i></span><span class="v"><span data-pct>41%</span> used</span></div>
+      <div class="lane days"><span class="k">At this pace</span>
+        <span class="dots">
+          <svg class="d-all" viewBox="0 0 300 10"><path d="M5 5H295.1"/></svg>
+          <svg class="d-past" viewBox="0 0 300 10"><path d="M5 5H145.1"/></svg>
+          <span class="d-next"><svg viewBox="0 0 330 10"><path d="M155 5H325.1"/></svg></span>
+          <span class="tag early">Runs out 4 Dec, 8 days early</span>
+          <span class="tag lasts">Will last the cycle</span>
+        </span>
+      </div>
+      <span class="today"><span>Today</span></span>
+      <span class="renews">Renews 12 Dec</span>
     </div>
-  </div>
-  <div class="fix">
-    <p class="body" data-r><b>Half the month, 70% of the data.</b> Emberbyte learns how you use yours and tells you on day 15, not on the day it stops.</p>
-    <figure data-r>
-      <img src="assets/ui/plan_what_if.webp" alt="Trying an extra 10 GB. The answer: with 10 GB more it won't run out this cycle, and you could use 943 MB a day" width="996" height="534" loading="lazy">
-      <figcaption>Try the extra 10 GB before you pay for it.</figcaption>
-    </figure>
-  </div>
+    <figcaption>
+      <button class="top-up" type="button" aria-pressed="true" disabled>+10 GB</button>
+      <span>Try it before you pay for it.</span>
+      <button class="replay" type="button" hidden>Replay</button>
+    </figcaption>
+  </figure>
 </section>
 
 <section class="wrap" aria-labelledby="h-apps">
@@ -119,8 +129,36 @@
       <h2 id="h-apps">See which app used it.</h2>
       <p class="body">Every app, ranked, with Wi-Fi and mobile kept apart. Give a hungry one a budget and Emberbyte tells you when it goes over.</p>
     </div>
-    <img class="chart" data-r src="assets/ui/each_day.webp" alt="A bar chart of one app's data for each day of the week, split into Wi-Fi and mobile" width="996" height="808" loading="lazy">
-    <div class="phone" data-r style="--d:1"><img src="assets/screens/2_apps.webp" alt="The Apps screen: YouTube is the most used app today with 719 MB, followed by Chrome and Photos" width="760" height="1689" loading="lazy"></div>
+    <div class="x rank" data-x="rank" data-r style="--d:1">
+      <p class="key"><span>Today</span><span class="wifi">Wi-Fi</span><span class="mob">Mobile</span></p>
+      <ol>
+        <li style="--i:0;--from:4;--w:94.6%" class="hungry">
+          <svg class="ico" style="--c:var(--ember)" aria-hidden="true"><use href="#s-cookie"/></svg>
+          <b>Video</b><span class="budget"><span class="cap" aria-hidden="true">Budget 600 MB</span><span class="over">Over its budget</span></span><span class="n"><span data-n="719">719</span> MB</span>
+          <span class="meter" aria-hidden="true"><i class="grow"><i style="flex:560"></i><i style="flex:159"></i></i><i class="limit"></i></span>
+        </li>
+        <li style="--i:1;--from:-1;--w:53.4%">
+          <svg class="ico" style="--c:var(--lilac)" aria-hidden="true"><use href="#s-squircle"/></svg>
+          <b>Browser</b><span class="n"><span data-n="406">406</span> MB</span>
+          <span class="meter" aria-hidden="true"><i class="grow"><i style="flex:309"></i><i style="flex:97"></i></i></span>
+        </li>
+        <li style="--i:2;--from:-1;--w:49.3%">
+          <svg class="ico" style="--c:var(--mint)" aria-hidden="true"><use href="#s-sunny"/></svg>
+          <b>Photos</b><span class="n"><span data-n="375">375</span> MB</span>
+          <span class="meter" aria-hidden="true"><i class="grow"><i style="flex:343"></i><i style="flex:32"></i></i></span>
+        </li>
+        <li style="--i:3;--from:-1;--w:28.2%">
+          <svg class="ico" style="--c:var(--rose)" aria-hidden="true"><use href="#s-clover"/></svg>
+          <b>Music</b><span class="n"><span data-n="214">214</span> MB</span>
+          <span class="meter" aria-hidden="true"><i class="grow"><i style="flex:60"></i><i style="flex:154"></i></i></span>
+        </li>
+        <li style="--i:4;--from:-1;--w:11.6%">
+          <svg class="ico" style="--c:var(--sky)" aria-hidden="true"><use href="#s-circle"/></svg>
+          <b>Maps</b><span class="n"><span data-n="88">88</span> MB</span>
+          <span class="meter" aria-hidden="true"><i class="grow"><i style="flex:12"></i><i style="flex:76"></i></i></span>
+        </li>
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -138,22 +176,52 @@
   <h2 id="h-glance" data-r>You rarely need to open it.</h2>
   <div class="tiles">
     <figure class="g-w" data-r>
-      <div class="tile-v">
-        <img src="assets/ui/widget_today.webp" alt="The Today widget: 1.24 GB used, 3.80 GB left" width="938" height="330" loading="lazy">
-        <img src="assets/ui/widget_dashboard.webp" alt="The Dashboard widget: today's use, the last 7 days as bars, and the top apps" width="938" height="825" loading="lazy">
+      <div class="tile-v x widget" data-x="widget" style="{{shape_vars}}">
+        <div class="home" role="img" aria-label="A home screen widget showing 1.24 GB used today and 3.80 GB left. It changes shape, then theme, then from dark to light.">
+          <div class="wg"><div class="face" data-theme="ember" data-tone="light"><span>Today</span><b>1.24<small>GB</small></b><span class="left">3.80 GB left</span></div></div>
+        </div>
+        <div class="picks" role="group" aria-label="Try a look">
+          <span><button type="button" data-shape="rounded" aria-pressed="false" aria-label="Rounded" disabled><svg aria-hidden="true"><use href="#s-rounded"/></svg></button><button type="button" data-shape="pill" aria-pressed="false" aria-label="Pill" disabled><svg aria-hidden="true"><use href="#s-pill"/></svg></button><button type="button" data-shape="clover" aria-pressed="false" aria-label="Clover" disabled><svg aria-hidden="true"><use href="#s-clover"/></svg></button><button type="button" data-shape="sunny" aria-pressed="false" aria-label="Sunny" disabled><svg aria-hidden="true"><use href="#s-sunny"/></svg></button><button type="button" data-shape="cookie" aria-pressed="true" aria-label="Cookie" disabled><svg aria-hidden="true"><use href="#s-cookie"/></svg></button></span>
+          <span><button type="button" data-theme="dusk" aria-pressed="false" aria-label="Dusk theme" disabled><i></i></button><button type="button" data-theme="nord" aria-pressed="false" aria-label="Nord theme" disabled><i></i></button><button type="button" data-theme="ember" aria-pressed="true" aria-label="Ember theme" disabled><i></i></button><button type="button" data-tone aria-pressed="false" aria-label="Dark" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z"/></svg></button></span>
+        </div>
       </div>
-      <figcaption><b>Four home screen widgets,</b> from today's number to a full dashboard.</figcaption>
+      <figcaption><b>Four home screen widgets today.</b> The next release has nine, each with its own shape, theme, and light or dark.</figcaption>
     </figure>
     <figure class="g-n" data-r style="--d:1">
-      <div class="tile-v"><img src="assets/ui/notification.webp" alt="The Emberbyte notification: 448 MB today, 1.50 GB left, with an amber bar that is nearly full" width="990" height="357" loading="lazy"></div>
+      <div class="tile-v x note" data-x="note">
+        <div class="nt" role="img" aria-label="The Emberbyte notification: 448 MB today, 1.50 GB left. The bar has turned amber because the plan is running low.">
+          <svg class="flame" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#17110e"/><path d="M50 17C62 32 73 44 73 58a23 23 0 0 1-46 0C27 44 38 32 50 17Z" fill="#FF7A33"/><path d="M50 43C56 51 61 57 61 63a11 11 0 0 1-22 0C39 57 44 51 50 43Z" fill="#FFD5B8"/></svg>
+          <span class="app">Emberbyte</span>
+          <span><span data-today>448</span> MB today</span>
+          <span><span data-left>1.50</span> GB left</span>
+          <span class="nbar"><i class="rem"></i><i class="used"><i></i></i></span>
+        </div>
+      </div>
       <figcaption><b>What is left, in the notification.</b> It turns amber as a plan runs low.</figcaption>
     </figure>
     <figure class="g-s" data-r style="--d:2">
-      <div class="tile-v"><img src="assets/ui/live_speed.webp" alt="The live speed card: downloading at 5.66 MB a second over Wi-Fi" width="485" height="571" loading="lazy"></div>
+      <div class="tile-v x speed" data-x="speed">
+        <div class="sp" role="img" aria-label="Live speed: downloading at 5.66 MB a second over Wi-Fi">
+          <span class="k">Wi-Fi, download</span>
+          <b><span data-speed>5.66</span><small>MB/s</small></b>
+          <span class="spark"><svg viewBox="0 0 280 60" preserveAspectRatio="none"><path class="area" d="M0 31.3C10 31.3 10 27.8 20 27.8C30 27.8 30 22.9 40 22.9C50 22.9 50 25.7 60 25.7C70 25.7 70 19.4 80 19.4C90 19.4 90 13.8 100 13.8C110 13.8 110 17.3 120 17.3C130 17.3 130 23.6 140 23.6C150 23.6 150 29.2 160 29.2C170 29.2 170 25.7 180 25.7C190 25.7 190 18.7 200 18.7C210 18.7 210 15.9 220 15.9C230 15.9 230 20.4 240 20.4C250 20.4 250 25.0 260 25.0C270 25.0 270 21.5 280 21.5V60H0Z"/><path class="line" d="M0 31.3C10 31.3 10 27.8 20 27.8C30 27.8 30 22.9 40 22.9C50 22.9 50 25.7 60 25.7C70 25.7 70 19.4 80 19.4C90 19.4 90 13.8 100 13.8C110 13.8 110 17.3 120 17.3C130 17.3 130 23.6 140 23.6C150 23.6 150 29.2 160 29.2C170 29.2 170 25.7 180 25.7C190 25.7 190 18.7 200 18.7C210 18.7 210 15.9 220 15.9C230 15.9 230 20.4 240 20.4C250 20.4 250 25.0 260 25.0C270 25.0 270 21.5 280 21.5"/></svg></span>
+        </div>
+        <button class="ib hold" type="button" aria-label="Pause the live speed" hidden><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path class="p1" d="M96 64V192M160 64V192"/><path class="p2" d="M100 64 184 128 100 192Z"/></svg></button>
+      </div>
       <figcaption><b>Live speed,</b> up and down.</figcaption>
     </figure>
     <figure class="g-b" data-r style="--d:3">
-      <div class="tile-v"><img src="assets/ui/backup.webp" alt="The Create backup dialog, asking for a passphrase twice" width="948" height="803" loading="lazy"></div>
+      <div class="tile-v x backup" data-x="backup">
+        <div class="bk" role="img" aria-label="Your usage, plans and budgets fold into one file, emberbyte-backup.ebk, locked with a passphrase">
+          <div class="pack">
+            <i class="rec" style="--i:0"></i><i class="rec" style="--i:1"></i><i class="rec" style="--i:2"></i>
+            <svg class="file" viewBox="0 0 72 88"><path class="sheet" d="M14 2H46L70 26V74A12 12 0 0 1 58 86H14A12 12 0 0 1 2 74V14A12 12 0 0 1 14 2Z"/><path class="fold" d="M46 2 70 26H54A8 8 0 0 1 46 18Z"/></svg>
+            <svg class="lock" viewBox="0 0 40 40"><path class="shackle" d="M14 19V14.5A6 6 0 0 1 26 14.5V19"/><rect x="10" y="18" width="20" height="15" rx="4.5"/></svg>
+          </div>
+          <span class="name">emberbyte-backup<b>.ebk</b></span>
+          <span class="pass"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></span>
+        </div>
+      </div>
       <figcaption><b>Backups only you can open.</b> CSV and JSON too.</figcaption>
     </figure>
   </div>
@@ -164,7 +232,7 @@
     <h2 id="h-privacy">It has no way to phone home.</h2>
     <p class="body">On Android, an app has to declare one permission before it can open a connection. Emberbyte does not, and you can check that yourself. No accounts, ads or analytics either.</p>
   </div>
-  <p class="denied" data-r><span class="perm"><span class="pre">android.permission.</span>INTERNET</span><span class="verdict">Not requested. <span>0 bytes sent.</span></span></p>
+  <p class="denied" data-r><span class="perm"><span class="ns">android.permission.</span>INTERNET</span><span class="verdict">Not requested. <span>0 bytes sent.</span></span></p>
   <h3 class="sub" data-r>What it does ask for, and why</h3>
   <div class="groups">
     <div data-r>

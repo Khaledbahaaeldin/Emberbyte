@@ -123,23 +123,48 @@ if (existsSync(comingFile)) {
 </section>`;
 }
 
-// The theme chips, from the app's own palettes. The scalloped shape is the one the app draws.
+// The soft shapes the app draws, as one radius per angle. Every outline has the same number of points at the same
+// angles, so any shape can morph into any other with a plain CSS transition on clip-path.
+const roundRect = (hw, hh, r) => (a) => { // distance from the centre to the edge of a rounded rectangle
+  let lo = 0, hi = 80;
+  for (let i = 0; i < 24; i++) {
+    const m = (lo + hi) / 2, x = Math.max(0, Math.abs(m * Math.cos(a)) - hw + r), y = Math.max(0, Math.abs(m * Math.sin(a)) - hh + r);
+    const inside = Math.abs(m * Math.cos(a)) <= hw && Math.abs(m * Math.sin(a)) <= hh && Math.hypot(x, y) <= r;
+    if (inside) { lo = m; } else { hi = m; }
+  }
+  return lo;
+};
+const SHAPES = {
+  cookie: (a) => 46 + 2.5 * Math.cos(a * 9),
+  sunny: (a) => 45.5 + 3.5 * Math.cos(a * 8),
+  clover: (a) => { const p = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2) - Math.PI / 4; return 32 * Math.cos(p) + Math.sqrt(27 ** 2 - (32 * Math.sin(p)) ** 2); },
+  rounded: roundRect(44, 44, 14),
+  squircle: roundRect(44, 44, 17),
+  pill: roundRect(49, 29, 29),
+  circle: () => 46,
+};
+const outline = (name, n) => Array.from({ length: n }, (_, i) => {
+  const a = (i / n) * Math.PI * 2, r = SHAPES[name](a);
+  return [r * Math.cos(a), r * Math.sin(a)];
+});
+const shapeSymbols = Object.keys(SHAPES).map((k) =>
+  `<symbol id="s-${k}" viewBox="-50 -50 100 100"><path d="M${outline(k, 96).map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L")}Z"/></symbol>`).join("\n  ");
+const shapeVars = ["rounded", "pill", "clover", "sunny", "cookie"].map((k) =>
+  `--${k}:polygon(${outline(k, 120).map((p) => p.map((v) => +(v + 50).toFixed(1) + "%").join(" ")).join(",")})`).join(";");
+
+// The theme chips, from the app's own palettes.
 const themeSource = readFileSync(join(SITE, "assets/themes.js"), "utf8");
 const palettes = JSON.parse(themeSource.slice(themeSource.indexOf("["), themeSource.lastIndexOf("]") + 1));
-const cookie = "M" + Array.from({ length: 144 }, (_, i) => {
-  const a = (i / 144) * Math.PI * 2, r = 46 + 2.5 * Math.cos(a * 9);
-  return (r * Math.cos(a)).toFixed(1) + " " + (r * Math.sin(a)).toFixed(1);
-}).join("L") + "Z";
-const themes = `<li class="defs" hidden><svg><symbol id="cookie" viewBox="-50 -50 100 100"><path d="${cookie}"/></symbol></svg></li>` + palettes.map((t, i) => {
+const themes = palettes.map((t, i) => {
   const v = (m, p) => `--${m}s:${p.surface2};--${m}p:${p.primary};--${m}a:${p.accent};--${m}t:${p.text}`;
-  return `<li data-r style="--d:${i};${v("d", t.dark)};${v("l", t.light)}"><svg aria-hidden="true"><use href="#cookie"/></svg><i></i><span>${esc(t.name)}</span></li>`;
+  return `<li data-r style="--d:${i};${v("d", t.dark)};${v("l", t.light)}"><svg aria-hidden="true"><use href="#s-cookie"/></svg><i></i><span>${esc(t.name)}</span></li>`;
 }).join("\n    ");
 
 const values = {
   site_url: siteUrl, version, apk_size: mb(apk.size), apk_name: apk.name, sha_name: sha.name,
   download_url: `https://github.com/${REPO}/releases/latest`, apk_url: apk.browser_download_url,
   changelog, older: older ? `<h3 class="sub">Earlier releases</h3><ul class="posts">${older}</ul>` : "", news,
-  coming, coming_nav: comingNav, themes,
+  coming, coming_nav: comingNav, themes, shape_symbols: shapeSymbols, shape_vars: shapeVars,
   published: dateText(latest.published_at),
 };
 
