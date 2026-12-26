@@ -24,6 +24,9 @@ A static site (no framework, no analytics, no cookies) deployed on Vercel from t
 - Vendored as published: Mona Sans (SIL OFL, `assets/fonts/OFL-mona-sans.txt`) and four Phosphor icons inlined in
   `index.html` (MIT, `assets/vendor/phosphor-icons-LICENSE.txt`). The GitHub, Orion Store and Obtainium marks are the
   official ones, inlined once at the top of `index.html`; sources and licences are in `assets/vendor/store-marks.txt`. There is no JavaScript library.
+- Motion is one system, described in the comment at the top of the motion block in `styles.css` (curves, durations, one
+  stagger step, what stays still). Put `data-r` on anything that should arrive when it is scrolled to, and
+  `style="--d:n"` to place it n steps later. An `h2` with `data-r` rises line by line.
 - `app.js` only adds behaviour. The page is complete without it, and motion is off when the visitor asks for less.
 
 ## The "next release" section

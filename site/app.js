@@ -27,12 +27,21 @@
 
   // ---- header: condenses once the page has moved, and marks the section being read ----
   new IntersectionObserver(function (e) { $("#nav").classList.toggle("min", !e[0].isIntersecting); }).observe($(".sentinel"));
-  var links = all(".links a");
+  var links = all(".links a"), spot = $(".spot"), here;
+  function place(a) { // the spark slides between sections, but appears and goes in place
+    if (!a) { spot.classList.remove("on"); return; }
+    spot.style.transform = "translateX(" + (a.offsetLeft + a.offsetWidth / 2) + "px)";
+    void spot.offsetWidth;
+    spot.classList.add("on");
+  }
+  addEventListener("resize", function () { place(here); });
   var spy = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (!e.isIntersecting) { return; }
       var name = e.target.getAttribute("data-nav");
-      links.forEach(function (a) { if (a.hash === name) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); } });
+      here = null;
+      links.forEach(function (a) { if (a.hash === name) { a.setAttribute("aria-current", "true"); here = a; } else { a.removeAttribute("aria-current"); } });
+      place(here);
     });
   }, { rootMargin: "-45% 0px -54% 0px" });
   var current = "";
@@ -43,6 +52,29 @@
   });
   all("#menu a").forEach(function (a) { a.addEventListener("click", function () { if ($("#menu").hidePopover) { $("#menu").hidePopover(); } }); });
 
+  // a headline is cut into the lines it wraps to, each line rises out of its own mask, and then the text is put back whole
+  function lines(h) {
+    var css = getComputedStyle(root), rows = [], kids = Array.prototype.slice.call(h.childNodes), range = document.createRange(), node, m, word = /\S+/g;
+    var walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    while ((node = walk.nextNode())) {
+      while ((m = word.exec(node.data))) {
+        range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+        var y = range.getBoundingClientRect().top, row = rows[rows.length - 1];
+        if (!row || Math.abs(y - row.y) > 4) { rows.push(row = { y: y, from: node.parentNode, text: [] }); }
+        row.text.push(m[0]);
+      }
+    }
+    h.textContent = "";
+    rows.forEach(function (row, i) {
+      var mask = h.appendChild(document.createElement("span")), line = mask.appendChild(row.from === h ? document.createElement("span") : row.from.cloneNode(false));
+      mask.className = "hl"; line.textContent = row.text.join(" ");
+      h.appendChild(document.createTextNode(" "));
+      line.animate([{ transform: "translateY(120%)" }, { transform: "none" }], {
+        duration: 1000, delay: i * parseFloat(css.getPropertyValue("--step")), easing: css.getPropertyValue("--out").trim(), fill: "backwards"
+      }).onfinish = i < rows.length - 1 ? null : function () { h.replaceChildren.apply(h, kids); };
+    });
+  }
+
   // ---- reveals: only what is still below the fold is hidden, and each piece shows once ----
   if (!calm) {
     var waiting = all("[data-r]").filter(function (el) { return el.getBoundingClientRect().top > innerHeight; });
@@ -50,7 +82,7 @@
       var last = -1;
       entries.forEach(function (e) { if (e.isIntersecting) { last = Math.max(last, waiting.indexOf(e.target)); } });
       // everything before it too, so a jump down the page never leaves gaps behind
-      waiting.splice(0, last + 1).forEach(function (el) { el.classList.remove("pre"); seen.unobserve(el); });
+      waiting.splice(0, last + 1).forEach(function (el) { el.classList.remove("pre"); seen.unobserve(el); if (el.tagName === "H2") { lines(el); } });
     }, { rootMargin: "0px 0px -10% 0px" });
     waiting.forEach(function (el) { el.classList.add("pre"); seen.observe(el); });
   }

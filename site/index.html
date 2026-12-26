@@ -39,14 +39,15 @@
 <header class="nav" id="nav">
   <div class="nav-in">
     <a class="brand" href="#top" aria-label="Emberbyte, back to top">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C68 30 84 48 84 67a34 34 0 0 1-68 0C16 48 32 30 50 8Z" fill="#FF7A33"/><path d="M50 44C59 56 66 65 66 74a16 16 0 0 1-32 0C34 65 41 56 50 44Z" fill="#FFD5B8"/></svg>
-      Emberbyte
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path class="fl" pathLength="1" d="M50 8C68 30 84 48 84 67a34 34 0 0 1-68 0C16 48 32 30 50 8Z" fill="#FF7A33" stroke="#FF7A33" stroke-width="0"/><path class="core" d="M50 44C59 56 66 65 66 74a16 16 0 0 1-32 0C34 65 41 56 50 44Z" fill="#FFD5B8"/></svg>
+      <span>Emberbyte</span>
     </a>
     <nav class="links" aria-label="Main">
       <a href="#features">Features</a>
       <a href="#privacy">Privacy</a>
       {{coming_nav}}
       <a href="#changelog">Changelog</a>
+      <i class="spot" aria-hidden="true"></i>
     </nav>
     <div class="nav-end">
       <button class="ib" id="mode" type="button" aria-label="Switch between light and dark" hidden>
@@ -97,8 +98,8 @@
 </section>
 
 <section class="wrap pace" id="features" aria-labelledby="h-pace">
-  <h2 id="h-pace" data-r>Runs out on the 4th. <span>Renews on the 12th.</span></h2>
-  <p class="body" data-r><b>Half the month, 70% of the data.</b> Emberbyte learns how you use yours and tells you on day 15, not on the day it stops.</p>
+  <h2 id="h-pace" data-r>Runs out on the 4th. <span class="mu">Renews on the 12th.</span></h2>
+  <p class="body" data-r style="--d:2"><b>Half the month, 70% of the data.</b> Emberbyte learns how you use yours and tells you on day 15, not on the day it stops.</p>
   <figure class="x month" data-x="month" data-r>
     <div class="axis" role="img" aria-label="A 14 GB plan on day 15 of 30, with 70 percent used. At this pace it runs out on 4 December, 8 days early. With 10 GB more it lasts until it renews on 12 December.">
       <div class="lane"><span class="k">Time</span><span class="bar"><i class="fill time"><i></i></i></span><span class="v">day 15 of 30</span></div>
@@ -124,12 +125,12 @@
 </section>
 
 <section class="wrap" aria-labelledby="h-apps">
-  <div class="slab apps">
-    <div class="copy" data-r>
-      <h2 id="h-apps">See which app used it.</h2>
-      <p class="body">Every app, ranked, with Wi-Fi and mobile kept apart. Give a hungry one a budget and Emberbyte tells you when it goes over.</p>
+  <div class="slab apps" data-r>
+    <div class="copy">
+      <h2 id="h-apps" data-r>See which app used it.</h2>
+      <p class="body" data-r style="--d:2">Every app, ranked, with Wi-Fi and mobile kept apart. Give a hungry one a budget and Emberbyte tells you when it goes over.</p>
     </div>
-    <div class="x rank" data-x="rank" data-r style="--d:1">
+    <div class="x rank" data-x="rank">
       <p class="key"><span>Today</span><span class="wifi">Wi-Fi</span><span class="mob">Mobile</span></p>
       <ol>
         <li style="--i:0;--from:4;--w:94.6%" class="hungry">
@@ -163,9 +164,9 @@
 </section>
 
 <section class="wrap themes" aria-labelledby="h-themes">
-  <div class="copy" data-r>
-    <h2 id="h-themes">Twelve themes, all readable.</h2>
-    <p class="body">Three of our own and nine community favourites. Each comes in light, dark and pure black, with contrast checked on every one.</p>
+  <div class="copy">
+    <h2 id="h-themes" data-r>Twelve themes, all readable.</h2>
+    <p class="body" data-r style="--d:2">Three of our own and nine community favourites. Each comes in light, dark and pure black, with contrast checked on every one.</p>
   </div>
   <ul class="chips" aria-label="Themes">
     {{themes}}
@@ -228,9 +229,9 @@
 </section>
 
 <section class="wrap privacy" id="privacy" aria-labelledby="h-privacy">
-  <div class="copy" data-r>
-    <h2 id="h-privacy">It has no way to phone home.</h2>
-    <p class="body">On Android, an app has to declare one permission before it can open a connection. Emberbyte does not, and you can check that yourself. No accounts, ads or analytics either.</p>
+  <div class="copy">
+    <h2 id="h-privacy" data-r>It has no way to phone home.</h2>
+    <p class="body" data-r style="--d:2">On Android, an app has to declare one permission before it can open a connection. Emberbyte does not, and you can check that yourself. No accounts, ads or analytics either.</p>
   </div>
   <p class="denied" data-r><span class="perm"><span class="ns">android.permission.</span>INTERNET</span><span class="verdict">Not requested. <span>0 bytes sent.</span></span></p>
   <h3 class="sub" data-r>What it does ask for, and why</h3>
@@ -267,7 +268,7 @@
 
 <section class="wrap download" id="download" aria-labelledby="h-dl">
   <div class="slab ember" data-r>
-    <h2 id="h-dl">Get Emberbyte</h2>
+    <h2 id="h-dl" data-r>Get Emberbyte</h2>
     <p class="body">Free, with nothing to buy inside. For Android 10 or newer.</p>
     <a class="btn ink" href="{{apk_url}}">Download the APK</a>
     <p class="meta">Version {{version}}, {{apk_size}}, {{published}}</p>
@@ -345,11 +346,11 @@ apksigner verify --print-certs {{apk_name}}</code></pre>
 </section>
 </main>
 
-<footer>
+<footer data-r>
   <div class="wrap foot">
     <div><a class="brand" href="#top" aria-label="Emberbyte, back to top">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C68 30 84 48 84 67a34 34 0 0 1-68 0C16 48 32 30 50 8Z" fill="#FF7A33"/><path d="M50 44C59 56 66 65 66 74a16 16 0 0 1-32 0C34 65 41 56 50 44Z" fill="#FFD5B8"/></svg>
-      Emberbyte
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path class="fl" pathLength="1" d="M50 8C68 30 84 48 84 67a34 34 0 0 1-68 0C16 48 32 30 50 8Z" fill="#FF7A33" stroke="#FF7A33" stroke-width="0"/><path class="core" d="M50 44C59 56 66 65 66 74a16 16 0 0 1-32 0C34 65 41 56 50 44Z" fill="#FFD5B8"/></svg>
+      <span>Emberbyte</span>
     </a>
     <p>Your data, counted on your phone and sent nowhere.</p></div>
     <nav aria-label="On this page">

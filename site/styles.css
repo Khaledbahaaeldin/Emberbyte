@@ -7,6 +7,7 @@
   Corners   --slab: three large corners and one small one, the shape of the app's cards; controls are pills
   Lines     1px hairlines instead of boxes, no drop shadows on flat surfaces
   Layers    header 10, skip link 20 (the phone menu is in the top layer)
+  Motion    one system, described at the top of the motion block near the end of this file
 */
 @font-face {
   font-family: "Mona Sans";
@@ -51,6 +52,8 @@
   --ui: cubic-bezier(.23, 1, .32, 1);
   --move: cubic-bezier(.77, 0, .175, 1);
   --spring: linear(0, .042, .149, .291, .445, .592, .721, .826, .907, .963, 1, 1.021, 1.031, 1.032, 1.029, 1.023, 1.016, 1.01, 1.005, 1.002, 1);
+  --step: 60ms;
+  --go: 0ms;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 }
 :root[data-mode="light"] {
@@ -172,12 +175,16 @@ main > .wrap { padding-block: 160px 0; }
 .nav.min::before { opacity: 1; transform: translateY(-20px); }
 .nav.min .nav-in { transform: translateY(-10px); }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 650; font-size: 1.125rem; letter-spacing: -.025em; text-decoration: none; }
-.brand svg { width: 26px; height: 26px; }
-.links { display: flex; gap: 32px; margin-left: 56px; }
+.brand svg { width: 26px; height: 26px; overflow: visible; }
+.links { position: relative; display: flex; gap: 32px; margin-left: 56px; }
 .links a { padding: 10px 0; font-size: .9375rem; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 160ms ease; }
 .links a[aria-current] { color: var(--text); }
 @media (hover: hover) { .links a:hover, .foot nav a:hover, .handle:hover { color: var(--text); } }
+/* the spark under the section being read; app.js gives it its place */
+.spot { position: absolute; left: -2.5px; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--ember); opacity: 0; }
+.spot.on { opacity: 1; }
 .nav-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+#mode[hidden] { display: grid !important; visibility: hidden; } /* keeps its place until app.js shows it */
 .menu-b { display: none; margin-right: -12px; }
 .sun { display: block; } .moon { display: none; }
 :root[data-mode="light"] .sun { display: none; }
@@ -244,7 +251,7 @@ h1 { align-self: end; padding-bottom: 36px; /* the longer line is 6.7em wide and
 /* ---- plan pace: three lanes on one time axis. 30 days are 100% of the width in every lane ------------------------ */
 .pace { overflow-x: clip; } /* the projection may run off the edge of a phone */
 .pace h2 { font-size: min(9.4vw, clamp(2.5rem, 1.7rem + 3.3vw, 4.5rem)); }
-.pace h2 span { display: block; color: var(--muted); }
+.pace .mu { display: block; color: var(--muted); }
 .month { margin-top: 72px; }
 .axis { position: relative; display: grid; gap: 28px; padding-bottom: 40px; }
 .lane { display: grid; grid-template-columns: 128px minmax(0, 1fr) 128px; align-items: center; column-gap: 24px; font-size: .9375rem; line-height: 1.4; }
@@ -424,7 +431,8 @@ figcaption { margin-top: 20px; font-size: .9375rem; line-height: 1.5; color: var
 /* ---- next release --------------------------------------------------------------------------------------------- */
 .kicker { margin-bottom: 20px; font-weight: 600; color: var(--accent); }
 .next ul { margin-top: 64px; }
-.next li { display: grid; grid-template-columns: 7fr 5fr; gap: 8px 32px; align-items: baseline; padding: 28px 0; border-top: 1px solid var(--line); }
+.next li { position: relative; display: grid; grid-template-columns: 7fr 5fr; gap: 8px 32px; align-items: baseline; padding: 28px 0; border-top: 1px solid transparent; }
+.next li::before, footer::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform-origin: left; }
 .next h3 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); letter-spacing: -.032em; line-height: 1.1; }
 .next li p { color: var(--muted); max-width: 30em; }
 
@@ -506,7 +514,7 @@ details.notes { margin: 32px 0 24px; }
 .open { padding-top: 120px; } /* level with the names beside it */
 .open p { margin: 10px 0 12px; max-width: 24em; }
 .open .tl { margin-right: 24px; }
-footer { margin-top: 160px; border-top: 1px solid var(--line); }
+footer { position: relative; margin-top: 160px; border-top: 1px solid transparent; }
 .foot { display: grid; grid-template-columns: 6fr 3fr 3fr; gap: 48px 32px; padding-block: 64px 56px; align-items: start; }
 .foot nav a { display: block; width: fit-content; padding: 6px 0; color: var(--muted); text-decoration: none; transition: color 160ms ease; }
 .foot > div p { margin-top: 12px; max-width: 18em; color: var(--muted); }
@@ -601,32 +609,99 @@ footer { margin-top: 160px; border-top: 1px solid var(--line); }
   .chips span { left: 11px; font-size: .8125rem; }
 }
 
+/* ---- split headlines --------------------------------------------------------------------------------------------- */
+.hl { clip-path: inset(-.06em -.1em -.18em); } /* a line that masks its own text, without adding any height */
+.hl, .hl > * { display: block; }
+.hl { white-space: nowrap; }
+
 /* ---- motion ---------------------------------------------------------------------------------------------------
-   Everything that moves lives here, and only when the visitor has not asked for less motion. */
+   Everything that moves lives here, and only when the visitor has not asked for less motion.
+
+   Curves     --out     things that arrive: lines, blocks, frames
+              --ui      small state changes and controls
+              --move    things already on screen that travel, wipe or draw
+              --spring  presses, the lock, a hovered mark, the flame catching
+   Durations  160 press, 400 spring, 700 fade or wipe, 1000 a line or a frame settling
+   Stagger    --step (60 ms, 40 on a phone) times --d, everywhere
+   Verbs      headline   its lines rise out of a mask, one step apart      (app.js, lines())
+              text, list fade and rise 24 px
+              frame      opens from a smaller mask while it settles
+              rule       draws from the left, like the app's own data line
+              scroll     the hero phone lags by 28 px, the theme chips level out of a wave (wide screens with a mouse)
+   Still      body text once it is shown, the changelog, permission names as you read them: nothing repeats or loops
+              except the live speed, which stops off screen. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  @view-transition { navigation: auto; }
+
 
   /* first view: the headline rises, then the line runs across the page, into the phone, and stops there */
-  .ln > span { animation: line 1000ms var(--out) backwards; }
-  .ln + .ln > span { animation-delay: 90ms; }
-  .up { animation: up 800ms var(--out) backwards; animation-delay: calc(var(--d) * 90ms); }
-  .thread { animation: run 1000ms cubic-bezier(.5, 0, .75, .7) 350ms backwards; }
-  .rest { animation: rest 600ms cubic-bezier(.2, .55, .3, 1) 1350ms backwards; }
+  .ln > span { animation: line 1000ms var(--out) var(--go) backwards; }
+  .ln + .ln > span { animation-delay: calc(var(--go) + var(--step)); }
+  .up { animation: up 800ms var(--out) calc(var(--go) + var(--d) * var(--step)) backwards; }
+  .dock { animation: rise 1000ms var(--out) calc(var(--go) * .875) backwards; }
+  .thread { animation: run 1000ms cubic-bezier(.5, 0, .75, .7) calc(var(--go) + 350ms) backwards; }
+  .rest { animation: rest 600ms cubic-bezier(.2, .55, .3, 1) calc(var(--go) + 1350ms) backwards; }
+
+  /* header: how far down the page, and the spark that slides to the section being read */
+  .spot { transition: opacity 160ms ease; }
+  .spot.on { transition: opacity 160ms ease, transform 700ms var(--out); }
+  @supports (animation-timeline: scroll()) {
+    .nav::after {
+      content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--ember); transform-origin: left; opacity: 0;
+      transition: translate 360ms var(--ui), opacity 200ms ease; animation: draw linear both; animation-timeline: scroll(root);
+    }
+    .nav.min::after { opacity: 1; translate: 0 -20px; }
+  }
 
   /* sections: app.js adds .pre only to things still below the fold, so nothing is ever hidden without it */
-  [data-r] { transition: opacity 700ms var(--out), transform 900ms var(--out); transition-delay: calc(var(--d, 0) * 60ms); }
-  [data-r].pre { opacity: 0; transform: translateY(24px); }
-  .chips [data-r] { transition-delay: calc(var(--d) * 35ms); }
+  [data-r], .foot > *, .groups h4, .groups li, .next li > *, .tiles figcaption {
+    transition: opacity 700ms var(--out), transform 1000ms var(--out); transition-delay: calc((var(--d, 0) + var(--i, 0)) * var(--step));
+  }
+  .pre, .pre .foot > *, .foot .pre, .groups .pre > h4, .groups .pre li, .next .pre > *, .tiles .pre figcaption { opacity: 0; transform: translateY(24px); }
+  .foot > :nth-child(2), .groups li:nth-child(1), .tiles figcaption { --i: 1; }
+  .foot > :nth-child(3), .groups li:nth-child(2), .next li p { --i: 2; }
+  .foot > :nth-child(4), .groups li:nth-child(3) { --i: 3; }
+  .groups li:nth-child(4) { --i: 4; }
+  footer.pre, .groups .pre, .next li.pre, .tiles .pre { opacity: 1; transform: none; }
+  h2[data-r] { transition: none; }
+  h2.pre { transform: none; }
+
+  .slab[data-r], .tile-v, .who img {
+    clip-path: inset(0 round var(--r, var(--slab)));
+    transition: opacity 400ms ease, transform 1000ms var(--out), clip-path 1000ms var(--out); transition-delay: calc(var(--d, 0) * var(--step));
+  }
+  .who img { --r: 28px 28px 28px 8px; }
+  .slab.pre, .pre .tile-v { opacity: 0; transform: translateY(24px) scale(.98); clip-path: inset(10% 5% 0 round var(--slab)); }
+  .who.pre img { clip-path: inset(100% 0 0 round var(--r)); }
+
+  .next li::before, footer::before { transition: transform 1000ms var(--move); }
+  .next .pre::before, footer.pre::before { transform: scaleX(0); }
+  .kicker { clip-path: inset(-.2em 0); transition: clip-path 700ms var(--move); }
+  .kicker.pre { opacity: 1; transform: none; clip-path: inset(-.2em 100% -.2em 0); }
   .perm::after { transition: transform 700ms var(--move) 350ms; }
   .denied.pre .perm::after { transform: scaleX(0); }
 
+  .chips li { transition: opacity 700ms var(--out), transform 1000ms var(--out), scale 160ms var(--ui) 0ms; }
+  .chips li:active { scale: .97; }
+  .chips svg, .chips i, .tile { transition: transform 400ms var(--spring); }
+
   @media (hover: hover) and (pointer: fine) {
-    .pill:hover:not(:active) { transform: translateY(-1px); }
     .pill:hover .go { transform: translate(3px, -3px); }
+    .pill:hover .tile { transform: scale(1.08); }
+    .chips li:hover svg { transform: rotate(40deg) scale(1.06); } /* nine lobes, so 40 degrees lands on the same outline */
+    .chips li:hover i { transform: scale(1.3); }
   }
+  @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+    @supports (animation-timeline: view()) {
+      .dock { animation: rise 1000ms var(--out) calc(var(--go) * .875) backwards, drift linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 100vh; }
+      .chips li { animation: level linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    }
+  }
+  @media (max-width: 760px) { :root { --step: 40ms; } }
 
   /* explainers. app.js removes w1, w2, ... one after another; what an element does when its class goes is here.
-     --ui enters, --move is for things already on screen, --spring only for presses and the lock. 60ms stagger. */
+     --ui enters, --move is for things already on screen, --spring only for presses and the lock. */
   .x.cut *, .x.cut *::after { transition: none !important; }
 
   .top-up { transition: transform 400ms var(--spring), background-color 200ms ease, color 200ms ease; }
@@ -693,6 +768,10 @@ footer { margin-top: 160px; border-top: 1px solid var(--line); }
 }
 @keyframes line { from { transform: translateY(112%); } }
 @keyframes up { from { opacity: 0; transform: translateY(20px); } }
+@keyframes rise { from { transform: translateY(32px); } }
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes drift { to { translate: 0 28px; } }
+@keyframes level { from { translate: 0 calc(sin(var(--d) * 45deg) * 36px); } }
 @keyframes run { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes rest { from { transform: none; } }
 
@@ -702,4 +781,7 @@ footer { margin-top: 160px; border-top: 1px solid var(--line); }
 /* without JavaScript the header cannot tell that the page moved, so it keeps its background */
 @media (scripting: none) { .nav::before { opacity: 1; } .picks { visibility: hidden; } }
 
-@media print { .nav, .dock { display: none; } }
+@media print {
+  .nav, .dock { display: none !important; }
+  .pre, .pre * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}

@@ -115,8 +115,8 @@ if (existsSync(comingFile)) {
   }
   comingNav = '<a href="#next">Next release</a>';
   coming = `<section class="wrap next" id="next" aria-labelledby="h-next">
-  <div data-r><p class="kicker">In the next release</p>
-  <h2 id="h-next">${esc(c.headline)}</h2></div>
+  <div><p class="kicker" data-r>In the next release</p>
+  <h2 id="h-next" data-r>${esc(c.headline)}</h2></div>
   <ul>
     ${c.items.map((i) => `<li data-r><h3>${esc(i.title)}</h3><p>${esc(i.text)}</p></li>`).join("\n    ")}
   </ul>
