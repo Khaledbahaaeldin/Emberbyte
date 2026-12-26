@@ -49,7 +49,11 @@ class WeekWidget : GlanceAppWidget() {
         val config = WidgetConfigStore.read(context, id)
         val palettes = WidgetTheme.resolvePalettes(context, config)
         val budget = ImageBudget()
-        provideContent { WeekLayout(data, palettes, config, budget, LocalSize.current) }
+        provideContent {
+            WithAppearance(config, palettes) { appearanceConfig, appearancePalettes ->
+                WeekLayout(data, appearancePalettes, appearanceConfig, budget, LocalSize.current)
+            }
+        }
     }
 
     @Composable

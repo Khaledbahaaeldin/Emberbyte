@@ -83,7 +83,9 @@ class DashboardWidget : GlanceAppWidget() {
         val icons = loadAppIcons(graph, data.topApps.take(3))
 
         provideContent {
-            DashboardLayout(data, palettes, config, budget, LocalSize.current, icons)
+            WithAppearance(config, palettes) { appearanceConfig, appearancePalettes ->
+                DashboardLayout(data, appearancePalettes, appearanceConfig, budget, LocalSize.current, icons)
+            }
         }
     }
 

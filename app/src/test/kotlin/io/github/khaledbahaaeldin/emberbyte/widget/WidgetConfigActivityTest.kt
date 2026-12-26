@@ -233,6 +233,17 @@ class WidgetConfigActivityTest {
         assertEquals(expected, redrawn.single().second)
     }
 
+    @Test @Config(sdk = [29])
+    fun the_new_settings_are_already_stored_when_the_redraw_starts() = runBlocking {
+        val id = placedWidget(AllowanceWidgetReceiver::class.java)
+        val activity = launch(id).create().start().resume().get()
+        val seenByRedraw = mutableListOf<WidgetConfig>()
+        activity.redraw = { _, ctx, glanceId -> seenByRedraw += WidgetConfigStore.read(ctx, glanceId) }
+        val chosen = WidgetConfig(WidgetShape.SUNNY, WidgetConfig.APP_THEME, WidgetMode.DARK)
+        activity.save(chosen)
+        assertEquals(listOf(chosen), seenByRedraw)
+    }
+
     @Test fun save_with_an_invalid_widget_id_cancels_and_closes_instead_of_crashing() = runBlocking {
         val activity = launch(null).create().get()
         activity.save(WidgetConfig(WidgetShape.COOKIE))

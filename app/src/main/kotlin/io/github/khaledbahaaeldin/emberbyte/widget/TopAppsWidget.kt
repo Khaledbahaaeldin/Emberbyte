@@ -43,7 +43,11 @@ class TopAppsWidget : GlanceAppWidget() {
         val palettes = WidgetTheme.resolvePalettes(context, config)
         val budget = ImageBudget()
         val icons = loadAppIcons(graph, data.topApps.take(4))
-        provideContent { TopAppsLayout(data, palettes, config, budget, LocalSize.current, icons) }
+        provideContent {
+            WithAppearance(config, palettes) { appearanceConfig, appearancePalettes ->
+                TopAppsLayout(data, appearancePalettes, appearanceConfig, budget, LocalSize.current, icons)
+            }
+        }
     }
 
     @Composable
