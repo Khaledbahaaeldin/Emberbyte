@@ -5,248 +5,277 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Emberbyte: a data-usage monitor that stays on your phone</title>
   <meta name="description" content="Emberbyte is a free, open-source Android app that tracks your mobile and Wi-Fi data, plans, alerts and widgets. No internet permission, no accounts, no tracking.">
-  <meta name="theme-color" content="#110F19">
-  <meta property="og:title" content="Emberbyte: your data, counted and never shared">
-  <meta property="og:description" content="A free, open-source Android data monitor with twelve themes, flexible plans and widgets. No internet permission.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0E0D10">
+  <meta property="og:title" content="Emberbyte: know where your data goes">
+  <meta property="og:description" content="A free, open-source Android data monitor with plans, forecasts, twelve themes and widgets. No internet permission.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{site_url}}/">
   <meta property="og:image" content="{{site_url}}/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Know where your data goes. Emberbyte on an Android phone.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{{site_url}}/">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/roboto-flex.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="assets/mode.js"></script>
   <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div id="top" class="sentinel" aria-hidden="true"></div>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="Emberbyte, home">
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="Emberbyte, back to top">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C68 30 84 48 84 67a34 34 0 0 1-68 0C16 48 32 30 50 8Z" fill="#FF7A33"/><path d="M50 44C59 56 66 65 66 74a16 16 0 0 1-32 0C34 65 41 56 50 44Z" fill="#FFD5B8"/></svg>
       Emberbyte
     </a>
-    <nav aria-label="Main">
-      <ul>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#privacy">Privacy</a></li>
-        <li><a href="#makers">Makers</a></li>
-        <li><a href="#news">Changelog</a></li>
-        <li class="keep"><a href="#download">Download</a></li>
-      </ul>
+    <nav class="links" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      {{coming_nav}}
+      <a href="#changelog">Changelog</a>
     </nav>
-    <button class="mode" id="mode" type="button" aria-label="Switch colour mode">☾</button>
+    <div class="nav-end">
+      <button class="ib" id="mode" type="button" aria-label="Switch between light and dark" hidden>
+        <svg class="i sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>
+        <svg class="i moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>
+      </button>
+      <a class="btn sm" href="#download">Download</a>
+      <button class="ib menu-b" type="button" popovertarget="menu" aria-label="Menu">
+        <svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg>
+      </button>
+    </div>
   </div>
 </header>
+<nav class="menu" id="menu" popover aria-label="Menu">
+  <a href="#features">Features</a>
+  <a href="#privacy">Privacy</a>
+  {{coming_nav}}
+  <a href="#download">Download</a>
+  <a href="#changelog">Changelog</a>
+  <a href="#makers">Makers</a>
+</nav>
 
-<main id="main">
-<section class="hero" id="top">
-  <div class="wrap">
-    <div>
-      <p class="eyebrow">Free · Open source · No internet permission</p>
-      <h1>
-        <span class="sr-only">Emberbyte, a data-usage monitor: </span><span class="num">1.89</span><span class="unit"><svg class="cookie" data-bumps="9"></svg><span>GB</span></span><br>Counted.<br>Never shared.
-      </h1>
-      <p class="lead" style="margin-top:26px">Emberbyte shows what your phone uses, plans your month and warns you before you run out. Everything is measured and kept on the device. Nothing is ever sent anywhere.</p>
-      <div class="row">
-        <a class="btn primary" href="https://github.com/Khaledbahaaeldin/Emberbyte/releases/latest">Download for Android</a>
-        <a class="btn ghost" href="#features">See what it does</a>
+<main id="main" tabindex="-1">
+
+<section class="hero" aria-labelledby="h1">
+  <div class="hero-copy">
+    <h1 id="h1"><span class="ln"><span>Know where</span></span> <span class="ln"><span>your data goes.</span></span></h1>
+    <p class="lead up" style="--d:3">Emberbyte is a free data monitor for Android. It counts everything on your phone and never goes online.</p>
+    <div class="row up" style="--d:4">
+      <a class="btn" href="{{download_url}}">Download for Android</a>
+      <a class="tl" href="#features">See what it does</a>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="rig">
+      <div class="phone back"><img src="assets/screens/3_plans.webp" alt="" width="760" height="1689"></div>
+      <div class="phone front">
+        <img class="on-dark" src="assets/screens/1_home.webp" alt="Emberbyte's home screen: 2.33 GB used today, 9.45 GB left of 24 GB, and a forecast that says the plan is safe" width="760" height="1689" fetchpriority="high">
+        <img class="on-light" src="assets/screens/8_light.webp" alt="Emberbyte's home screen in light mode: 3.15 GB used today, 9.45 GB left of 24 GB, and a forecast that says the plan is safe" width="760" height="1689" loading="lazy">
       </div>
-      <ul class="chips">
-        <li><b>GPL-3.0</b> licence</li>
-        <li><b>12</b> themes</li>
-        <li><b>4</b> widgets</li>
-        <li><b>Reproducible</b> build</li>
+    </div>
+  </div>
+</section>
+
+<section class="wrap tally" aria-label="Counted, never sent">
+  <div class="t1">
+    <p class="fig"><span class="n" data-count="2.33">2.33</span><span class="u">GB</span></p>
+    <p class="cap"><b>Counted.</b> One example day of Wi-Fi and mobile data, app by app.</p>
+  </div>
+  <div class="t2">
+    <p class="fig"><span class="n">0</span><span class="u">bytes</span></p>
+    <p class="cap"><b>Sent.</b> Emberbyte has no internet permission, so it has no way to share any of it.</p>
+  </div>
+</section>
+
+<section class="wrap plans" id="features" aria-labelledby="h-plans">
+  <div class="copy" data-r>
+    <h2 id="h-plans">Will it last the month?</h2>
+    <p class="body">Tell Emberbyte what your plan includes. It learns how you use data, then names the day you would run out, while there is still time to do something about it.</p>
+    <ul class="plain">
+      <li>Monthly, or every so many days</li>
+      <li>A separate plan for each SIM</li>
+      <li>Add-on packs and rollover</li>
+      <li>Free hours, such as nights</li>
+    </ul>
+  </div>
+  <figure class="f1" data-r>
+    <img src="assets/ui/plan_lasts.webp" alt="A plan card: 9.40 GB left of 24 GB on day 22 of 30, marked will last the cycle" width="996" height="1246" loading="lazy">
+    <figcaption>On pace, with 1.17 GB a day to spend.</figcaption>
+  </figure>
+  <figure class="f2" data-r style="--d:1">
+    <img src="assets/ui/plan_runs_out.webp" alt="A plan card that would run out 8 days early. Trying an extra 10 GB shows it would then last the cycle" width="996" height="1718" loading="lazy">
+    <figcaption>Running short. Try an extra 10 GB before you pay for it.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap" aria-labelledby="h-apps">
+  <div class="slab apps">
+    <div class="copy" data-r>
+      <h2 id="h-apps">See which app used it.</h2>
+      <p class="body">Every app, ranked, with Wi-Fi and mobile kept apart. Give a hungry one a budget and Emberbyte tells you when it goes over.</p>
+    </div>
+    <img class="chart" data-r src="assets/ui/each_day.webp" alt="A bar chart of one app's data for each day of the week, split into Wi-Fi and mobile" width="996" height="808" loading="lazy">
+    <div class="phone" data-r style="--d:1"><img src="assets/screens/2_apps.webp" alt="The Apps screen: YouTube is the most used app today with 719 MB, followed by Chrome and Photos" width="760" height="1689" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="wrap themes" aria-labelledby="h-themes">
+  <div class="copy" data-r>
+    <h2 id="h-themes">Twelve themes, all readable.</h2>
+    <p class="body">Three of our own and nine community favourites. Each comes in light, dark and pure black, with contrast checked on every one.</p>
+  </div>
+  <ul class="chips" aria-label="Themes">
+    {{themes}}
+  </ul>
+</section>
+
+<section class="wrap more" aria-labelledby="h-more">
+  <h2 id="h-more" class="h3" data-r>And the rest of it</h2>
+  <dl>
+    <div data-r><dt>Forecast</dt><dd>Built from your own hourly pattern over the last 28 days.</dd></div>
+    <div data-r style="--d:1"><dt>Alerts</dt><dd>At 50, 80, 90 or 100 percent of a plan, and when an app suddenly spikes.</dd></div>
+    <div data-r><dt>Widgets</dt><dd>Four for your home screen, from today's number to a full dashboard.</dd></div>
+    <div data-r style="--d:1"><dt>Live speed</dt><dd>Your current download speed and what is left, in the notification.</dd></div>
+    <div data-r><dt>Backup and export</dt><dd>An encrypted backup only your passphrase opens, plus CSV and JSON.</dd></div>
+    <div data-r style="--d:1"><dt>Accessibility</dt><dd>TalkBack descriptions, support for larger text, and reduced motion.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap privacy" id="privacy" aria-labelledby="h-privacy">
+  <div class="copy" data-r>
+    <h2 id="h-privacy">It has no way to phone home.</h2>
+    <p class="body">On Android, an app has to declare one permission before it can open a connection. Emberbyte does not declare it, and you can check that yourself.</p>
+  </div>
+  <p class="denied" data-r><span class="perm"><span class="pre">android.permission.</span>INTERNET</span><span class="verdict">Not requested</span></p>
+  <h3 class="sub" data-r>What it does ask for, and why</h3>
+  <div class="groups">
+    <div data-r>
+      <h4>To measure</h4>
+      <ul>
+        <li>Read data use for each app<code>PACKAGE_USAGE_STATS</code></li>
+        <li>Show app names and icons<code>QUERY_ALL_PACKAGES</code></li>
+        <li>Tell Wi-Fi from mobile<code>ACCESS_NETWORK_STATE</code></li>
+        <li>Tell your SIMs apart<code>READ_PHONE_STATE</code></li>
       </ul>
     </div>
-    <div class="phones" aria-hidden="true">
-      <div class="phone b"><img src="assets/screens/2_apps.webp" alt="" width="640" height="1422"></div>
-      <div class="phone a"><img src="assets/screens/1_home.webp" alt="" width="640" height="1422"></div>
-      <div class="phone c"><img src="assets/screens/3_plans.webp" alt="" width="640" height="1422"></div>
+    <div data-r style="--d:1">
+      <h4>To keep measuring</h4>
+      <ul>
+        <li>Run in the background<code>FOREGROUND_SERVICE</code><code>FOREGROUND_SERVICE_SPECIAL_USE</code></li>
+        <li>Start again after a restart<code>RECEIVE_BOOT_COMPLETED</code></li>
+        <li>Finish its regular upkeep<code>WAKE_LOCK</code></li>
+        <li>Ask to be left out of battery saving<code>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</code></li>
+      </ul>
     </div>
-  </div>
-</section>
-
-<section id="features">
-  <div class="wrap">
-    <h2>Made to be read at a glance</h2>
-    <p class="lead">One big number for today, and everything else one tap away.</p>
-    <div class="bento">
-      <article class="tile hi t-wide">
-        <span class="icon" aria-hidden="true">◔</span>
-        <h3>Plans that fit real life</h3>
-        <p>Monthly or every-N-days cycles, SIM binding, add-on packs, free-data windows and rollover. Joined a plan mid-cycle? Enter what you already used, or start counting from the next cycle, and pin the plan you care about most.</p>
-      </article>
-      <article class="tile t-small">
-        <span class="icon" aria-hidden="true">⌁</span>
-        <h3>A forecast you can trust</h3>
-        <p>Learns your hourly pattern over 28 days and tells you the day you would run out.</p>
-      </article>
-      <article class="tile t-small">
-        <span class="icon" aria-hidden="true">◐</span>
-        <h3>Alerts you choose</h3>
-        <p>At 50, 80, 90 or 100 percent per plan, per-app budgets, and a spike detector.</p>
-      </article>
-      <article class="tile ac t-wide">
-        <span class="icon" aria-hidden="true">▦</span>
-        <h3>Four widgets, same theme as the app</h3>
-        <p>Today, Plan, Bento and Dashboard. They show the same numbers as the app and follow your theme.</p>
-      </article>
-      <article class="tile t-mid">
-        <span class="icon" aria-hidden="true">◈</span>
-        <h3>Twelve themes, try them here</h3>
-        <p>Dusk, Ember, Monochrome and nine community palettes, each with light, dark and pure black. Pick one: this page changes with it.</p>
-        <div class="swatches" id="swatches" role="group" aria-label="Choose a theme"></div>
-        <div class="theme-name" id="theme-name" aria-live="polite"></div>
-      </article>
-      <article class="tile t-mid">
-        <span class="icon" aria-hidden="true">✦</span>
-        <h3>Built for everyone</h3>
-        <p>Large text without clipping, right-to-left layouts, TalkBack descriptions and reduced-motion support. Real app icons, smooth predictive back, and an encrypted backup you can restore on a new phone.</p>
-      </article>
-    </div>
-
-    <div class="gallery" tabindex="0" aria-label="Screenshots">
-      <figure><img src="assets/screens/1_home.webp" alt="Home with today's usage as a large number, the plan bar, a live speed tile and the split by network" width="640" height="1422" loading="lazy"><figcaption>Home</figcaption></figure>
-      <figure><img src="assets/screens/2_apps.webp" alt="Apps ranked by data used, with the most used app on top" width="640" height="1422" loading="lazy"><figcaption>Apps</figcaption></figure>
-      <figure><img src="assets/screens/3_plans.webp" alt="Plans: a front plan with ring, time and data tracks, and the other plans as tiles" width="640" height="1422" loading="lazy"><figcaption>Plans</figcaption></figure>
-      <figure><img src="assets/screens/4_what_if.webp" alt="A what-if that adds 10 GB to a plan that would run out early" width="640" height="1422" loading="lazy"><figcaption>What if</figcaption></figure>
-      <figure><img src="assets/screens/5_plan_flow.webp" alt="The new-plan flow, step 2: how much data do you get" width="640" height="1422" loading="lazy"><figcaption>New plan in five steps</figcaption></figure>
-      <figure><img src="assets/screens/6_app_detail.webp" alt="One app's data in detail: rank, trend, daily bars with Wi-Fi and mobile" width="640" height="1422" loading="lazy"><figcaption>One app</figcaption></figure>
-      <figure><img src="assets/screens/7_themes.webp" alt="Twelve themes to choose from" width="640" height="1422" loading="lazy"><figcaption>Twelve themes</figcaption></figure>
-      <figure><img src="assets/screens/8_light.webp" alt="Home in a light theme" width="640" height="1422" loading="lazy"><figcaption>Light mode</figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section id="privacy">
-  <div class="wrap">
-    <h2>Privacy you can check</h2>
-    <p class="lead">Do not take our word for it. Look at what the app is allowed to do.</p>
-    <div class="proof">
-      <div class="perms" role="img" aria-label="Emberbyte's permission list. The internet permission is not requested.">
-        <span class="head">Permissions requested by Emberbyte 1.0.0</span>
-        <span class="no">INTERNET ........................ not requested</span><br>
-        <span class="dim">PACKAGE_USAGE_STATS<br>QUERY_ALL_PACKAGES<br>ACCESS_NETWORK_STATE<br>READ_PHONE_STATE<br>POST_NOTIFICATIONS<br>POST_PROMOTED_NOTIFICATIONS<br>FOREGROUND_SERVICE<br>FOREGROUND_SERVICE_SPECIAL_USE<br>RECEIVE_BOOT_COMPLETED<br>WAKE_LOCK</span>
-      </div>
-      <ul class="points">
-        <li><span class="ok">✓</span><div><b>No internet permission.</b> Without it, Android does not let an app send anything over the network. Your usage never leaves the phone.</div></li>
-        <li><span class="ok">✓</span><div><b>No accounts, no analytics, no trackers.</b> There is nothing to sign in to and nothing to opt out of.</div></li>
-        <li><span class="ok">✓</span><div><b>Open source.</b> The whole app is on GitHub under the GPL-3.0, including the build and the release process.</div></li>
-        <li><span class="ok">✓</span><div><b>Reproducible and signed.</b> Each release is built twice by a public workflow to prove the result is identical, then signed. You can check the signature yourself below.</div></li>
-        <li><span class="ok">✓</span><div><b>Your backup is yours.</b> Encrypted with AES-256-GCM and Argon2id, restored only with your passphrase.</div></li>
+    <div data-r style="--d:2">
+      <h4>To tell you</h4>
+      <ul>
+        <li>Send alerts and the live notification<code>POST_NOTIFICATIONS</code></li>
+        <li>Show a live update in the status bar<code>POST_PROMOTED_NOTIFICATIONS</code></li>
       </ul>
     </div>
   </div>
+  <ul class="facts" data-r>
+    <li><b>No accounts, ads or analytics.</b> There is nothing to sign in to.</li>
+    <li><b>Open source.</b> All of it is <a href="https://github.com/Khaledbahaaeldin/Emberbyte">on GitHub</a> under the GPL-3.0.</li>
+    <li><b>Reproducible.</b> A public workflow builds each release twice and compares the two.</li>
+  </ul>
 </section>
 
-<section id="download">
-  <div class="wrap">
-    <h2>Get Emberbyte</h2>
-    <p class="lead">Android 10 or newer. Free, with no ads and no in-app purchases.</p>
-    <div class="dl">
-      <div class="stores">
-        <a class="store" href="https://github.com/Khaledbahaaeldin/Emberbyte/releases/latest">
-          <span aria-hidden="true">⬇</span><span>GitHub Releases<small>Signed APK · version {{version}} · {{apk_size}}</small></span><span class="tag">Available</span>
-        </a>
-        <a class="store-badge" href="https://rookieenough.github.io/Orion-Data/redirect.html?id=emberbyte">
-          <img src="assets/orion-badge.png" alt="Get it on Orion Store" height="60">
-        </a>
-        <a class="store" aria-disabled="true" href="#download" tabindex="-1">
-          <span aria-hidden="true">▣</span><span>F-Droid<small>Planned for early 2027</small></span><span class="tag">Coming soon</span>
-        </a>
-        <a class="btn ghost" href="https://github.com/Khaledbahaaeldin/Emberbyte" style="justify-self:start">View the source code</a>
-      </div>
+{{coming}}
+
+<section class="wrap download" id="download" aria-labelledby="h-dl">
+  <div class="slab ember" data-r>
+    <h2 id="h-dl">Get Emberbyte</h2>
+    <p class="body">Free, with nothing to buy inside. For Android 10 or newer.</p>
+    <a class="btn ink" href="{{apk_url}}">Download the APK</a>
+    <p class="meta">Version {{version}}, {{apk_size}}, {{published}}</p>
+  </div>
+  <div class="ways" data-r style="--d:1">
+    <a href="{{download_url}}"><b>GitHub Releases</b><span>The signed APK and its checksum</span></a>
+    <a href="https://rookieenough.github.io/Orion-Data/redirect.html?id=emberbyte"><b>Orion Store</b><span>Installs the same APK and keeps it updated</span></a>
+    <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.khaledbahaaeldin.emberbyte%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FKhaledbahaaeldin%2FEmberbyte%22%2C%22author%22%3A%22Khaledbahaaeldin%22%2C%22name%22%3A%22Emberbyte%22%7D"><b>Obtainium</b><span>Installs and updates straight from GitHub</span></a>
+    <p><b>F-Droid</b><span>Planned, not listed yet</span></p>
+  </div>
+  <details class="verify">
+    <summary>Verify your download</summary>
+    <div class="vin">
       <div>
-        <h3>Verify your download</h3>
-        <p class="lead" style="font-size:1rem;margin:8px 0 14px">Compare the file's checksum, then its signing certificate with Android's own tool.</p>
-<pre><code id="cmd">sha256sum -c {{sha_name}}
+        <p>Check the file against its checksum, then look at who signed it.</p>
+        <pre tabindex="0"><code id="cmd">sha256sum -c {{sha_name}}
 apksigner verify --print-certs {{apk_name}}</code></pre>
-        <button class="btn ghost copy" type="button" data-copy="cmd">Copy commands</button>
-        <p style="margin:16px 0 6px;color:var(--muted);font-size:.95rem">The certificate SHA-256 must be:</p>
-        <code class="fp" id="fp">72ad25a3d8366a07339c7b239be0dfd70d427cfb7dfe498b92621e4c604595ef</code><br>
-        <button class="btn ghost copy" type="button" data-copy="fp">Copy fingerprint</button>
+        <button class="cp" type="button" data-copy="cmd" hidden>Copy commands</button>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="makers">
-  <div class="wrap">
-    <h2>Who makes it</h2>
-    <p class="lead">A small team that wanted a data monitor it could trust.</p>
-    <div class="makers">
-      <article class="maker">
-        <div class="avatar"><svg class="cookie" data-bumps="9" style="color:var(--primary)"></svg><span style="position:relative">KB</span></div>
-        <div>
-          <h3>Khaled Bahaa Eldin</h3>
-          <div class="role">Maintainer · product, design and releases</div>
-          <p>Started Emberbyte, shaped the design and the behaviour of plans, and looks after releases and the project.</p>
-          <a href="https://github.com/Khaledbahaaeldin">@Khaledbahaaeldin on GitHub</a>
-        </div>
-      </article>
-      <article class="maker">
-        <div class="avatar"><svg class="cookie" data-bumps="8" style="color:var(--accent)"></svg><span style="position:relative;color:var(--on-accent)">OA</span></div>
-        <div>
-          <h3>Omar Amin</h3>
-          <div class="role">Implementation and testing</div>
-          <p>Fixed the History, alert and Home details, wrote the project's glossary, and built the Live Lens research that showed why Emberbyte stays free of any VPN.</p>
-          <a href="https://github.com/OmarAminAI">@OmarAminAI on GitHub</a>
-        </div>
-      </article>
-    </div>
-    <p class="credit">Theme palettes belong to their original authors and are used under their licences; the typeface is Roboto Flex (SIL Open Font License). Parts of the code were written with Gemini, and specifications and reviews with Claude. Full credits are in the <a href="https://github.com/Khaledbahaaeldin/Emberbyte/blob/main/CONTRIBUTORS.md">contributors file</a>.</p>
-  </div>
-</section>
-
-<section id="news">
-  <div class="wrap">
-    <h2>Changelog and news</h2>
-    <p class="lead">What changed, and anything we want you to know.</p>
-    <div class="cols">
       <div>
-        {{changelog}}
-        {{older}}
+        <p>The certificate's SHA-256 must be exactly this.</p>
+        <pre class="wrapq"><code id="fp">72ad25a3d8366a07339c7b239be0dfd70d427cfb7dfe498b92621e4c604595ef</code></pre>
+        <button class="cp" type="button" data-copy="fp" hidden>Copy fingerprint</button>
       </div>
-      <aside class="card">
-        <h3 style="margin-bottom:14px">News</h3>
-        <ul class="news">
-          {{news}}
-        </ul>
-      </aside>
     </div>
-  </div>
+  </details>
 </section>
 
-<section id="report">
-  <div class="wrap">
-    <div class="report">
-      <div>
-        <h2>Found a problem?</h2>
-        <p>Tell us on GitHub. Please include your app version, Android version and phone, and never attach a backup file or your data.</p>
-      </div>
-      <a class="btn" href="https://github.com/Khaledbahaaeldin/Emberbyte/issues/new/choose">Report an issue</a>
-    </div>
+<section class="wrap log" id="changelog" aria-labelledby="h-log">
+  <h2 id="h-log" data-r>Changelog</h2>
+  <div class="latest" data-r>
+    {{changelog}}
+  </div>
+  <aside data-r style="--d:1" aria-label="News and earlier releases">
+    <h3 class="sub">News</h3>
+    <ul class="posts">
+      {{news}}
+    </ul>
+    {{older}}
+  </aside>
+</section>
+
+<section class="wrap makers" id="makers" aria-labelledby="h-makers">
+  <h2 id="h-makers" data-r>Made by two people who wanted a monitor they could trust.</h2>
+  <div class="who" data-r>
+    <h3><a href="https://github.com/Khaledbahaaeldin">Khaled Bahaa Eldin</a></h3>
+    <p>Maintainer. Product, design and releases.</p>
+  </div>
+  <div class="who" data-r style="--d:1">
+    <h3><a href="https://github.com/OmarAminAI">Omar Amin</a></h3>
+    <p>Implementation and testing, and the research that kept Emberbyte free of any VPN.</p>
+  </div>
+  <div class="who" data-r style="--d:2">
+    <h3>Found a problem?</h3>
+    <p>Include your app version, Android version and phone. Never attach a backup or your own data.</p>
+    <a class="tl" href="https://github.com/Khaledbahaaeldin/Emberbyte/issues/new/choose">Report an issue</a>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <div>Emberbyte is free software under the GPL-3.0-or-later.<br>This site uses no analytics and no cookies.</div>
-    <ul>
-      <li><a href="https://github.com/Khaledbahaaeldin/Emberbyte">Source</a></li>
-      <li><a href="https://github.com/Khaledbahaaeldin/Emberbyte/issues">Issues</a></li>
-      <li><a href="https://github.com/Khaledbahaaeldin/Emberbyte/blob/main/LICENSE">Licence</a></li>
-      <li><a href="https://khaled-bahaaeldin.vercel.app/" rel="author">Built by Khaled</a></li>
-    </ul>
+  <div class="wrap foot">
+    <div><a class="brand" href="#top" aria-label="Emberbyte, back to top">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C68 30 84 48 84 67a34 34 0 0 1-68 0C16 48 32 30 50 8Z" fill="#FF7A33"/><path d="M50 44C59 56 66 65 66 74a16 16 0 0 1-32 0C34 65 41 56 50 44Z" fill="#FFD5B8"/></svg>
+      Emberbyte
+    </a>
+    <p>Your data, counted on your phone and sent nowhere.</p></div>
+    <nav aria-label="On this page">
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      {{coming_nav}}
+      <a href="#download">Download</a>
+      <a href="#changelog">Changelog</a>
+    </nav>
+    <nav aria-label="Project">
+      <a href="https://github.com/Khaledbahaaeldin/Emberbyte">Source code</a>
+      <a href="https://github.com/Khaledbahaaeldin/Emberbyte/issues">Issues</a>
+      <a href="https://github.com/Khaledbahaaeldin/Emberbyte/blob/main/LICENSE">Licence</a>
+      <a href="https://khaled-bahaaeldin.vercel.app/" rel="author">Built by Khaled</a>
+    </nav>
+    <p class="fine">Free software under the GPL-3.0-or-later. This site uses no cookies and no analytics. Theme palettes belong to their authors, and the site's typeface is Mona Sans (SIL Open Font License). Parts of the code were written with Gemini, and specifications and reviews with Claude. <a href="https://github.com/Khaledbahaaeldin/Emberbyte/blob/main/CONTRIBUTORS.md">Full credits</a></p>
   </div>
 </footer>
-
-<script src="assets/themes.js"></script>
-<script src="app.js"></script>
 </body>
 </html>
