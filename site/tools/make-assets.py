@@ -46,7 +46,6 @@ CARDS = [
     ("plan_lasts", "3_plans", (42, 412, 1038, 1658)),
     ("plan_runs_out", "4_what_if", (42, 412, 1038, 2130)),  # ends above the app's floating navigation bar
     ("each_day", "6_app_detail", (42, 1477, 1038, 2285)),
-    ("most_used", "2_apps", (42, 1283, 1038, 1535)),
 ]
 
 
