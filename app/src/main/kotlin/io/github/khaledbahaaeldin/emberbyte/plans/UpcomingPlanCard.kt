@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.plan.ScopeLine
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 
 @Composable
@@ -107,6 +108,7 @@ fun UpcomingPlanCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.muted,
                 )
+                ScopeLine(model)
             }
             Box {
                 IconButton(

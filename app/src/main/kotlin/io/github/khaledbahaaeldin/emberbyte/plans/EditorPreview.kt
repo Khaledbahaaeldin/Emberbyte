@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.plan.ScopeLine
 import io.github.khaledbahaaeldin.emberbyte.ui.design.progress.WavyRing
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.Corner
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.mixedCorners
@@ -58,11 +59,13 @@ internal fun EditorPreviewCard(
                 if (preview.isEstimated) {
                     EstimatedBadge()
                 }
-                Text(
-                    text = preview.usedText.asString(),
-                    style = EmberbyteType.heading(PlanFlowType.CardTitle),
-                    color = palette.text,
-                )
+                if (!preview.scopeNoData) {
+                    Text(
+                        text = preview.usedText.asString(),
+                        style = EmberbyteType.heading(PlanFlowType.CardTitle),
+                        color = palette.text,
+                    )
+                }
                 Text(
                     text = (preview.startsAtText ?: preview.daysLeftText).asString(),
                     style = EmberbyteType.heading(PlanFlowType.Caption),
@@ -75,6 +78,7 @@ internal fun EditorPreviewCard(
                         color = palette.muted,
                     )
                 }
+                ScopeLine(preview)
             }
         }
     }

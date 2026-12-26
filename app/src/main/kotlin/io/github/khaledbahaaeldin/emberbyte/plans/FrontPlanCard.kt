@@ -55,6 +55,7 @@ import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.ui.design.controls.ConnectedButtonGroup
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ForceLtr
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.plan.ScopeLine
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanStatusKind
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.EmberbyteAnimatedVisibility
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.pressMorph
@@ -220,6 +221,7 @@ fun FrontPlanCard(
                         )
                     }
                 }
+                ScopeLine(model)
             }
 
             // Ring + remaining number + status pill
@@ -246,12 +248,15 @@ fun FrontPlanCard(
                             color = palette.text,
                         )
                     }
-                    ForceLtr {
-                        Text(
-                            text = model.usedText.asString(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = palette.muted,
-                        )
+                    // With no per-app data yet "0 B of X" would be a confident zero; the scope line says so instead.
+                    if (!model.scopeNoData) {
+                        ForceLtr {
+                            Text(
+                                text = model.usedText.asString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = palette.muted,
+                            )
+                        }
                     }
                     Surface(
                         shape = MaterialTheme.shapes.small,

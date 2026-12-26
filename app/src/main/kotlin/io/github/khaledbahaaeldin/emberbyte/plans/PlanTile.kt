@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ForceLtr
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.plan.ScopeLine
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanStatusKind
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.pressMorph
 import io.github.khaledbahaaeldin.emberbyte.ui.design.progress.WavyRing
@@ -141,6 +142,8 @@ fun PlanTileCard(
                     )
                 }
             }
+
+            ScopeLine(model)
 
             // 78 dp wavy ring with percent in the centre
             WavyRing(
