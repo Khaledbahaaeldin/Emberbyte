@@ -2,10 +2,8 @@
 """
 Builds the generated assets of the website from the app's own sources, so the site never drifts from the app:
 
-  * assets/screens/*.webp            the store screenshots, resized for the web
-  * assets/ui/*.webp                 single cards cut out of the same screenshots, with transparent corners
-  * assets/screens/home_ember.webp and the widget, notification and backup pieces in assets/ui: from other captures of
-    the app, which are not in the repository. Pass their folder with --captures; without it the committed files stay.
+  * assets/screens/home_ember.webp   the hero phone, from a capture of the app that is not in the repository. Pass its
+    folder with --captures; without it the committed file stays.
   * assets/themes.js                 the 12 themes (dark and light) read from the generated Kotlin palettes
   * assets/og.png, apple-touch-icon.png   the link preview image and the home-screen icon
 
@@ -22,7 +20,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
-SHOTS = ROOT / "fastlane/metadata/android/en-US/images/phoneScreenshots"
 PALETTES = ROOT / "ui/design/src/main/kotlin/io/github/khaledbahaaeldin/emberbyte/ui/design/theme/palette/GeneratedPalettes.kt"
 
 NAMES = {
@@ -32,63 +29,6 @@ NAMES = {
 }
 ROLES = ["background", "surface", "surface2", "text", "muted", "primary", "onPrimary", "accent", "onAccent",
          "warn", "onWarn", "danger", "onDanger", "track"]
-
-
-def screens():
-    from PIL import Image
-    for name in ["1_home", "2_apps", "3_plans", "4_what_if", "5_plan_flow", "6_app_detail", "7_themes", "8_light"]:
-        img = Image.open(SHOTS / f"{name}.png").convert("RGB")
-        w = 760
-        img = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
-        out = SITE / "assets/screens" / f"{name}.webp"
-        img.save(out, "WEBP", quality=82, method=6)
-        print("screen", out.name, out.stat().st_size // 1024, "KB")
-
-
-# Cards cut from the 1080 x 2400 screenshots: file, source, (left, top, right, bottom). They are real pixels.
-CARDS = [
-    ("each_day", "6_app_detail", (42, 1477, 1038, 2285)),
-]
-
-
-def cards():
-    """Cuts single cards out and makes the page background around their rounded corners transparent."""
-    from PIL import Image, ImageDraw
-    for name, src, box in CARDS:
-        img = Image.open(SHOTS / f"{src}.png").convert("RGB").crop(box)
-        w, h = img.size
-        bg = (0x11, 0x0F, 0x19)
-        far = lambda p: sum(abs(a - b) for a, b in zip(p, bg))
-        # flood fill the page background from every edge pixel that has it
-        fill = Image.new("L", (w + 2, h + 2), 0)
-        px = img.load()
-        fp = fill.load()
-        for x in range(w + 2):
-            for y in range(h + 2):
-                inside = 0 < x <= w and 0 < y <= h
-                fp[x, y] = 255 if inside and far(px[x - 1, y - 1]) > 9 else 0
-        ImageDraw.floodfill(fill, (0, 0), 128)
-        alpha = Image.new("L", (w, h), 255)
-        ap = alpha.load()
-        for x in range(w):
-            for y in range(h):
-                if fp[x + 1, y + 1] == 128:
-                    ap[x, y] = 0
-        # soften the anti-aliased rim: a pixel next to the outside takes its neighbour's card colour and partial alpha
-        rim = [(x, y) for x in range(w) for y in range(h) if ap[x, y] and any(
-            not (0 <= x + dx < w and 0 <= y + dy < h) or ap[x + dx, y + dy] == 0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
-        for x, y in rim:
-            sx = min(max(x + (6 if x < w / 2 else -6), 0), w - 1)
-            sy = min(max(y + (6 if y < h / 2 else -6), 0), h - 1)
-            full = px[sx, sy]
-            ap[x, y] = min(255, round(255 * far(px[x, y]) / max(1, far(full))))
-            px[x, y] = full
-        img.putalpha(alpha)
-        img = img.crop(alpha.getbbox())
-        out = SITE / "assets/ui" / f"{name}.webp"
-        out.parent.mkdir(exist_ok=True)
-        img.save(out, "WEBP", quality=84, method=6)
-        print("card", out.name, img.size, out.stat().st_size // 1024, "KB")
 
 
 def rounded(img, radii):
@@ -107,60 +47,15 @@ def rounded(img, radii):
     return img
 
 
-def save_ui(name, img, quality=86):
-    out = SITE / "assets/ui" / f"{name}.webp"
-    out.parent.mkdir(exist_ok=True)
-    img.save(out, "WEBP", quality=quality, method=6)
-    print("ui", out.name, img.size, out.stat().st_size // 1024, "KB")
-
-
-def pace():
-    """
-    The plan that runs out early, cut into the warning (top of the card) and the what-if (bottom of the card).
-    The two bars are saved apart from the card, so the page can fill them; stacked, they are the screenshot again.
-    """
+def hero(captures):
+    """The hero phone. Its Ember capture is not a store screenshot, so it comes from a folder given with --captures."""
     from PIL import Image
-    shot = Image.open(SHOTS / "4_what_if.png").convert("RGB")
-    card, track = shot.getpixel((60, 1149)), shot.getpixel((900, 1149))
-    corners = (90, 90, 90, 28)
-    top = Image.new("RGB", (996, 1080), card)
-    top.paste(shot.crop((42, 412, 1038, 1452)), (0, 0))
-    for name, y, end in (("bar_time", 1134, 540), ("bar_data", 1240, 726)):
-        bar = shot.crop((84, y, end, y + 32))
-        save_ui(name, rounded(bar, (16, 16, 16, 16)), 92)
-        fill = bar.getpixel((60, 16))
-        span = sum(abs(a - b) for a, b in zip(fill, card))
-        for x in range(84, end):
-            for yy in range(y, y + 32):
-                a = 1 if x > 101 else min(1, sum(abs(p - q) for p, q in zip(shot.getpixel((x, yy)), card)) / span)
-                top.putpixel((x - 42, yy - 412), tuple(round(c + (t - c) * a) for c, t in zip(card, track)))
-    save_ui("plan_warning", rounded(top, corners))
-    what_if = Image.new("RGB", (996, 534), card)
-    what_if.paste(shot.crop((42, 1654, 1038, 2106)), (0, 40))
-    save_ui("plan_what_if", rounded(what_if, corners))
-
-
-# Pieces for the grid of small things. Screens that are not store screenshots come from a folder given with --captures.
-def pieces(captures):
-    from PIL import Image
-    shot = lambda f: Image.open(f).convert("RGB")
-    save_ui("live_speed", rounded(shot(SHOTS / "1_home.png").crop((42, 1410, 527, 1981)), (84, 84, 28, 84)))
     if not captures:
-        print("skipped the hero phone and the widget, notification and backup pieces: no --captures folder")
+        print("skipped the hero phone: no --captures folder")
         return
-    img = shot(captures / "theme_ember_dark.png")
+    img = Image.open(captures / "theme_ember_dark.png").convert("RGB")
     img = img.resize((760, round(img.height * 760 / img.width)), Image.LANCZOS)
     img.save(SITE / "assets/screens/home_ember.webp", "WEBP", quality=84, method=6)
-    for name, src, box, r in PIECES:
-        save_ui(name, rounded(shot(captures / f"{src}.png").crop(box), (r, r, r, r)))
-
-
-PIECES = [
-    ("widget_today", "widgets_1", (71, 763, 1009, 1093), 74),
-    ("widget_dashboard", "widgets_2", (71, 999, 1009, 1824), 74),
-    ("notification", "notification", (45, 673, 1035, 1030), 74),
-    ("backup", "backup", (66, 769, 1014, 1572), 80),
-]
 
 
 def themes():
@@ -259,10 +154,7 @@ def social_images():
 
 
 if __name__ == "__main__":
-    screens()
-    cards()
-    pace()
     args = sys.argv[1:]
-    pieces(Path(args[args.index("--captures") + 1]) if "--captures" in args else None)
+    hero(Path(args[args.index("--captures") + 1]) if "--captures" in args else None)
     themes()
     social_images()

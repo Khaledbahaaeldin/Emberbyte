@@ -8,12 +8,16 @@ A static site (no framework, no analytics, no cookies) deployed on Vercel from t
   releases, the news list (`news/*.md`), `robots.txt`, `sitemap.xml` and `404.html`. It needs only Node 18+.
 - If GitHub's API is unreachable the build uses `data/releases.json` (a committed snapshot), so a deploy never fails
   because of it. `--offline` forces the snapshot.
-- Most of `assets/` is generated from the app's own sources by `python tools/make-assets.py` (needs `pip install
-  fonttools brotli pillow`): the screenshots and the single cards cut from them (`assets/ui`), both from
-  `fastlane/.../phoneScreenshots`, the 12 themes from the generated palettes, the link preview image and the icon.
-- A few captures are not store screenshots (the hero's Ember theme, the widgets, the notification and the backup
-  dialog). `make-assets.py --captures FOLDER` cuts them again from full 1080 px captures: `theme_ember_dark.png`,
-  `widgets_1.png`, `widgets_2.png`, `notification.png`, `backup.png`. The boxes are in `PIECES`.
+- `python tools/make-assets.py` (needs `pip install fonttools brotli pillow`) generates the 12 themes from the app's
+  palettes, the link preview image and the icon. With `--captures FOLDER` it also cuts the hero phone again from a full
+  1080 px capture named `theme_ember_dark.png`. That phone is the only screenshot on the page.
+- Everything else that shows the app is an explainer: HTML, CSS and a few inline SVG shapes. `index.html` holds each one
+  in its **finished** state, which is what visitors without JavaScript or with reduced motion see. `app.js` puts it back
+  to its first frame with the classes `w1`, `w2`, ... ("waiting for step n") and removes them on a timeline;
+  the curves and durations are in the motion block at the end of `styles.css`. To add one: give it `class="x"`,
+  `data-x="name"` and a `ready.name` function.
+- The widget's soft shapes are computed in `build-site.mjs` with the same number of points, so any shape morphs into any
+  other. The widget explainer shows shapes and themes from the next release: change its caption when that ships.
 - The hero's wave is CSS and has to meet the wave inside the screenshot. If the Home screen changes, update the
   `--line-y` numbers and `.rest` in `styles.css`.
 - `assets/team/*.webp` are the makers' public GitHub pictures at 192 px. Replace the files when the pictures change.
