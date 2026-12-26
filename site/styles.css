@@ -28,6 +28,7 @@
   --bg: #0e0d10;
   --slab-bg: #18171b;
   --line: rgb(255 255 255 / .12);
+  --edge: rgb(255 255 255 / .34);
   --text: #f3f1f4;
   --muted: #a5a1aa;
   --accent: #ff7a33;
@@ -47,6 +48,7 @@
   --bg: #fafafa;
   --slab-bg: #efeef0;
   --line: rgb(20 18 24 / .13);
+  --edge: rgb(20 18 24 / .38);
   --text: #151418;
   --muted: #5f5b66;
   --accent: #b84100;
@@ -60,6 +62,7 @@
     --bg: #fafafa;
     --slab-bg: #efeef0;
     --line: rgb(20 18 24 / .13);
+    --edge: rgb(20 18 24 / .38);
     --text: #151418;
     --muted: #5f5b66;
     --accent: #b84100;
@@ -89,6 +92,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 main:focus { outline: 0; }
 ::selection { background: var(--ember); color: var(--on-ember); }
 [hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 h1, h2 { font-weight: 600; letter-spacing: -.042em; line-height: 1; text-wrap: balance; }
 h2 { font-size: clamp(2.5rem, 1.7rem + 3.3vw, 4.5rem); }
@@ -192,6 +196,14 @@ h1 { font-size: clamp(3rem, 6.35vw, 7.5rem); letter-spacing: -.052em; line-heigh
 .ln > span { display: block; }
 .hero .lead { margin-top: 32px; max-width: 25em; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 40px; }
+.also { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 11px; border: 1px solid var(--line); border-radius: 99px;
+  font-size: .875rem; font-weight: 500; letter-spacing: -.005em; text-decoration: none; white-space: nowrap;
+  transition: transform 160ms var(--ui), border-color 160ms ease;
+}
+.chip svg { width: 18px; height: 18px; fill: currentColor; }
+.chip:active { transform: scale(.97); }
 .stage { position: relative; overflow: hidden; border-radius: var(--slab); background: var(--ember); perspective: 1400px; }
 .rig { position: absolute; inset: 0; transform-style: preserve-3d; }
 .stage .phone { position: absolute; }
@@ -273,13 +285,31 @@ dd { margin-top: 8px; max-width: 22em; color: var(--muted); }
 .ember .body { color: inherit; margin-bottom: 96px; }
 .ember .meta { margin-top: 20px; font-size: .9375rem; }
 .ember :focus-visible { outline-color: var(--on-ember); }
-.ways { align-self: center; }
-.ways > * { display: block; padding: 24px 0; text-decoration: none; }
-.ways > * + * { border-top: 1px solid var(--line); }
-.ways b { display: block; font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; transition: transform 240ms var(--ui); }
-.ways span { color: var(--muted); }
-.ways p b { color: var(--muted); }
-@media (hover: hover) and (pointer: fine) { .ways a:hover b { transform: translateX(6px); } }
+/* where to get it: one hairline pill per source. The tiles carry the stores' own colours;
+   the small chips in the hero show the same marks in one colour. */
+.ways { align-self: center; display: grid; gap: 12px; }
+.pill {
+  display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 15px 24px 15px 15px; border: 1px solid var(--line); border-radius: 99px;
+  text-decoration: none; transition: transform 160ms var(--ui), border-color 160ms ease;
+}
+.pill:focus-visible, .chip:focus-visible { border-radius: 99px; }
+.tile { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; }
+.tile svg { width: 24px; height: 24px; fill: currentColor; }
+.gh .tile { background: var(--btn); color: var(--on-btn); }
+.orion .tile { background: #5b5fde; }
+.obt .tile { background: #6438b5; }
+.what { flex: 1; min-width: 0; line-height: 1.35; }
+.what b, .what > span { display: block; }
+.what b { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
+.what > span { font-size: .9375rem; color: var(--muted); }
+.go { flex: none; width: 20px; height: 20px; fill: var(--muted); transition: transform 160ms var(--ui), fill 160ms ease; }
+.soon { display: flex; gap: 8px; width: fit-content; margin-top: 4px; padding: 6px 16px; border-radius: 99px; background: var(--slab-bg); font-size: .875rem; color: var(--muted); }
+.soon b { font-weight: 600; }
+.pill:active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover, .chip:hover { border-color: var(--edge); }
+  .pill:hover .go { fill: currentColor; }
+}
 .verify { grid-column: 1 / -1; }
 summary { display: flex; align-items: center; justify-content: space-between; min-height: 64px; font-size: 1.125rem; font-weight: 600; letter-spacing: -.015em; cursor: pointer; list-style: none; border-block: 1px solid var(--line); }
 summary::-webkit-details-marker { display: none; }
@@ -347,6 +377,7 @@ footer { margin-top: 160px; border-top: 1px solid var(--line); }
   .download { gap: 32px 40px; }
   .ember { padding: 48px 40px; }
 }
+@media (max-width: 900px) { .download { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
   .links { display: none; }
   .menu-b { display: grid; }
@@ -366,7 +397,7 @@ footer { margin-top: 160px; border-top: 1px solid var(--line); }
   .stage { height: 520px; }
   .stage .front { width: min(64%, 300px); left: 8%; top: 40px; }
   .stage .back { width: min(52%, 250px); right: -6%; top: 136px; }
-  .tally, .more, .vin, .download, .log, .makers, .facts, .next li { grid-template-columns: minmax(0, 1fr); }
+  .tally, .more, .vin, .log, .makers, .facts, .next li { grid-template-columns: minmax(0, 1fr); }
   .tally { gap: 72px; }
   .fig { font-size: clamp(7rem, 42vw, 15rem); }
   .cap { margin-top: 28px; }
@@ -404,6 +435,10 @@ footer { margin-top: 160px; border-top: 1px solid var(--line); }
   .more dl { grid-template-columns: 1fr; }
   .nav-end { gap: 0; }
   .btn.sm { padding: 0 14px; }
+  .pill { gap: 12px; padding-right: 18px; }
+  .also { gap: 6px; }
+  .chip { gap: 5px; min-height: 44px; padding: 0 9px 0 7px; font-size: .8125rem; }
+  .chip svg { width: 16px; height: 16px; }
   .chips span { left: 11px; font-size: .8125rem; }
 }
 
@@ -425,6 +460,11 @@ footer { margin-top: 160px; border-top: 1px solid var(--line); }
   .chips [data-r] { transition-delay: calc(var(--d) * 35ms); }
   .perm::after { transition: transform 700ms cubic-bezier(.77, 0, .175, 1) 350ms; }
   .denied.pre .perm::after { transform: scaleX(0); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pill:hover:not(:active) { transform: translateY(-1px); }
+    .pill:hover .go { transform: translate(3px, -3px); }
+  }
 
   /* a small drift between the pieces of a composition while they scroll past */
   @supports (animation-timeline: view()) {

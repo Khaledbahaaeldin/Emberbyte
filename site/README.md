@@ -11,8 +11,9 @@ A static site (no framework, no analytics, no cookies) deployed on Vercel from t
 - Most of `assets/` is generated from the app's own sources by `python tools/make-assets.py` (needs `pip install
   fonttools brotli pillow`): the screenshots and the single cards cut from them (`assets/ui`), both from
   `fastlane/.../phoneScreenshots`, the 12 themes from the generated palettes, the link preview image and the icon.
-- Vendored as published: Mona Sans (SIL OFL, `assets/fonts/OFL-mona-sans.txt`) and three Phosphor icons inlined in
-  `index.html` (MIT, `assets/vendor/phosphor-icons-LICENSE.txt`). There is no JavaScript library.
+- Vendored as published: Mona Sans (SIL OFL, `assets/fonts/OFL-mona-sans.txt`) and four Phosphor icons inlined in
+  `index.html` (MIT, `assets/vendor/phosphor-icons-LICENSE.txt`). The GitHub, Orion Store and Obtainium marks are the
+  official ones, inlined once at the top of `index.html`; sources and licences are in `assets/vendor/store-marks.txt`. There is no JavaScript library.
 - `app.js` only adds behaviour. The page is complete without it, and motion is off when the visitor asks for less.
 
 ## The "next release" section

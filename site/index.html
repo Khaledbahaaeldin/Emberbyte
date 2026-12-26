@@ -26,6 +26,13 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<svg class="defs" hidden aria-hidden="true">
+  <!-- Official marks, one colour. Sources and licences: assets/vendor/store-marks.txt -->
+  <symbol id="m-gh" viewBox="0 0 24 24"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></symbol>
+  <symbol id="m-orion" viewBox="175 231 600 600"><path d="M506 253.2A30 30 0 0 1 557.2 257.3L666.3 475.7A30 30 0 0 1 638.4 519.1L378.9 509.1A30 30 0 0 1 355.7 461.6Z"/><circle cx="339.5" cy="679.5" r="140"/><rect x="500" y="550" width="250" height="250" rx="30"/></symbol>
+  <symbol id="m-obt" viewBox="69.3 97 60 60"><path d="m 109.8808,153.22596 c -0.73146,-0.38777 -5.00657,-2.75679 -25.032416,-13.87149 -5.57273,-3.09297 -10.93823,-6.06723 -11.92332,-6.60948 -2.23728,-1.23152 -2.58105,-1.53456 -2.58105,-2.27528 0,-0.3879 0.89293,-2.87231 2.98561,-8.30689 1.64209,-4.2644 3.09426,-8.0014 3.22705,-8.30444 0.3024,-0.69008 0.78972,-1.27621 1.26573,-1.52236 0.44558,-0.23042 11.58052,-4.29685 12.14814,-4.43644 0.61355,-0.1509 1.1428,0.13977 1.45487,0.79901 0.14976,0.31638 0.77213,1.94934 1.38303,3.6288 0.6109,1.67945 1.52036,4.16275 2.02104,5.51844 1.14709,3.10604 1.18992,3.54589 0.3912,4.01771 -0.2117,0.12505 -1.58874,0.66539 -3.06009,1.20075 -1.47136,0.53536 -2.87533,1.08982 -3.11993,1.23213 -0.56422,0.32826 -0.64913,0.83523 -0.20815,1.24273 0.17523,0.16193 3.00434,1.77571 6.28691,3.58618 9.174936,5.06035 8.665596,4.83136 9.277626,4.17097 0.29987,-0.32356 5.78141,-14.266 6.09596,-15.50521 0.1344,-0.5295 0.11969,-0.60308 -0.16695,-0.83519 -0.39165,-0.31714 -0.335,-0.33071 -3.93797,0.9431 -3.56937,1.26192 -3.90926,1.28864 -4.38744,0.34488 -0.25108,-0.49556 -4.095796,-11.05481 -4.334456,-11.90432 -0.15438,-0.5495 0.0344,-1.0717 0.49701,-1.37482 0.19228,-0.12598 2.990116,-1.19935 6.217406,-2.38526 4.78924,-1.75986 6.0081,-2.15842 6.63117,-2.16837 0.8037,-0.0128 0.90917,0.0424 15.64514,8.19599 1.02104,0.56495 1.56579,1.15961 1.56579,1.70925 0,0.21814 -3.6538,9.91011 -8.11957,21.53771 -6.2982,16.39877 -8.19916,21.21114 -8.4744,21.45338 -0.46789,0.41179 -0.8512,0.39392 -1.74794,-0.0815 z"/></symbol>
+  <symbol id="go" viewBox="0 0 256 256"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></symbol>
+</svg>
 <div id="top" class="sentinel" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
@@ -71,6 +78,11 @@
       <a class="btn" href="{{download_url}}">Download for Android</a>
       <a class="tl" href="#features">See what it does</a>
     </div>
+    <ul class="also up" style="--d:5" aria-label="Where to get it">
+      <li><a class="chip gh" href="{{download_url}}"><span class="vh">Download from </span><svg aria-hidden="true"><use href="#m-gh"/></svg>GitHub</a></li>
+      <li><a class="chip orion" href="https://rookieenough.github.io/Orion-Data/redirect.html?id=emberbyte"><span class="vh">Download from </span><svg aria-hidden="true"><use href="#m-orion"/></svg>Orion Store</a></li>
+      <li><a class="chip obt" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.khaledbahaaeldin.emberbyte%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FKhaledbahaaeldin%2FEmberbyte%22%2C%22author%22%3A%22Khaledbahaaeldin%22%2C%22name%22%3A%22Emberbyte%22%7D"><span class="vh">Download from </span><svg aria-hidden="true"><use href="#m-obt"/></svg>Obtainium</a></li>
+    </ul>
   </div>
   <div class="stage" id="stage">
     <div class="rig">
@@ -198,12 +210,24 @@
     <a class="btn ink" href="{{apk_url}}">Download the APK</a>
     <p class="meta">Version {{version}}, {{apk_size}}, {{published}}</p>
   </div>
-  <div class="ways" data-r style="--d:1">
-    <a href="{{download_url}}"><b>GitHub Releases</b><span>The signed APK and its checksum</span></a>
-    <a href="https://rookieenough.github.io/Orion-Data/redirect.html?id=emberbyte"><b>Orion Store</b><span>Installs the same APK and keeps it updated</span></a>
-    <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.khaledbahaaeldin.emberbyte%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FKhaledbahaaeldin%2FEmberbyte%22%2C%22author%22%3A%22Khaledbahaaeldin%22%2C%22name%22%3A%22Emberbyte%22%7D"><b>Obtainium</b><span>Installs and updates straight from GitHub</span></a>
-    <p><b>F-Droid</b><span>Planned, not listed yet</span></p>
-  </div>
+  <ul class="ways" aria-label="Where to get it">
+    <li data-r style="--d:1"><a class="pill gh" href="{{download_url}}">
+      <span class="tile"><svg aria-hidden="true"><use href="#m-gh"/></svg></span>
+      <span class="what"><b><span class="vh">Download from </span>GitHub Releases</b> <span>Signed APK and checksum</span></span>
+      <svg class="go" aria-hidden="true"><use href="#go"/></svg>
+    </a></li>
+    <li data-r style="--d:2"><a class="pill orion" href="https://rookieenough.github.io/Orion-Data/redirect.html?id=emberbyte">
+      <span class="tile"><svg aria-hidden="true"><use href="#m-orion"/></svg></span>
+      <span class="what"><b><span class="vh">Download from </span>Orion Store</b> <span>Installs and updates it</span></span>
+      <svg class="go" aria-hidden="true"><use href="#go"/></svg>
+    </a></li>
+    <li data-r style="--d:3"><a class="pill obt" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.khaledbahaaeldin.emberbyte%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FKhaledbahaaeldin%2FEmberbyte%22%2C%22author%22%3A%22Khaledbahaaeldin%22%2C%22name%22%3A%22Emberbyte%22%7D">
+      <span class="tile"><svg aria-hidden="true"><use href="#m-obt"/></svg></span>
+      <span class="what"><b><span class="vh">Download from </span>Obtainium</b> <span>Updates from GitHub</span></span>
+      <svg class="go" aria-hidden="true"><use href="#go"/></svg>
+    </a></li>
+    <li data-r style="--d:4"><p class="soon"><b>F-Droid</b> <span>Planned</span></p></li>
+  </ul>
   <details class="verify">
     <summary>Verify your download</summary>
     <div class="vin">

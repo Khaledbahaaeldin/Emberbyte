@@ -1,0 +1,14 @@
+Store marks inlined in index.html. They identify the places the download links lead to and imply no endorsement.
+Each mark belongs to its project. The shapes are unchanged; they are shown in one colour, without their backgrounds.
+
+GitHub (symbol m-gh)
+  Octicons "mark-github-24", https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg
+  MIT, see octicons-LICENSE.txt. The GitHub logo is a trademark of GitHub, Inc.
+
+Orion Store (symbol m-orion, tile colour #5B5FDE from the same file)
+  https://github.com/RookieEnough/Orion-Website/blob/main/media/brand/orion-logo.svg
+  GPL-3.0, https://github.com/RookieEnough/Orion-Website/blob/main/LICENSE
+
+Obtainium (symbol m-obt, tile colour #6438B5 from the theme colour of apps.obtainium.imranr.dev)
+  https://github.com/ImranR98/Obtainium/blob/main/assets/graphics/icon.svg
+  GPL-3.0, https://github.com/ImranR98/Obtainium/blob/main/LICENSE.md
