@@ -42,7 +42,11 @@ class AllowanceWidget : GlanceAppWidget() {
         val config = WidgetConfigStore.read(context, id)
         val palettes = WidgetTheme.resolvePalettes(context, config)
         val budget = ImageBudget()
-        provideContent { AllowanceLayout(data, palettes, config, budget, LocalSize.current) }
+        provideContent {
+            WithAppearance(config, palettes) { appearanceConfig, appearancePalettes ->
+                AllowanceLayout(data, appearancePalettes, appearanceConfig, budget, LocalSize.current)
+            }
+        }
     }
 
     @Composable

@@ -50,7 +50,11 @@ class PlansWidget : GlanceAppWidget() {
         val config = WidgetConfigStore.read(context, id)
         val palettes = WidgetTheme.resolvePalettes(context, config)
         val budget = ImageBudget()
-        provideContent { PlansLayout(data, palettes, config, budget, LocalSize.current) }
+        provideContent {
+            WithAppearance(config, palettes) { appearanceConfig, appearancePalettes ->
+                PlansLayout(data, appearancePalettes, appearanceConfig, budget, LocalSize.current)
+            }
+        }
     }
 
     @Composable

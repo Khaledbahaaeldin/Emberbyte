@@ -29,7 +29,9 @@ class HeroWidget : GlanceAppWidget() {
         val budget = ImageBudget()
 
         provideContent {
-            TodayLayout(data, palettes, config, budget, LocalSize.current)
+            WithAppearance(config, palettes) { appearanceConfig, appearancePalettes ->
+                TodayLayout(data, appearancePalettes, appearanceConfig, budget, LocalSize.current)
+            }
         }
     }
 

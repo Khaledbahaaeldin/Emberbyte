@@ -35,7 +35,10 @@ fun renderGlanceTree(
                 content()
             }
         }
-        clock.sendFrame(0L)
+        // Let effects (produceState and the like) finish and their recompositions land.
+        repeat(5) { n -> kotlinx.coroutines.delay(20)
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+            clock.sendFrame(n.toLong()) }
         recomposer.cancel()
         recomposer.close()
         job.cancel()

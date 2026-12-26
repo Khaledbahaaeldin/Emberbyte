@@ -55,7 +55,9 @@ class BentoWidget : GlanceAppWidget() {
         val budget = ImageBudget()
 
         provideContent {
-            BentoLayout(data, palettes, config, budget, LocalSize.current)
+            WithAppearance(config, palettes) { appearanceConfig, appearancePalettes ->
+                BentoLayout(data, appearancePalettes, appearanceConfig, budget, LocalSize.current)
+            }
         }
     }
 

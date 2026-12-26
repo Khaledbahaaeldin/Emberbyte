@@ -48,7 +48,9 @@ class PlanWidget : GlanceAppWidget() {
         val budget = ImageBudget()
 
         provideContent {
-            PlanLayout(data, palettes, config, budget, LocalSize.current)
+            WithAppearance(config, palettes) { appearanceConfig, appearancePalettes ->
+                PlanLayout(data, appearancePalettes, appearanceConfig, budget, LocalSize.current)
+            }
         }
     }
 

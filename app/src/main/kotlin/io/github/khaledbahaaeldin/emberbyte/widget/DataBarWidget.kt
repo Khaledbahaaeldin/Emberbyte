@@ -45,7 +45,11 @@ class DataBarWidget : GlanceAppWidget() {
         val config = WidgetConfigStore.read(context, id)
         val palettes = WidgetTheme.resolvePalettes(context, config)
         val budget = ImageBudget()
-        provideContent { DataBarLayout(data, palettes, config, budget, LocalSize.current) }
+        provideContent {
+            WithAppearance(config, palettes) { appearanceConfig, appearancePalettes ->
+                DataBarLayout(data, appearancePalettes, appearanceConfig, budget, LocalSize.current)
+            }
+        }
     }
 
     @Composable
