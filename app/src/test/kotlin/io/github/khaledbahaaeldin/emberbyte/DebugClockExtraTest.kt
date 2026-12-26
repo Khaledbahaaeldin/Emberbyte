@@ -13,6 +13,8 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+// create(), not setup(): setup() draws the first-run Welcome screen, whose endless ambient animation
+// keeps the test looper from ever going idle. The extra is read in onCreate, so nothing needs drawing.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class DebugClockExtraTest {
@@ -34,7 +36,7 @@ class DebugClockExtraTest {
             putExtra("debug_fake_now", targetEpochMillis)
         }
 
-        Robolectric.buildActivity(MainActivity::class.java, intent).setup()
+        Robolectric.buildActivity(MainActivity::class.java, intent).create()
 
         assertEquals(Instant.ofEpochMilli(targetEpochMillis), AppClock.instant())
     }
@@ -42,7 +44,7 @@ class DebugClockExtraTest {
     @Test
     fun missing_intent_extra_keeps_default_clock() {
         val intent = Intent()
-        Robolectric.buildActivity(MainActivity::class.java, intent).setup()
+        Robolectric.buildActivity(MainActivity::class.java, intent).create()
 
         assertNull(AppClock.fakeNow)
     }
