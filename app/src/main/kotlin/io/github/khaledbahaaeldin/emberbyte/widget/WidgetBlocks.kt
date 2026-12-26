@@ -7,15 +7,27 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.Emittable
 import kotlinx.coroutines.launch
 
+/** Most frames [renderGlanceTree] advances while it waits for the tree to stop changing. */
+private const val MAX_SETTLE_FRAMES = 40
+
+/** Consecutive frames with an identical tree that count as "settled". */
+private const val STABLE_FRAMES = 3
+
 /**
  * Test harness function: renders a Glance @Composable hierarchy into an [Emittable] root tree
  * so unit tests can inspect semantic properties, content descriptions, and modifiers.
+ *
+ * The tree is advanced frame by frame, without real-time waits, until it has not changed for
+ * [STABLE_FRAMES] frames in a row (or [MAX_SETTLE_FRAMES] is reached), so effects such as `produceState`
+ * have landed. [afterFirstSettle] runs once the first composition has settled, then the tree settles
+ * again: use it to change state a composition reads, such as a `mutableStateOf` behind `LocalState`.
  */
 @androidx.annotation.VisibleForTesting
 @android.annotation.SuppressLint("RestrictedApi")
 fun renderGlanceTree(
     context: Context,
     size: DpSize = DpSize(200.dp, 200.dp),
+    afterFirstSettle: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ): Emittable = kotlinx.coroutines.runBlocking {
     kotlinx.coroutines.withTimeout(10_000) {
@@ -35,10 +47,26 @@ fun renderGlanceTree(
                 content()
             }
         }
-        // Let effects (produceState and the like) finish and their recompositions land.
-        repeat(5) { n -> kotlinx.coroutines.delay(20)
-            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
-            clock.sendFrame(n.toLong()) }
+        var frame = 0L
+        suspend fun settle() {
+            var previous: String? = null
+            var stable = 0
+            repeat(MAX_SETTLE_FRAMES) {
+                kotlinx.coroutines.yield()
+                androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+                clock.sendFrame(frame++)
+                kotlinx.coroutines.yield()
+                val now = root.toString()
+                stable = if (now == previous) stable + 1 else 0
+                previous = now
+                if (stable >= STABLE_FRAMES && !recomposer.hasPendingWork) return
+            }
+        }
+        settle()
+        if (afterFirstSettle != null) {
+            afterFirstSettle()
+            settle()
+        }
         recomposer.cancel()
         recomposer.close()
         job.cancel()
@@ -51,4 +79,4 @@ fun renderGlanceTree(
 fun renderGlanceTree(
     context: Context,
     content: @Composable () -> Unit
-): Emittable = renderGlanceTree(context, DpSize(200.dp, 200.dp), content)
+): Emittable = renderGlanceTree(context, DpSize(200.dp, 200.dp), null, content)

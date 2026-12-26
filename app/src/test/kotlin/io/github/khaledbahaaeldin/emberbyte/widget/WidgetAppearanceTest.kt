@@ -2,6 +2,9 @@ package io.github.khaledbahaaeldin.emberbyte.widget
 
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.mutablePreferencesOf
@@ -67,5 +70,25 @@ class WidgetAppearanceTest {
         val start = WidgetConfig(WidgetShape.CLOVER, WidgetConfig.APP_THEME, WidgetMode.LIGHT)
         val shape = W.images(render(null, readAtStart = start)).first()
         assertTrue(shape.provider.toString().contains(shapeDrawable(WidgetShape.CLOVER).toString()))
+    }
+
+    @Test fun a_state_that_changes_after_the_first_frame_switches_shape_and_palette_in_the_same_session() {
+        val initial = WidgetConfig()
+        val saved = WidgetConfig(WidgetShape.SUNNY, WidgetConfig.APP_THEME, WidgetMode.DARK)
+        var state by mutableStateOf<Preferences>(stateOf(initial))
+        val tree = runBlocking {
+            val palettes = WidgetTheme.resolvePalettes(context, initial)
+            renderGlanceTree(context, size, afterFirstSettle = { state = stateOf(saved) }) {
+                CompositionLocalProvider(LocalState provides state) {
+                    WithAppearance(initial, palettes) { config, p ->
+                        AllowanceLayout(W.data(allowance = 2_000_000_000L), p, config, ImageBudget(), size)
+                    }
+                }
+            }
+        }
+        val shape = W.images(tree).first()
+        assertTrue(shape.provider.toString(), shape.provider.toString().contains(shapeDrawable(WidgetShape.SUNNY).toString()))
+        val tint = (shape.colorFilterParams as androidx.glance.TintColorFilterParams).colorProvider
+        assertEquals(androidx.compose.ui.graphics.Color(dusk.dark.surface.value), tint.getColor(context))
     }
 }
