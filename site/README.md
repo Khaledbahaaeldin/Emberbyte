@@ -11,6 +11,13 @@ A static site (no framework, no analytics, no cookies) deployed on Vercel from t
 - Most of `assets/` is generated from the app's own sources by `python tools/make-assets.py` (needs `pip install
   fonttools brotli pillow`): the screenshots and the single cards cut from them (`assets/ui`), both from
   `fastlane/.../phoneScreenshots`, the 12 themes from the generated palettes, the link preview image and the icon.
+- A few captures are not store screenshots (the hero's Ember theme, the widgets, the notification and the backup
+  dialog). `make-assets.py --captures FOLDER` cuts them again from full 1080 px captures: `theme_ember_dark.png`,
+  `widgets_1.png`, `widgets_2.png`, `notification.png`, `backup.png`. The boxes are in `PIECES`.
+- The hero's wave is CSS and has to meet the wave inside the screenshot. If the Home screen changes, update the
+  `--line-y` numbers and `.rest` in `styles.css`.
+- `assets/team/*.webp` are the makers' public GitHub pictures at 192 px. Replace the files when the pictures change.
+- Orion Store is shown as "Not listed right now". When it is listed again, turn that label back into a pill link.
 - Vendored as published: Mona Sans (SIL OFL, `assets/fonts/OFL-mona-sans.txt`) and four Phosphor icons inlined in
   `index.html` (MIT, `assets/vendor/phosphor-icons-LICENSE.txt`). The GitHub, Orion Store and Obtainium marks are the
   official ones, inlined once at the top of `index.html`; sources and licences are in `assets/vendor/store-marks.txt`. There is no JavaScript library.
