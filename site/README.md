@@ -27,6 +27,10 @@ A static site (no framework, no analytics, no cookies) deployed on Vercel from t
 - Motion is one system, described in the comment at the top of the motion block in `styles.css` (curves, durations, one
   stagger step, what stays still). Put `data-r` on anything that should arrive when it is scrolled to, and
   `style="--d:n"` to place it n steps later. An `h2` with `data-r` rises line by line.
+- The welcome screen (1.6 s) is the `.intro` element and the `.opening` rules in `styles.css`. `assets/mode.js` decides
+  before the first paint if it shows: once a browser session, never with a `#section` in the address or reduced motion.
+  Any click, key, touch or scroll skips it. To see it again, clear the session storage. To remove it for good, delete
+  `data-intro` from the script tag in `index.html`.
 - `app.js` only adds behaviour. The page is complete without it, and motion is off when the visitor asks for less.
 
 ## The "next release" section

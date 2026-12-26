@@ -8,6 +8,30 @@
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var lightQuery = matchMedia("(prefers-color-scheme: light)");
 
+  // ---- welcome screen: CSS plays it and takes it away; this only holds the page still behind it and lets people skip it ----
+  (function () {
+    var intro = $(".intro"), lift = 900, page = all("header, .hero"), acts = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"];
+    if (!root.classList.contains("opening") || !document.getAnimations) { return; }
+    var clock = intro.getAnimations()[0];
+    if (!clock || clock.currentTime >= lift) { return; }
+    function free() { page.forEach(function (el) { el.inert = false; }); }
+    function off() { free(); acts.forEach(function (n) { removeEventListener(n, skip); }); }
+    function skip() {
+      var ahead = Math.max(0, lift - clock.currentTime);
+      off();
+      document.getAnimations().forEach(function (a) {
+        if (!a.animationName || a.timeline !== document.timeline) { return; }
+        a.currentTime += ahead; a.updatePlaybackRate(2);
+      });
+    }
+    // only what is behind the screen: freeing the whole page at once costs a frame just as the screen starts to lift
+    page.forEach(function (el) { el.inert = true; });
+    intro.addEventListener("animationstart", function (e) { if (e.target === intro && e.animationName === "lift") { free(); } });
+    intro.addEventListener("animationend", function (e) { if (e.animationName === "lift") { off(); intro.remove(); } });
+    setTimeout(off, 3000);
+    acts.forEach(function (n) { addEventListener(n, skip, { passive: true }); });
+  })();
+
   // ---- light and dark ----
   function mode() { return root.getAttribute("data-mode") || (lightQuery.matches ? "light" : "dark"); }
   function label() {

@@ -20,11 +20,13 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="assets/mode.js"></script>
+  <script src="assets/mode.js" data-intro></script>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
+<!-- the welcome screen: shown only when assets/mode.js says so, and gone after 1.6 s with or without app.js -->
+<div class="intro" aria-hidden="true"><p><span>Counted. Never shared.</span></p></div>
 <a class="skip" href="#main">Skip to content</a>
 <svg class="defs" hidden aria-hidden="true">
   <!-- Official marks, one colour. Sources and licences: assets/vendor/store-marks.txt -->

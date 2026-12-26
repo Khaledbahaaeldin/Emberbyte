@@ -6,7 +6,7 @@
   Space     8px steps; sections 160 (desktop) / 96 (phone)
   Corners   --slab: three large corners and one small one, the shape of the app's cards; controls are pills
   Lines     1px hairlines instead of boxes, no drop shadows on flat surfaces
-  Layers    header 10, skip link 20 (the phone menu is in the top layer)
+  Layers    header 10, skip link 20, welcome screen 30 (the phone menu is in the top layer)
   Motion    one system, described at the top of the motion block near the end of this file
 */
 @font-face {
@@ -609,10 +609,13 @@ footer { position: relative; margin-top: 160px; border-top: 1px solid transparen
   .chips span { left: 11px; font-size: .8125rem; }
 }
 
-/* ---- split headlines --------------------------------------------------------------------------------------------- */
-.hl { clip-path: inset(-.06em -.1em -.18em); } /* a line that masks its own text, without adding any height */
-.hl, .hl > * { display: block; }
+/* ---- welcome screen --------------------------------------------------------------------------------------------- */
+.intro { display: none; position: fixed; z-index: 30; inset: 0; background: var(--bg); }
+.intro p { position: absolute; left: 0; top: calc(50svh + 52px); width: 100vw; text-align: center; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.625rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
+.intro p, .hl { clip-path: inset(-.06em -.1em -.18em); } /* a line that masks its own text, without adding any height */
+.intro span, .hl, .hl > * { display: block; }
 .hl { white-space: nowrap; }
+.intro::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--ember); transform-origin: left; }
 
 /* ---- motion ---------------------------------------------------------------------------------------------------
    Everything that moves lives here, and only when the visitor has not asked for less motion.
@@ -629,16 +632,33 @@ footer { position: relative; margin-top: 160px; border-top: 1px solid transparen
               rule       draws from the left, like the app's own data line
               scroll     the hero phone lags by 28 px, the theme chips level out of a wave (wide screens with a mouse)
    Still      body text once it is shown, the changelog, permission names as you read them: nothing repeats or loops
-              except the live speed, which stops off screen. */
+              except the live speed, which stops off screen
+   Welcome    0 outline draws, 120 the line of text rises, 430 the flame fills, 520 its core catches, 900 the screen lifts
+              and the flame flies to its place in the header, 1200 the hero starts, 1600 gone.
+              It is CSS from start to end, so it always leaves. assets/mode.js decides if it shows, app.js lets people skip it. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   @view-transition { navigation: auto; }
 
+  .opening { --go: 1200ms; }
+  .opening .intro { display: block; animation: lift 700ms var(--move) 900ms both; }
+  .opening .intro::after { animation: draw 900ms var(--move) backwards; }
+  .opening .intro span { animation: line 600ms var(--out) 120ms backwards, leave 160ms var(--ui) 860ms forwards; }
+  .opening .nav { animation: front 1600ms; }
+  .opening .nav .brand svg { animation: home 700ms var(--move) 900ms backwards; }
+  .opening .nav .fl { stroke-dasharray: 1; animation: trace 640ms var(--move) backwards; }
+  .opening .nav .core { transform-origin: 50px 90px; animation: catch 400ms var(--spring) 520ms backwards; }
+  .opening .nav .brand span, .opening .links a, .opening .nav-end { animation: down 700ms var(--out) 1460ms backwards; }
+  .opening .links a:nth-child(2) { animation-delay: calc(1460ms + var(--step)); }
+  .opening .links a:nth-child(3) { animation-delay: calc(1460ms + 2 * var(--step)); }
+  .opening .links a:nth-child(4) { animation-delay: calc(1460ms + 3 * var(--step)); }
+  .opening .nav-end { animation-delay: calc(1460ms + 4 * var(--step)); }
 
   /* first view: the headline rises, then the line runs across the page, into the phone, and stops there */
   .ln > span { animation: line 1000ms var(--out) var(--go) backwards; }
   .ln + .ln > span { animation-delay: calc(var(--go) + var(--step)); }
   .up { animation: up 800ms var(--out) calc(var(--go) + var(--d) * var(--step)) backwards; }
+  .opening .up { animation: rise 1000ms var(--out) calc(var(--go) + (var(--d) - 3) * var(--step)) backwards; } /* painted from the start, the screen covers it */
   .dock { animation: rise 1000ms var(--out) calc(var(--go) * .875) backwards; }
   .thread { animation: run 1000ms cubic-bezier(.5, 0, .75, .7) calc(var(--go) + 350ms) backwards; }
   .rest { animation: rest 600ms cubic-bezier(.2, .55, .3, 1) calc(var(--go) + 1350ms) backwards; }
@@ -767,9 +787,17 @@ footer { position: relative; margin-top: 160px; border-top: 1px solid transparen
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: ease; }
 }
 @keyframes line { from { transform: translateY(112%); } }
+@keyframes leave { to { transform: translateY(-120%); } }
 @keyframes up { from { opacity: 0; transform: translateY(20px); } }
 @keyframes rise { from { transform: translateY(32px); } }
+@keyframes down { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes draw { from { transform: scaleX(0); } }
+@keyframes lift { to { transform: translateY(-101%); } }
+@keyframes front { from, to { z-index: 31; } }
+@keyframes trace { from { stroke-dashoffset: 1; stroke-width: 2.6; fill-opacity: 0; } 65% { stroke-dashoffset: 0; stroke-width: 2.6; fill-opacity: 0; } to { stroke-dashoffset: 0; stroke-width: 0; fill-opacity: 1; } }
+@keyframes catch { from { opacity: 0; transform: scale(.5); } 40% { opacity: 1; } }
+/* from the middle of the screen to the header: 13px is half the mark, 1280px the page */
+@keyframes home { from { transform: translate(calc(50vw - max(var(--m), (100vw - 1280px) / 2) - 13px), calc(50svh - 68px)) scale(4); } }
 @keyframes drift { to { translate: 0 28px; } }
 @keyframes level { from { translate: 0 calc(sin(var(--d) * 45deg) * 36px); } }
 @keyframes run { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -782,6 +810,6 @@ footer { position: relative; margin-top: 160px; border-top: 1px solid transparen
 @media (scripting: none) { .nav::before { opacity: 1; } .picks { visibility: hidden; } }
 
 @media print {
-  .nav, .dock { display: none !important; }
+  .nav, .dock, .intro { display: none !important; }
   .pre, .pre * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
