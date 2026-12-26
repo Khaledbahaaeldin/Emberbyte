@@ -17,7 +17,6 @@ A static site (no framework, no analytics, no cookies) deployed on Vercel from t
 - The hero's wave is CSS and has to meet the wave inside the screenshot. If the Home screen changes, update the
   `--line-y` numbers and `.rest` in `styles.css`.
 - `assets/team/*.webp` are the makers' public GitHub pictures at 192 px. Replace the files when the pictures change.
-- Orion Store is shown as "Not listed right now". When it is listed again, turn that label back into a pill link.
 - Vendored as published: Mona Sans (SIL OFL, `assets/fonts/OFL-mona-sans.txt`) and four Phosphor icons inlined in
   `index.html` (MIT, `assets/vendor/phosphor-icons-LICENSE.txt`). The GitHub, Orion Store and Obtainium marks are the
   official ones, inlined once at the top of `index.html`; sources and licences are in `assets/vendor/store-marks.txt`. There is no JavaScript library.

@@ -314,9 +314,8 @@ figcaption { margin-top: 20px; font-size: .9375rem; line-height: 1.5; color: var
 .what b { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
 .what > span { font-size: .9375rem; color: var(--muted); }
 .go { flex: none; width: 20px; height: 20px; fill: var(--muted); transition: transform 160ms var(--ui), fill 160ms ease; }
-.later { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.soon { display: flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 99px; background: var(--slab-bg); font-size: .875rem; color: var(--muted); }
-.soon svg { width: 16px; height: 16px; fill: currentColor; }
+.orion .tile { background: #5b5fde; }
+.soon { display: flex; gap: 8px; width: fit-content; margin-top: 4px; padding: 6px 16px; border-radius: 99px; background: var(--slab-bg); font-size: .875rem; color: var(--muted); }
 .soon b { font-weight: 600; }
 .pill:active { transform: scale(.98); }
 @media (hover: hover) and (pointer: fine) {
@@ -451,6 +450,9 @@ footer { margin-top: 160px; border-top: 1px solid var(--line); }
   .nav-end { gap: 0; }
   .btn.sm { padding: 0 14px; }
   .pill { gap: 12px; padding-right: 18px; }
+  .also { gap: 6px; }
+  .chip { gap: 5px; padding: 0 9px 0 7px; font-size: .8125rem; }
+  .chip svg { width: 16px; height: 16px; }
   .chips span { left: 11px; font-size: .8125rem; }
 }
 
