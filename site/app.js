@@ -1,4 +1,4 @@
-// Emberbyte website: light/dark switch, header state, reveals, one count-up, phone tilt, copy buttons.
+// Emberbyte website: light/dark switch, header state, reveals, copy buttons.
 // No libraries, no network, no tracking. Without this file the page is complete and readable.
 (function () {
   "use strict";
@@ -53,41 +53,6 @@
       waiting.splice(0, last + 1).forEach(function (el) { el.classList.remove("pre"); seen.unobserve(el); });
     }, { rootMargin: "0px 0px -10% 0px" });
     waiting.forEach(function (el) { el.classList.add("pre"); seen.observe(el); });
-
-    // the counted figure counts; the sent figure beside it stays at 0
-    var n = $("[data-count]"), to = parseFloat(n.getAttribute("data-count"));
-    var count = new IntersectionObserver(function (e) {
-      if (!e[0].isIntersecting) { return; }
-      count.disconnect();
-      n.style.cssText = "display:inline-block;min-width:" + n.offsetWidth + "px"; // so the unit beside it stays put
-      var start = performance.now();
-      (function tick(now) {
-        var t = Math.min(1, Math.max(0, now - start) / 1400), v = to * (1 - Math.pow(1 - t, 4));
-        n.textContent = t < 1 ? v.toFixed(2) : n.getAttribute("data-count");
-        if (t < 1) { requestAnimationFrame(tick); } else { n.style.cssText = ""; }
-      })(start);
-    }, { threshold: 0.6 });
-    count.observe(n);
-  }
-
-  // ---- the hero phones lean towards the pointer, on a spring, and rest when it leaves ----
-  var stage = $("#stage"), rig = $(".rig");
-  if (!calm && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, last = 0, running = false;
-    var step = function (now) {
-      var dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now;
-      vx += ((tx - x) * 90 - vx * 17) * dt; vy += ((ty - y) * 90 - vy * 17) * dt;
-      x += vx * dt; y += vy * dt;
-      rig.style.transform = "rotateX(" + (-y * 5).toFixed(3) + "deg) rotateY(" + (x * 7).toFixed(3) + "deg)";
-      running = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(vx) + Math.abs(vy) > 0.002;
-      if (running) { requestAnimationFrame(step); }
-    };
-    var go = function () { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } };
-    stage.addEventListener("pointermove", function (e) {
-      var r = stage.getBoundingClientRect();
-      tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; go();
-    });
-    stage.addEventListener("pointerleave", function () { tx = ty = 0; go(); });
   }
 
   // ---- copy buttons ----
