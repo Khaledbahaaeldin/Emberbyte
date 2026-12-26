@@ -3,9 +3,9 @@ name: Website check
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/site-check.yml']
+    paths: ['site/**', '.github/workflows/site-check.yml', 'app/build.gradle.kts']
   pull_request:
-    paths: ['site/**', '.github/workflows/site-check.yml']
+    paths: ['site/**', '.github/workflows/site-check.yml', 'app/build.gradle.kts']
 
 permissions:
   contents: read
@@ -19,3 +19,8 @@ jobs:
           persist-credentials: false
       - name: Build the site from the committed release snapshot and check its links
         run: node site/tools/build-site.mjs --offline
+      # CSP hygiene (no inline or remote scripts, styles, fonts, images), one h1, alt and size on every image,
+      # anchors that exist, a weight budget, and the reminder to update the website when the app reaches the
+      # version that data/coming.json announces. Fails here, not in production.
+      - name: Check the built site (CSP, accessibility basics, weight, website freshness)
+        run: node site/tools/check-site.mjs

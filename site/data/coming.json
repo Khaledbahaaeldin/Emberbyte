@@ -1,10 +1,26 @@
 {
+  "version": "1.1.0",
   "headline": "Nine widgets. Smarter plans.",
   "items": [
-    { "title": "Nine home screen widgets", "text": "More than twice today's four, from a slim data bar to a full dashboard." },
-    { "title": "A look for each one", "text": "Every widget gets its own shape, its own theme, and light or dark." },
-    { "title": "Plans for the apps you pick", "text": "Got a social or video bundle? Count only those apps. Totals are marked approximate." },
-    { "title": "Plans for the hours you pick", "text": "Follow a night or off-peak bundle on its own. These totals are approximate too." },
-    { "title": "A shortcut to Restrict", "text": "Go from an app that uses too much to its data settings in Android, where you can restrict it." }
+    {
+      "title": "Nine home screen widgets",
+      "text": "More than twice today's four, from a slim data bar to a full dashboard."
+    },
+    {
+      "title": "A look for each one",
+      "text": "Every widget gets its own shape, its own theme, and light or dark."
+    },
+    {
+      "title": "Plans for the apps you pick",
+      "text": "Got a social or video bundle? Count only those apps. Totals are marked approximate."
+    },
+    {
+      "title": "Plans for the hours you pick",
+      "text": "Follow a night or off-peak bundle on its own. These totals are approximate too."
+    },
+    {
+      "title": "A shortcut to Restrict",
+      "text": "Go from an app that uses too much to its data settings in Android, where you can restrict it."
+    }
   ]
 }

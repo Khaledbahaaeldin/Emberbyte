@@ -65,3 +65,19 @@ python -m http.server 5188 --directory site/dist
    `.github/workflows/site-rebuild.yml` then rebuilds the site whenever a release is published or edited.
 3. Optional: set `SITE_URL` (for example `https://emberbyte.app`; on Vercel the production address is detected automatically, currently `https://emberbyte-site.vercel.app`) in the Vercel environment variables so the preview
    image, canonical link and sitemap use your own domain.
+
+## Updating the website at a release
+The site follows the latest GitHub Release by itself (version, size, download link, changelog), but some things are
+written by hand and go stale if nobody touches them. CI reminds us: `site/tools/check-site.mjs` fails the **Website
+check** on `main`, and the **Release** workflow, when the app reaches the version named in `data/coming.json`.
+
+Do this in the same pull request that bumps `versionName`:
+1. Delete `data/coming.json` (the "Next release" block and its nav link disappear), or point it at the next version.
+2. Fix copy the release changed: the widget count in "You rarely need to open it" and in the widgets explainer, the
+   permission list (compare with `AndroidManifest.xml`), plan and app explainers, the themes count.
+3. Add the new release's screenshots (hero phone and anything the page shows), regenerate with `tools/make-assets.py`.
+4. Add `news/YYYY-MM-DD-<title>.md` and refresh `data/releases.json` (`gh release view`), or let the build pull it.
+5. Run `node site/tools/build-site.mjs --offline && node site/tools/check-site.mjs`, then look at the page.
+
+`check-site.mjs` also guards the site's promises on every change: no inline or remote scripts, styles, fonts or
+images (the CSP would block them), one `<h1>`, alt text and size on every image, working in-page anchors, and a weight budget.
