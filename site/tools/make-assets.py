@@ -2,23 +2,22 @@
 """
 Builds the generated assets of the website from the app's own sources, so the site never drifts from the app:
 
-  * assets/fonts/roboto-flex.woff2   the app's Roboto Flex, subset to Latin (keeps the weight and width axes)
   * assets/screens/*.webp            the store screenshots, resized for the web
+  * assets/ui/*.webp                 single cards cut out of the same screenshots, with transparent corners
   * assets/themes.js                 the 12 themes (dark and light) read from the generated Kotlin palettes
   * assets/og.png, apple-touch-icon.png   the link preview image and the home-screen icon
 
 Run from the repository root:  python site/tools/make-assets.py
 Needs: pip install fonttools brotli pillow
+
+assets/fonts/mona-sans.woff2 (SIL OFL) is vendored as published, not generated.
 """
 import json
 import re
-import subprocess
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
-FONT_SRC = ROOT / "ui/design/src/main/res/font/roboto_flex.ttf"
 SHOTS = ROOT / "fastlane/metadata/android/en-US/images/phoneScreenshots"
 PALETTES = ROOT / "ui/design/src/main/kotlin/io/github/khaledbahaaeldin/emberbyte/ui/design/theme/palette/GeneratedPalettes.kt"
 
@@ -31,23 +30,72 @@ ROLES = ["background", "surface", "surface2", "text", "muted", "primary", "onPri
          "warn", "onWarn", "danger", "onDanger", "track"]
 
 
-def font():
-    out = SITE / "assets/fonts/roboto-flex.woff2"
-    unicodes = "U+0020-007E,U+00A0-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2192,U+00B7,U+2713"
-    subprocess.check_call([sys.executable, "-m", "fontTools.subset", str(FONT_SRC), f"--unicodes={unicodes}",
-                           "--flavor=woff2", "--layout-features=*", f"--output-file={out}"])
-    print("font", out.name, out.stat().st_size // 1024, "KB")
-
-
 def screens():
     from PIL import Image
     for name in ["1_home", "2_apps", "3_plans", "4_what_if", "5_plan_flow", "6_app_detail", "7_themes", "8_light"]:
         img = Image.open(SHOTS / f"{name}.png").convert("RGB")
-        w = 640
+        w = 760
         img = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
         out = SITE / "assets/screens" / f"{name}.webp"
-        img.save(out, "WEBP", quality=84, method=6)
+        img.save(out, "WEBP", quality=82, method=6)
         print("screen", out.name, out.stat().st_size // 1024, "KB")
+
+
+# Cards cut from the 1080 x 2400 screenshots: file, source, (left, top, right, bottom). They are real pixels.
+CARDS = [
+    ("plan_lasts", "3_plans", (42, 412, 1038, 1658)),
+    ("plan_runs_out", "4_what_if", (42, 412, 1038, 2130)),  # ends above the app's floating navigation bar
+    ("each_day", "6_app_detail", (42, 1477, 1038, 2285)),
+    ("most_used", "2_apps", (42, 1283, 1038, 1535)),
+]
+
+
+def cards():
+    """Cuts single cards out and makes the page background around their rounded corners transparent."""
+    from PIL import Image, ImageChops, ImageDraw
+    for name, src, box in CARDS:
+        img = Image.open(SHOTS / f"{src}.png").convert("RGB").crop(box)
+        w, h = img.size
+        bg = (0x11, 0x0F, 0x19)
+        far = lambda p: sum(abs(a - b) for a, b in zip(p, bg))
+        # flood fill the page background from every edge pixel that has it
+        fill = Image.new("L", (w + 2, h + 2), 0)
+        px = img.load()
+        fp = fill.load()
+        for x in range(w + 2):
+            for y in range(h + 2):
+                inside = 0 < x <= w and 0 < y <= h
+                fp[x, y] = 255 if inside and far(px[x - 1, y - 1]) > 9 else 0
+        ImageDraw.floodfill(fill, (0, 0), 128)
+        alpha = Image.new("L", (w, h), 255)
+        ap = alpha.load()
+        for x in range(w):
+            for y in range(h):
+                if fp[x + 1, y + 1] == 128:
+                    ap[x, y] = 0
+        # soften the anti-aliased rim: a pixel next to the outside takes its neighbour's card colour and partial alpha
+        rim = [(x, y) for x in range(w) for y in range(h) if ap[x, y] and any(
+            not (0 <= x + dx < w and 0 <= y + dy < h) or ap[x + dx, y + dy] == 0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        for x, y in rim:
+            sx = min(max(x + (6 if x < w / 2 else -6), 0), w - 1)
+            sy = min(max(y + (6 if y < h / 2 else -6), 0), h - 1)
+            full = px[sx, sy]
+            ap[x, y] = min(255, round(255 * far(px[x, y]) / max(1, far(full))))
+            px[x, y] = full
+        if name == "plan_runs_out":
+            # the card continues under the navigation bar: close it with the same corners the app gives its cards
+            big = Image.new("L", (w * 4, h * 4), 0)
+            d = ImageDraw.Draw(big)
+            d.rounded_rectangle((0, 0, w * 4 - 1, h * 4 - 1), radius=84 * 4, fill=255, corners=(False, False, True, False))
+            d.rectangle((0, h * 2, w, h * 4), fill=0)
+            d.rounded_rectangle((0, h * 2, w * 2, h * 4 - 1), radius=28 * 4, fill=255, corners=(False, False, False, True))
+            alpha = ImageChops.darker(alpha, big.resize((w, h), Image.LANCZOS))
+        img.putalpha(alpha)
+        img = img.crop(alpha.getbbox())
+        out = SITE / "assets/ui" / f"{name}.webp"
+        out.parent.mkdir(exist_ok=True)
+        img.save(out, "WEBP", quality=84, method=6)
+        print("card", out.name, img.size, out.stat().st_size // 1024, "KB")
 
 
 def themes():
@@ -83,55 +131,69 @@ def draw_flame(draw, cx, cy, h):
     draw.polygon(flame_points(cx, cy + h * 0.2, h * 0.5, 0.5), fill="#FFD5B8")
 
 
-def cookie_points(cx, cy, r, bumps=9, depth=0.045, steps=360):
-    import math
-    return [(cx + r * (1 + depth * math.cos(bumps * 2 * math.pi * i / steps)) * math.cos(2 * math.pi * i / steps),
-             cy + r * (1 + depth * math.cos(bumps * 2 * math.pi * i / steps)) * math.sin(2 * math.pi * i / steps)) for i in range(steps)]
-
-
-def variable_font(size, weight=800, width=40):
+def site_font(size, weight):
+    """Mona Sans from the site's own woff2, at one weight."""
+    from io import BytesIO
+    from fontTools.ttLib import TTFont
     from PIL import ImageFont
-    font = ImageFont.truetype(str(FONT_SRC), size)
-    values = []
-    for axis in font.get_variation_axes():
-        name = axis["name"].decode() if isinstance(axis["name"], bytes) else axis["name"]
-        v = axis["default"]
-        if name == "Weight": v = weight
-        elif name == "Width": v = width
-        elif name == "Optical Size": v = min(axis["maximum"], 144)
-        values.append(v)
-    font.set_variation_by_axes(values)
+    f = TTFont(SITE / "assets/fonts/mona-sans.woff2")
+    f.flavor = None
+    buf = BytesIO()
+    f.save(buf)
+    buf.seek(0)
+    axes = [a.axisTag for a in f["fvar"].axes]
+    font = ImageFont.truetype(buf, size)
+    font.set_variation_by_axes([{"wdth": 100, "wght": weight}[t] for t in axes])
     return font
+
+
+def slab_mask(size, big, small, scale=4):
+    """Three large corners and one small one (bottom left), the shape of the app's cards."""
+    from PIL import Image, ImageDraw
+    w, h = size[0] * scale, size[1] * scale
+    m = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(m)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=big * scale, fill=255, corners=(True, True, True, False))
+    d.rectangle((0, h - big * scale, big * scale, h), fill=0)
+    d.rounded_rectangle((0, h - 2 * big * scale, 2 * big * scale, h - 1), radius=small * scale, fill=255, corners=(False, False, False, True))
+    return m.resize(size, Image.LANCZOS)
 
 
 def social_images():
     from PIL import Image, ImageDraw
-    bg, primary, onp, text, muted = "#110F19", "#D0BCFF", "#2A1858", "#E8E1F5", "#B3A9CC"
-    # 1200 x 630 link preview
+    bg, ember, text, muted = "#0E0D10", "#FF7A33", "#F3F1F4", "#A5A1AA"
+    # 1200 x 630 link preview: the first screen of the site
     img = Image.new("RGB", (1200, 630), bg)
     d = ImageDraw.Draw(img)
-    big = variable_font(210, 800, 40)
-    d.text((70, 90), "1.89", font=big, fill=primary)
-    bw = d.textlength("1.89", font=big)
-    cx, cy = 70 + bw + 78, 215
-    d.polygon(cookie_points(cx, cy, 62), fill=primary)
-    d.text((cx, cy), "GB", font=variable_font(54, 850, 110), fill=onp, anchor="mm")
-    head = variable_font(104, 800, 40)
-    d.text((70, 300), "Counted.", font=head, fill=text)
-    d.text((70, 400), "Never shared.", font=head, fill=text)
-    d.text((72, 535), "Emberbyte  ·  free, open source, no internet permission", font=variable_font(30, 600, 100), fill=muted)
-    shot = Image.open(SHOTS / "1_home.png").convert("RGB")
-    ph = 520
-    shot = shot.resize((round(shot.width * ph / shot.height), ph), Image.LANCZOS)
-    frame = Image.new("RGB", (shot.width + 16, shot.height + 16), "#2A2440")
-    mask = Image.new("L", shot.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, shot.width, shot.height), radius=34, fill=255)
-    fmask = Image.new("L", frame.size, 0)
-    ImageDraw.Draw(fmask).rounded_rectangle((0, 0, frame.width, frame.height), radius=42, fill=255)
-    frame.paste(shot, (8, 8), mask)
-    img.paste(frame, (1200 - frame.width - 90, 63), fmask)
+    draw_flame(d, 84, 84, 44)
+    d.text((118, 84), "Emberbyte", font=site_font(30, 650), fill=text, anchor="lm")
+
+    def tight(x, y, s, font, track):
+        for i, ch in enumerate(s):
+            d.text((x, y), ch, font=font, fill=text, anchor="ls")
+            x += d.textlength(s[i:i + 2], font=font) - d.textlength(s[i + 1:i + 2], font=font) + track
+    head = site_font(84, 600)
+    tight(60, 320, "Know where", head, -4)
+    tight(60, 404, "your data goes.", head, -4)
+    small = site_font(27, 400)
+    d.text((64, 474), "A free, open-source data monitor", font=small, fill=muted, anchor="ls")
+    d.text((64, 512), "for Android. No internet permission.", font=small, fill=muted, anchor="ls")
+    panel = Image.new("RGB", (440, 582), ember)
+
+    def phone(name, w, x, y):
+        shot = Image.open(SHOTS / f"{name}.png").convert("RGB")
+        pad = round(w * 0.026)
+        iw = w - 2 * pad
+        shot = shot.resize((iw, round(shot.height * iw / shot.width)), Image.LANCZOS)
+        body = Image.new("RGB", (w, shot.height + 2 * pad), "#060507")
+        big = lambda sz, r: (lambda m: (ImageDraw.Draw(m).rounded_rectangle((0, 0, sz[0] * 4 - 1, sz[1] * 4 - 1), radius=r * 4, fill=255), m.resize(sz, Image.LANCZOS))[1])(Image.new("L", (sz[0] * 4, sz[1] * 4), 0))
+        body.paste(shot, (pad, pad), big(shot.size, round(w * 0.11)))
+        panel.paste(body, (x, y), big(body.size, round(w * 0.135)))
+    phone("3_plans", 214, 208, 170)
+    phone("1_home", 254, 44, 56)
+    img.paste(panel, (736, 24), slab_mask(panel.size, 40, 8))
     out = SITE / "assets/og.png"
-    img.save(out, optimize=True)
+    img.quantize(256, dither=Image.Dither.NONE).save(out, optimize=True)
     print("og", out.name, out.stat().st_size // 1024, "KB")
     # 180 x 180 home-screen icon
     icon = Image.new("RGB", (180, 180), "#17141f")
@@ -142,7 +204,7 @@ def social_images():
 
 
 if __name__ == "__main__":
-    font()
     screens()
+    cards()
     themes()
     social_images()

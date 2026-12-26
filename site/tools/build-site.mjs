@@ -6,7 +6,8 @@
 //
 // Vercel: root directory "site", build command "node tools/build-site.mjs", output directory "dist".
 // What it generates: the latest version, size and download link, the changelog from the release notes, the older
-// releases, the news list (site/news/*.md), robots.txt, sitemap.xml and 404.html.
+// releases, the news list (site/news/*.md), the "next release" section (site/data/coming.json, optional), the theme
+// chips (site/assets/themes.js), robots.txt, sitemap.xml and 404.html.
 import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -88,22 +89,57 @@ const sha = latest.assets.find((a) => a.name.endsWith(".sha256"));
 if (!apk || !sha) { throw new Error("latest release has no .apk and .sha256 assets"); }
 const version = latest.tag_name.replace(/^v/, "");
 
-const changelog = `<article class="card">
-  <div class="ver"><h3>${esc(latest.name || "Emberbyte " + version)}</h3><time datetime="${latest.published_at.slice(0, 10)}">${dateText(latest.published_at)}</time></div>
-  <div class="notes">${markdown(latest.body.replace(/^\s*#\s+[^\n]*\n/, ""), 4)}</div>
-  <a href="${esc(latest.html_url)}">Open this release on GitHub</a>
-</article>`;
+// The first section of the notes stays open; the rest (privacy, install, known limits) folds away.
+const notes = latest.body.replace(/\r/g, "").replace(/^\s*#\s+[^\n]*\n/, "");
+const second = [...notes.matchAll(/^## /gm)][1];
+const head = second ? notes.slice(0, second.index) : notes;
+const rest = second ? notes.slice(second.index) : "";
+const changelog = `<div class="ver"><h3>${esc(latest.name || "Emberbyte " + version)}</h3><time datetime="${latest.published_at.slice(0, 10)}">${dateText(latest.published_at)}</time></div>
+  <div class="notes">${markdown(head, 3)}</div>
+  ${rest ? `<details class="notes"><summary>Privacy, install and known limits</summary>${markdown(rest, 3)}</details>` : ""}
+  <a class="tl" href="${esc(latest.html_url)}">Open on GitHub</a>`;
 const older = releases.slice(1).map((r) =>
   `<li><time datetime="${r.published_at.slice(0, 10)}">${dateText(r.published_at)}</time><a href="${esc(r.html_url)}">${esc(r.name || r.tag_name)}</a></li>`).join("\n");
 const news = newsItems().map((n) => {
-  const title = n.link ? `<a href="${esc(n.link)}">${esc(n.title)}</a>` : `<span class="t">${esc(n.title)}</span>`;
-  return `<li><time datetime="${n.date}">${dateText(n.date)}</time>${title}${n.body ? `<div class="body">${markdown(n.body, 5)}</div>` : ""}</li>`;
+  const title = n.link ? `<a href="${esc(n.link)}">${esc(n.title)}</a>` : `<b>${esc(n.title)}</b>`;
+  return `<li><time datetime="${n.date}">${dateText(n.date)}</time>${title}${n.body ? `<div class="body-s">${markdown(n.body, 5)}</div>` : ""}</li>`;
 }).join("\n");
+
+// "Next release" section and its nav link, from data/coming.json. Delete the file and both disappear.
+const comingFile = join(SITE, "data/coming.json");
+let coming = "", comingNav = "";
+if (existsSync(comingFile)) {
+  const c = JSON.parse(readFileSync(comingFile, "utf8"));
+  if (!c.headline || !Array.isArray(c.items) || c.items.length === 0 || c.items.some((i) => !i.title || !i.text)) {
+    throw new Error("data/coming.json: needs a headline and items with a title and a text");
+  }
+  comingNav = '<a href="#next">Next release</a>';
+  coming = `<section class="wrap next" id="next" aria-labelledby="h-next">
+  <div data-r><p class="kicker">In the next release</p>
+  <h2 id="h-next">${esc(c.headline)}</h2></div>
+  <ul>
+    ${c.items.map((i) => `<li data-r><h3>${esc(i.title)}</h3><p>${esc(i.text)}</p></li>`).join("\n    ")}
+  </ul>
+</section>`;
+}
+
+// The theme chips, from the app's own palettes. The scalloped shape is the one the app draws.
+const themeSource = readFileSync(join(SITE, "assets/themes.js"), "utf8");
+const palettes = JSON.parse(themeSource.slice(themeSource.indexOf("["), themeSource.lastIndexOf("]") + 1));
+const cookie = "M" + Array.from({ length: 144 }, (_, i) => {
+  const a = (i / 144) * Math.PI * 2, r = 46 + 2.5 * Math.cos(a * 9);
+  return (r * Math.cos(a)).toFixed(1) + " " + (r * Math.sin(a)).toFixed(1);
+}).join("L") + "Z";
+const themes = `<li class="defs" hidden><svg><symbol id="cookie" viewBox="-50 -50 100 100"><path d="${cookie}"/></symbol></svg></li>` + palettes.map((t, i) => {
+  const v = (m, p) => `--${m}s:${p.surface2};--${m}p:${p.primary};--${m}a:${p.accent};--${m}t:${p.text}`;
+  return `<li data-r style="--d:${i};${v("d", t.dark)};${v("l", t.light)}"><svg aria-hidden="true"><use href="#cookie"/></svg><i></i><span>${esc(t.name)}</span></li>`;
+}).join("\n    ");
 
 const values = {
   site_url: siteUrl, version, apk_size: mb(apk.size), apk_name: apk.name, sha_name: sha.name,
   download_url: `https://github.com/${REPO}/releases/latest`, apk_url: apk.browser_download_url,
-  changelog, older: older ? `<h4 class="older-h">Earlier releases</h4><ul class="news">${older}</ul>` : "", news,
+  changelog, older: older ? `<h3 class="sub">Earlier releases</h3><ul class="posts">${older}</ul>` : "", news,
+  coming, coming_nav: comingNav, themes,
   published: dateText(latest.published_at),
 };
 
@@ -131,4 +167,4 @@ for (const file of ["index.html", "404.html"]) {
   }
 }
 
-console.log(`site built: ${releases.length} release(s) from ${source}, latest ${latest.tag_name}, ${news.split("</li>").length - 1} news item(s), url ${siteUrl}`);
+console.log(`site built: ${releases.length} release(s) from ${source}, latest ${latest.tag_name}, ${news.split("</li>").length - 1} news item(s), next release ${coming ? "shown" : "hidden"}, url ${siteUrl}`);

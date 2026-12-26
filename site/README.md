@@ -8,9 +8,16 @@ A static site (no framework, no analytics, no cookies) deployed on Vercel from t
   releases, the news list (`news/*.md`), `robots.txt`, `sitemap.xml` and `404.html`. It needs only Node 18+.
 - If GitHub's API is unreachable the build uses `data/releases.json` (a committed snapshot), so a deploy never fails
   because of it. `--offline` forces the snapshot.
-- `assets/` is generated from the app's own sources by `python tools/make-assets.py` (needs `pip install fonttools
-  brotli pillow`): the Roboto Flex subset (SIL OFL, `assets/fonts/OFL.txt`), the screenshots from
-  `fastlane/.../phoneScreenshots`, the 12 themes from the generated palettes, the link preview image and icons.
+- Most of `assets/` is generated from the app's own sources by `python tools/make-assets.py` (needs `pip install
+  fonttools brotli pillow`): the screenshots and the single cards cut from them (`assets/ui`), both from
+  `fastlane/.../phoneScreenshots`, the 12 themes from the generated palettes, the link preview image and the icon.
+- Vendored as published: Mona Sans (SIL OFL, `assets/fonts/OFL-mona-sans.txt`) and three Phosphor icons inlined in
+  `index.html` (MIT, `assets/vendor/phosphor-icons-LICENSE.txt`). There is no JavaScript library.
+- `app.js` only adds behaviour. The page is complete without it, and motion is off when the visitor asks for less.
+
+## The "next release" section
+`data/coming.json` holds a headline and a few items (`title`, `text`). The build turns it into a section and a link in
+the menus. Delete the file when the release is out and both disappear. Do not put dates in it.
 
 ## Post news
 Add `news/YYYY-MM-DD-title.md`:
