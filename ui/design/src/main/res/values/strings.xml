@@ -128,5 +128,6 @@
     <string name="design_today_by_network_summary">Today by network. %1$s %2$s on %3$s. %4$s %5$s %6$s.</string>
     <!-- App-specific plans (A4) -->
     <string name="design_scope_approximately">approximately</string>
+    <string name="design_scope_sentence">Counts: %1$s</string>
     <string name="design_scope_no_data">No data for these apps yet</string>
 </resources>
