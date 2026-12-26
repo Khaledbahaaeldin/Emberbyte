@@ -28,8 +28,25 @@ internal fun WithAppearance(
 ) {
     val context = LocalContext.current
     val config = (LocalState.current as? Preferences)?.let(WidgetConfig::fromPreferences) ?: initialConfig
-    val drawn by produceState(initialConfig to initialPalettes, config) {
-        value = config to if (config == initialConfig) initialPalettes else WidgetTheme.resolvePalettes(context, config)
+    // First frame: the palettes last resolved for this config, if any, so a changed config does not flash the old look.
+    val first = when (config) {
+        initialConfig -> initialConfig to initialPalettes
+        else -> AppearanceCache.get(config)?.let { config to it } ?: (initialConfig to initialPalettes)
+    }
+    val drawn by produceState(first, config) {
+        val palettes = if (config == initialConfig) initialPalettes else WidgetTheme.resolvePalettes(context, config)
+        AppearanceCache.put(config, palettes)
+        value = config to palettes
     }
     content(drawn.first, drawn.second)
+}
+
+/** Palettes last resolved per config in this process, used only to draw a frame sooner; always re-resolved after. */
+private object AppearanceCache {
+    private const val LIMIT = 16
+    private val entries = object : LinkedHashMap<WidgetConfig, WidgetPalettes>(LIMIT, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<WidgetConfig, WidgetPalettes>?) = size > LIMIT
+    }
+    @Synchronized fun get(config: WidgetConfig): WidgetPalettes? = entries[config]
+    @Synchronized fun put(config: WidgetConfig, palettes: WidgetPalettes) { entries[config] = palettes }
 }
