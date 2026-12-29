@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.settings.hub
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.ui.res.stringResource
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.BorderStroke
@@ -111,10 +112,10 @@ internal fun SettingsHub(
     )
     val storageText = if (totalBytes > 0L) stringResource(R.string.data_about_size, plainBytes(totalBytes, byteUnits)) else "0 B"
     val sinceText = storage?.oldestAt?.let {
-        stringResource(R.string.hub_storage_since, DateTimeFormatter.ofPattern("MMM yyyy", locale).format(it.atZone(clock.zone)))
+        stringResource(R.string.hub_storage_since, localDigits(DateTimeFormatter.ofPattern("MMM yyyy", locale).format(it.atZone(clock.zone))))
     } ?: stringResource(R.string.hub_storage_this_phone)
     val backupLabel = state.settings.lastBackupAt?.let {
-        stringResource(R.string.hub_backed_up, DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(clock.zone)))
+        stringResource(R.string.hub_backed_up, localDigits(DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(clock.zone))))
     } ?: stringResource(R.string.hub_no_backup)
 
     val revealed = remember { mutableSetOf<String>() }

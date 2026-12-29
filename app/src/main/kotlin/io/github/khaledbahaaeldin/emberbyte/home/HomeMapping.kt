@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.common.remainingLabel
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.R
@@ -216,8 +217,8 @@ internal fun latestGap(coverage: CoverageStatus, now: Instant, zone: ZoneId, is2
         .maxByOrNull { it.to } ?: return null
     val pattern = if (is24Hour) "HH:mm" else "h:mm a"
     val formatter = DateTimeFormatter.ofPattern(pattern, locale)
-    val from = formatter.format(gap.from.atZone(zone))
-    val to = formatter.format(gap.to.atZone(zone))
+    val from = localDigits(formatter.format(gap.from.atZone(zone)))
+    val to = localDigits(formatter.format(gap.to.atZone(zone)))
     return GapUi(UiText.res(R.string.home_gap_message, from, to, gapReasonText(gap.reason)))
 }
 

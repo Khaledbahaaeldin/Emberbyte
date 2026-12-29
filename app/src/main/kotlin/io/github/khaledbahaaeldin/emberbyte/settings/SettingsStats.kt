@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
@@ -151,8 +152,8 @@ internal fun missedHours(strip: List<SampleHour>): Int = strip.count { it.isGap 
 internal fun missedRange(strip: List<SampleHour>, zone: ZoneId): UiText? {
     val first = strip.firstOrNull { it.isGap } ?: return null
     val last = strip.lastOrNull { it.isGap } ?: return null
-    val startText = TIME_FORMAT.format(first.hourStart.atZone(zone))
-    val endText = TIME_FORMAT.format(last.hourStart.plus(1L, ChronoUnit.HOURS).atZone(zone))
+    val startText = localDigits(TIME_FORMAT.format(first.hourStart.atZone(zone)))
+    val endText = localDigits(TIME_FORMAT.format(last.hourStart.plus(1L, ChronoUnit.HOURS).atZone(zone)))
     return UiText.res(R.string.settings_missed_range, startText, endText)
 }
 

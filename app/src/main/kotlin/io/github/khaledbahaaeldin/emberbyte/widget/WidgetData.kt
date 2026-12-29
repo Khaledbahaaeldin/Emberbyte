@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.widget
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import android.content.Context
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.AppGraph
@@ -166,7 +167,7 @@ suspend fun resolveDormantText(graph: AppGraph, now: Instant, context: Context):
 
     val earliest = dormantOnly.mapNotNull { it.startsAt }.minOrNull() ?: return context.getString(R.string.w_starts_next_cycle)
     val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-    return context.getString(R.string.w_starts_on, formatter.format(earliest.atZone(graph.clock.zone)))
+    return context.getString(R.string.w_starts_on, localDigits(formatter.format(earliest.atZone(graph.clock.zone))))
 }
 
 // -------------------------------------------------------------------------

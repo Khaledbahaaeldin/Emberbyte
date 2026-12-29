@@ -26,7 +26,7 @@ fun formatBytes(bytes: Long, units: ByteUnits): FormattedBytes {
     val (scaledInitial, initialIndex) = scaleBytes(bytes, units)
     var scaled = scaledInitial
     var index = initialIndex
-    if (index == 0) return FormattedBytes(bytes.coerceAtLeast(0L).toString(), units.labels[0])
+    if (index == 0) return FormattedBytes(localDigits(bytes.coerceAtLeast(0L).toString()), units.labels[0])
 
     var rounded = roundForDisplay(scaled)
     if (index < units.labels.lastIndex && rounded >= BigDecimal(units.base)) {
@@ -34,7 +34,7 @@ fun formatBytes(bytes: Long, units: ByteUnits): FormattedBytes {
         index++
         rounded = roundForDisplay(scaled)
     }
-    return FormattedBytes(rounded.toPlainString(), units.labels[index])
+    return FormattedBytes(localDigits(rounded.toPlainString()), units.labels[index])
 }
 
 /** Formats bar chart values: one decimal below 10 units, none otherwise. e.g. "1.2 GB", "12 GB". */
@@ -42,7 +42,7 @@ fun formatBarValue(bytes: Long, units: ByteUnits): String {
     val (scaledInitial, initialIndex) = scaleBytes(bytes, units)
     var scaled = scaledInitial
     var index = initialIndex
-    if (index == 0) return "${bytes.coerceAtLeast(0L)} ${units.labels[0]}"
+    if (index == 0) return localDigits("${bytes.coerceAtLeast(0L)} ${units.labels[0]}")
     var decimals = if (scaled < 10.0) 1 else 0
     var rounded = BigDecimal.valueOf(scaled).setScale(decimals, RoundingMode.HALF_UP)
     if (decimals == 1 && rounded.toDouble() >= 10.0) {
@@ -55,7 +55,7 @@ fun formatBarValue(bytes: Long, units: ByteUnits): String {
         decimals = if (scaled < 10.0) 1 else 0
         rounded = BigDecimal.valueOf(scaled).setScale(decimals, RoundingMode.HALF_UP)
     }
-    return "${rounded.toPlainString()} ${units.labels[index]}"
+    return localDigits("${rounded.toPlainString()} ${units.labels[index]}")
 }
 
 private fun decimalsFor(value: Double): Int = when {

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps.detail
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppUsage
@@ -145,7 +146,7 @@ internal fun suggestedLimit(averageDaily: Long): Long {
 /** "3 PM" in English; the locale's own hour and day-period text elsewhere (the pattern uses a plain space). */
 internal fun hourLabel(hour: Int, locale: java.util.Locale = java.util.Locale.getDefault()): String {
     val h = ((hour % 24) + 24) % 24
-    return java.time.format.DateTimeFormatter.ofPattern("h a", locale).format(java.time.LocalTime.of(h, 0))
+    return localDigits(java.time.format.DateTimeFormatter.ofPattern("h a", locale).format(java.time.LocalTime.of(h, 0)))
 }
 
 private fun partWord(hour: Int): UiText = when (hour) {

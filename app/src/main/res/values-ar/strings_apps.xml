@@ -19,20 +19,20 @@
     <string name="apps_empty_filters_title">لا شيء لعرضه</string>
     <string name="apps_empty_filters_body">لا شيء يطابق هذه المرشحات.</string>
     <string name="apps_empty_data_title">لا بيانات للتطبيقات بعد</string>
-    <string name="apps_empty_data_body">تظهر أرقام كل تطبيق خلال نحو 5 دقائق بعد السماح بالوصول إلى الاستخدام.</string>
+    <string name="apps_empty_data_body">تظهر أرقام كل تطبيق خلال نحو ٥ دقائق بعد السماح بالوصول إلى الاستخدام.</string>
     <string name="apps_reset_filters">إعادة ضبط المرشحات</string>
     <string name="apps_clear_search">مسح البحث</string>
     <string name="apps_search_hint">ابحث في التطبيقات</string>
     <string name="apps_period_today">اليوم</string>
-    <string name="apps_period_7_days">خلال 7 أيام</string>
-    <string name="apps_period_30_days">خلال 30 يومًا</string>
+    <string name="apps_period_7_days">خلال ٧ أيام</string>
+    <string name="apps_period_30_days">خلال ٣٠ يومًا</string>
     <string name="apps_period_cycle">هذه الدورة</string>
     <string name="apps_button_today">اليوم</string>
     <string name="apps_button_today_spoken">اليوم</string>
-    <string name="apps_button_7_days">7 أيام</string>
-    <string name="apps_button_7_days_spoken">آخر 7 أيام</string>
-    <string name="apps_button_30_days">30 يومًا</string>
-    <string name="apps_button_30_days_spoken">آخر 30 يومًا</string>
+    <string name="apps_button_7_days">٧ أيام</string>
+    <string name="apps_button_7_days_spoken">آخر ٧ أيام</string>
+    <string name="apps_button_30_days">٣٠ يومًا</string>
+    <string name="apps_button_30_days_spoken">آخر ٣٠ يومًا</string>
     <string name="apps_button_cycle">الدورة</string>
     <string name="apps_button_cycle_spoken">هذه الدورة</string>
     <string name="apps_sort_name">الاسم</string>
@@ -69,8 +69,8 @@
     <string name="apps_summary_wifi">Wi-Fi ⁨%1$s⁩</string>
     <string name="apps_summary_mobile">الجوال ⁨%1$s⁩</string>
     <string name="apps_featured_caption">الأكثر استخدامًا</string>
-    <string name="apps_featured_description">الأكثر استخدامًا: ⁨%1$s⁩، ⁨%2$s⁩، ⁨%3$d%%⁩ من الإجمالي</string>
-    <string name="apps_percent_of_total">⁨%1$d%%⁩ من الإجمالي</string>
+    <string name="apps_featured_description">الأكثر استخدامًا: ⁨%1$s⁩، ⁨%2$s⁩، ⁨%3$d٪⁩ من الإجمالي</string>
+    <string name="apps_percent_of_total">⁨%1$d٪⁩ من الإجمالي</string>
     <string name="apps_row_split">Wi-Fi ⁨%1$s⁩ · الجوال ⁨%2$s⁩</string>
     <string name="apps_spike_detected">رُصد ارتفاع مفاجئ</string>
     <string name="apps_spike_open">فتح التطبيق</string>
@@ -113,22 +113,22 @@
         <item quantity="other">تقريبًا مثل الـ⁨%1$d⁩ يوم السابقة</item>
     </plurals>
     <plurals name="apps_detail_change_up">
-        <item quantity="zero">▲ أكثر بنسبة ⁨%1$d%%⁩ من ⁨%2$d⁩ يوم السابقة</item>
-        <item quantity="one">▲ أكثر بنسبة ⁨%1$d%%⁩ من اليوم السابق</item>
-        <item quantity="two">▲ أكثر بنسبة ⁨%1$d%%⁩ من اليومين السابقين</item>
-        <item quantity="few">▲ أكثر بنسبة ⁨%1$d%%⁩ من الأيام الـ⁨%2$d⁩ السابقة</item>
-        <item quantity="many">▲ أكثر بنسبة ⁨%1$d%%⁩ من الـ⁨%2$d⁩ يومًا السابقة</item>
-        <item quantity="other">▲ أكثر بنسبة ⁨%1$d%%⁩ من الـ⁨%2$d⁩ يوم السابقة</item>
+        <item quantity="zero">▲ أكثر بنسبة ⁨%1$d٪⁩ من ⁨%2$d⁩ يوم السابقة</item>
+        <item quantity="one">▲ أكثر بنسبة ⁨%1$d٪⁩ من اليوم السابق</item>
+        <item quantity="two">▲ أكثر بنسبة ⁨%1$d٪⁩ من اليومين السابقين</item>
+        <item quantity="few">▲ أكثر بنسبة ⁨%1$d٪⁩ من الأيام الـ⁨%2$d⁩ السابقة</item>
+        <item quantity="many">▲ أكثر بنسبة ⁨%1$d٪⁩ من الـ⁨%2$d⁩ يومًا السابقة</item>
+        <item quantity="other">▲ أكثر بنسبة ⁨%1$d٪⁩ من الـ⁨%2$d⁩ يوم السابقة</item>
     </plurals>
     <plurals name="apps_detail_change_down">
-        <item quantity="zero">▼ أقل بنسبة ⁨%1$d%%⁩ من ⁨%2$d⁩ يوم السابقة</item>
-        <item quantity="one">▼ أقل بنسبة ⁨%1$d%%⁩ من اليوم السابق</item>
-        <item quantity="two">▼ أقل بنسبة ⁨%1$d%%⁩ من اليومين السابقين</item>
-        <item quantity="few">▼ أقل بنسبة ⁨%1$d%%⁩ من الأيام الـ⁨%2$d⁩ السابقة</item>
-        <item quantity="many">▼ أقل بنسبة ⁨%1$d%%⁩ من الـ⁨%2$d⁩ يومًا السابقة</item>
-        <item quantity="other">▼ أقل بنسبة ⁨%1$d%%⁩ من الـ⁨%2$d⁩ يوم السابقة</item>
+        <item quantity="zero">▼ أقل بنسبة ⁨%1$d٪⁩ من ⁨%2$d⁩ يوم السابقة</item>
+        <item quantity="one">▼ أقل بنسبة ⁨%1$d٪⁩ من اليوم السابق</item>
+        <item quantity="two">▼ أقل بنسبة ⁨%1$d٪⁩ من اليومين السابقين</item>
+        <item quantity="few">▼ أقل بنسبة ⁨%1$d٪⁩ من الأيام الـ⁨%2$d⁩ السابقة</item>
+        <item quantity="many">▼ أقل بنسبة ⁨%1$d٪⁩ من الـ⁨%2$d⁩ يومًا السابقة</item>
+        <item quantity="other">▼ أقل بنسبة ⁨%1$d٪⁩ من الـ⁨%2$d⁩ يوم السابقة</item>
     </plurals>
-    <string name="apps_detail_summary">‏⁨%1$s⁩ هو ⁨%2$s⁩ تطبيق استهلاكًا للبيانات: ⁨%3$d%%⁩ من كل ما استهلكته تطبيقاتك. نحو ⁨%4$d%%⁩ منه عبر Wi-Fi، ومعظمه في ⁨%5$s⁩، وذروته حوالي ⁨%6$s⁩.</string>
+    <string name="apps_detail_summary">‏⁨%1$s⁩ هو ⁨%2$s⁩ تطبيق استهلاكًا للبيانات: ⁨%3$d٪⁩ من كل ما استهلكته تطبيقاتك. نحو ⁨%4$d٪⁩ منه عبر Wi-Fi، ومعظمه في ⁨%5$s⁩، وذروته حوالي ⁨%6$s⁩.</string>
     <string name="apps_detail_rank_biggest">أكبر</string>
     <string name="apps_detail_rank_second">ثاني أكبر</string>
     <string name="apps_detail_rank_third">ثالث أكبر</string>
@@ -165,8 +165,8 @@
     </plurals>
     <string name="apps_detail_not_ranked">غير مصنف</string>
     <string name="apps_detail_tile_pace">بهذا المعدل</string>
-    <string name="apps_detail_pace_week">خلال 30 يومًا، إذا كان هذا الأسبوع معتادًا</string>
-    <string name="apps_detail_pace_period">خلال 30 يومًا، إذا كانت هذه الفترة معتادة</string>
+    <string name="apps_detail_pace_week">خلال ٣٠ يومًا، إذا كان هذا الأسبوع معتادًا</string>
+    <string name="apps_detail_pace_period">خلال ٣٠ يومًا، إذا كانت هذه الفترة معتادة</string>
     <plurals name="apps_detail_pill_rank">
         <item quantity="zero">⁨#%1$d⁩ من ⁨%2$d⁩ تطبيق</item>
         <item quantity="one">⁨#%1$d⁩ من تطبيق واحد</item>
@@ -175,7 +175,7 @@
         <item quantity="many">⁨#%1$d⁩ من ⁨%2$d⁩ تطبيقًا</item>
         <item quantity="other">⁨#%1$d⁩ من ⁨%2$d⁩ تطبيق</item>
     </plurals>
-    <string name="apps_detail_pill_share">⁨%1$d%%⁩ من بيانات كل التطبيقات</string>
+    <string name="apps_detail_pill_share">⁨%1$d٪⁩ من بيانات كل التطبيقات</string>
     <string name="apps_detail_pill_mobile">يستخدم بيانات الجوال</string>
     <string name="apps_detail_pill_wifi">غالبًا Wi-Fi</string>
     <string name="apps_detail_each_week">كل أسبوع</string>
@@ -184,15 +184,15 @@
     <string name="apps_detail_average_day">المتوسط ⁨%1$s⁩ يوميًا</string>
     <string name="apps_detail_legend_average">المتوسط</string>
     <string name="apps_detail_hours_title">متى تستخدمه، حسب الساعة</string>
-    <string name="apps_detail_hour_selected">⁨%1$s⁩ · ⁨%2$s⁩ · ⁨%3$d%%⁩ من بياناته</string>
-    <string name="apps_detail_hour_selected_day">⁨%1$s⁩ · ⁨%2$s⁩ يوميًا · ⁨%3$d%%⁩ من بياناتك</string>
-    <string name="apps_detail_hour_busiest">الذروة: من ⁨%1$s⁩ إلى ⁨%2$s⁩، ⁨%3$d%%⁩ من بياناته</string>
+    <string name="apps_detail_hour_selected">⁨%1$s⁩ · ⁨%2$s⁩ · ⁨%3$d٪⁩ من بياناته</string>
+    <string name="apps_detail_hour_selected_day">⁨%1$s⁩ · ⁨%2$s⁩ يوميًا · ⁨%3$d٪⁩ من بياناتك</string>
+    <string name="apps_detail_hour_busiest">الذروة: من ⁨%1$s⁩ إلى ⁨%2$s⁩، ⁨%3$d٪⁩ من بياناته</string>
     <string name="apps_detail_hour_none">لا يوجد نمط بالساعة بعد</string>
-    <string name="apps_detail_part_description">⁨%1$s⁩، ⁨%2$d%%⁩</string>
+    <string name="apps_detail_part_description">⁨%1$s⁩، ⁨%2$d٪⁩</string>
     <string name="apps_detail_network_title">Wi-Fi وبيانات الجوال</string>
-    <string name="apps_detail_wifi_share">Wi-Fi ⁨%1$s⁩ · ⁨%2$d%%⁩</string>
-    <string name="apps_detail_mobile_share">الجوال ⁨%1$s⁩ · ⁨%2$d%%⁩</string>
-    <string name="apps_detail_plan_impact">بيانات الجوال التي استهلكها تساوي ⁨%1$s%%⁩ من باقتك ⁨%2$s⁩.</string>
+    <string name="apps_detail_wifi_share">Wi-Fi ⁨%1$s⁩ · ⁨%2$d٪⁩</string>
+    <string name="apps_detail_mobile_share">الجوال ⁨%1$s⁩ · ⁨%2$d٪⁩</string>
+    <string name="apps_detail_plan_impact">بيانات الجوال التي استهلكها تساوي ⁨%1$s٪⁩ من باقتك ⁨%2$s⁩.</string>
     <string name="apps_detail_spikes">الارتفاعات المفاجئة</string>
     <string name="apps_detail_edit_budget">تعديل الميزانية</string>
     <string name="apps_detail_set_budget">تحديد ميزانية</string>

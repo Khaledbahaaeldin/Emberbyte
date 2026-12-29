@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.common.spokenBytes
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity
@@ -51,14 +52,14 @@ object HistoryLabels {
                 val isMonthRollover = (previousDate != null && previousDate.month != date.month) ||
                     (previousDate == null && date.dayOfMonth == 1)
                 val label = if (isMonthRollover) {
-                    UiText.raw("${date.dayOfMonth} ${date.month.getDisplayName(TextStyle.SHORT, locale)}")
+                    UiText.raw(localDigits("${date.dayOfMonth} ${date.month.getDisplayName(TextStyle.SHORT, locale)}"))
                 } else {
                     val initial = date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale)
-                    UiText.raw("$initial\n${date.dayOfMonth}")
+                    UiText.raw(localDigits("$initial\n${date.dayOfMonth}"))
                 }
                 val title = UiText.raw(
                     "${date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)}, " +
-                        "${date.dayOfMonth} ${date.month.getDisplayName(TextStyle.FULL, locale)}",
+                        localDigits("${date.dayOfMonth} ${date.month.getDisplayName(TextStyle.FULL, locale)}"),
                 )
                 val description = UiText.res(R.string.history_bar_description, title, spoken)
                 HistoryBarLabel(
@@ -73,7 +74,7 @@ object HistoryLabels {
                 val sunday = monday.plusDays(6)
                 val fullMonth = monday.month.getDisplayName(TextStyle.FULL, locale)
                 val label = formatDateRange(monday, sunday, locale)
-                val shortLabel = UiText.raw("${monday.dayOfMonth} ${monday.month.getDisplayName(TextStyle.SHORT, locale)}")
+                val shortLabel = UiText.raw(localDigits("${monday.dayOfMonth} ${monday.month.getDisplayName(TextStyle.SHORT, locale)}"))
                 val title = UiText.res(R.string.history_week_of, monday.dayOfMonth, fullMonth)
                 val description = UiText.res(R.string.history_bar_description, title, spoken)
                 HistoryBarLabel(label = label, description = description, title = title, shortLabel = shortLabel)
@@ -84,12 +85,12 @@ object HistoryLabels {
                 val isYearBoundary = (previousDate != null && previousDate.year != date.year) ||
                     (previousDate == null && date.monthValue == 1)
                 val label = if (isYearBoundary) {
-                    val twoDigitYear = String.format(Locale.ROOT, "%02d", date.year % 100)
+                    val twoDigitYear = localDigits(String.format(Locale.ROOT, "%02d", date.year % 100))
                     UiText.raw("$shortMonth $twoDigitYear")
                 } else {
                     UiText.raw(shortMonth)
                 }
-                val title = UiText.raw("$fullMonth ${date.year}")
+                val title = UiText.raw(localDigits("$fullMonth ${date.year}"))
                 val description = UiText.res(R.string.history_bar_description, title, spoken)
                 HistoryBarLabel(label = label, description = description, title = title)
             }

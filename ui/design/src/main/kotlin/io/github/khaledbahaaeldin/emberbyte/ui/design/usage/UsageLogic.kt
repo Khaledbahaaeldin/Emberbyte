@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.usage
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import java.time.LocalDate
@@ -55,7 +56,7 @@ fun stripBarFractions(totals: List<Long>): List<Float> {
 fun stripLabel(bytes: Long, units: ByteUnits): String {
     val base = units.base.toDouble()
     val gb = bytes / (base * base * base)
-    return if (gb >= 0.095) String.format(Locale.US, "%.1f", gb) else "${Math.round(bytes / (base * base))}M"
+    return if (gb >= 0.095) localDigits(String.format(Locale.US, "%.1f", gb)) else localDigits("${Math.round(bytes / (base * base))}M")
 }
 
 /** What the filters leave of one day: the sum of the visible apps' filtered amounts. */

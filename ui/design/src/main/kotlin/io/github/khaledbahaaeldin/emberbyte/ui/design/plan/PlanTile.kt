@@ -38,7 +38,7 @@ fun PlanTile(
     val palette = LocalEmberbytePalette.current
     val separator = stringResource(R.string.design_list_separator)
     val startsNextCycle = stringResource(R.string.design_starts_next_cycle)
-    val percentUsed = stringResource(R.string.design_percent_used, model.percentText.removeSuffix("%"))
+    val percentUsed = stringResource(R.string.design_percent_used, model.percentText.removeSuffix("%").removeSuffix("٪"))
     val stateNote = when (model.ringState) {
         BudgetStateUi.Warning -> stringResource(R.string.design_nearly_used_up)
         BudgetStateUi.Exceeded -> stringResource(R.string.design_over_the_cap)

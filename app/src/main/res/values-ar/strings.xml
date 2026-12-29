@@ -21,22 +21,22 @@
     <string name="channel_spikes_name">تنبيهات الارتفاع المفاجئ</string>
     <string name="channel_spikes_description">ينبهك عندما يستهلك تطبيق بيانات جوال كثيرة بشكل غير معتاد</string>
     <string name="notification_action_data_settings">إعدادات البيانات</string>
-    <string name="widget_preview_usage_1_24_gb">⁨1.24 GB⁩</string>
-    <string name="widget_preview_plan_pct_62">62%</string>
-    <string name="widget_preview_plan_3_8_gb_left">متبقٍ ⁨3.8 GB⁩</string>
-    <string name="widget_preview_dashboard_sim_line">الشريحة الأساسية · متبقٍ ⁨3.8 GB⁩</string>
-    <string name="widget_preview_dashboard_app_line">المتصفح · ⁨500 MB⁩</string>
+    <string name="widget_preview_usage_1_24_gb">⁨١٫٢٤ GB⁩</string>
+    <string name="widget_preview_plan_pct_62">٦٢%</string>
+    <string name="widget_preview_plan_3_8_gb_left">متبقٍ ⁨٣٫٨ GB⁩</string>
+    <string name="widget_preview_dashboard_sim_line">الشريحة الأساسية · متبقٍ ⁨٣٫٨ GB⁩</string>
+    <string name="widget_preview_dashboard_app_line">المتصفح · ⁨٥٠٠ MB⁩</string>
     <string name="widget_preview_plan_name">الشريحة الأساسية</string>
-    <string name="widget_preview_today_value">1.38</string>
+    <string name="widget_preview_today_value">١٫٣٨</string>
     <string name="widget_preview_today_unit">" GB"</string>
-    <string name="widget_preview_today_remaining">متبقٍ ⁨12.4 GB⁩</string>
+    <string name="widget_preview_today_remaining">متبقٍ ⁨١٢٫٤ GB⁩</string>
     <string name="settings_now_bar_hint">اسمح أيضًا لتطبيق Emberbyte بالظهور في Now bar من إعدادات هاتفك</string>
     <string name="settings_updates_title">التحديثات</string>
     <string name="settings_updates_managed_by">⁨%1$s⁩ يبقي Emberbyte محدّثًا</string>
     <string name="settings_updates_check_github">لديك ⁨%1$s⁩ · يفتح المتصفح</string>
-    <string name="history_last_14_days">آخر 14 يومًا</string>
-    <string name="history_last_12_weeks">آخر 12 أسبوعًا</string>
-    <string name="history_last_12_months">آخر 12 شهرًا</string>
+    <string name="history_last_14_days">آخر ١٤ يومًا</string>
+    <string name="history_last_12_weeks">آخر ١٢ أسبوعًا</string>
+    <string name="history_last_12_months">آخر ١٢ شهرًا</string>
     <string name="history_active_days">أيام النشاط</string>
     <string name="history_total">الإجمالي</string>
     <string name="history_no_data">لا توجد بيانات</string>
@@ -63,11 +63,11 @@
     <string name="plan_sim_default">شريحة البيانات الافتراضية</string>
     <string name="plan_sim_slot">شريحة ⁨%1$d⁩ · ⁨%2$s⁩</string>
     <string name="plan_error_name_required">أدخل اسم الباقة</string>
-    <string name="plan_error_name_length">أدخل اسمًا لا يزيد على 40 حرفًا</string>
+    <string name="plan_error_name_length">أدخل اسمًا لا يزيد على ٤٠ حرفًا</string>
     <string name="plan_error_cap_positive">أدخل رقمًا أكبر من الصفر</string>
-    <string name="plan_error_cap_max">أدخل مقدارًا لا يزيد على ⁨1,000 TB⁩</string>
-    <string name="plan_error_day_range">يجب أن يكون اليوم من 1 إلى 31</string>
-    <string name="plan_error_days_range">أدخل من 1 إلى 365 يومًا</string>
+    <string name="plan_error_cap_max">أدخل مقدارًا لا يزيد على ⁨١٬٠٠٠ TB⁩</string>
+    <string name="plan_error_day_range">يجب أن يكون اليوم من ١ إلى ٣١</string>
+    <string name="plan_error_days_range">أدخل من ١ إلى ٣٦٥ يومًا</string>
     <string name="plan_flow_step_counter">الخطوة ⁨%1$d⁩ من ⁨%2$d⁩</string>
     <string name="plan_flow_back">رجوع</string>
     <string name="plan_flow_continue">متابعة</string>
@@ -217,7 +217,7 @@
     <string name="settings_theme_desc">سمة ⁨%1$s⁩</string>
     <string name="settings_selected">محدد</string>
     <string name="settings_wallpaper_title">ألوان الخلفية</string>
-    <string name="settings_wallpaper_subtitle">أندرويد 12 وأحدث، تحل محل السمة</string>
+    <string name="settings_wallpaper_subtitle">أندرويد ١٢ وأحدث، تحل محل السمة</string>
     <string name="settings_haptics_title">الاهتزاز اللمسي</string>
     <string name="settings_haptics_subtitle">نبضة خفيفة عند استقرار شريط التنقل</string>
     <string name="settings_group_units">الوحدات</string>
@@ -246,16 +246,16 @@
     <string name="dialog_cancel">إلغاء</string>
     <string name="dialog_export_title">تصدير الاستهلاك</string>
     <string name="dialog_export_confirm">تصدير</string>
-    <string name="dialog_export_last_7">آخر 7 أيام</string>
-    <string name="dialog_export_last_30">آخر 30 يومًا</string>
+    <string name="dialog_export_last_7">آخر ٧ أيام</string>
+    <string name="dialog_export_last_30">آخر ٣٠ يومًا</string>
     <string name="dialog_export_all">الكل</string>
     <string name="dialog_backup_create_title">إنشاء نسخة احتياطية</string>
     <string name="dialog_backup_create_confirm">إنشاء</string>
     <string name="dialog_passphrase_label">عبارة المرور</string>
     <string name="dialog_passphrase_repeat_label">أعد كتابة عبارة المرور</string>
     <string name="dialog_passphrase_warning">إذا فقدت عبارة المرور فلا يمكن استرجاع النسخة الاحتياطية</string>
-    <string name="dialog_passphrase_hint">أدخل 8 أحرف على الأقل في الحقلين</string>
-    <string name="dialog_passphrase_short">استخدم 8 أحرف على الأقل</string>
+    <string name="dialog_passphrase_hint">أدخل ٨ أحرف على الأقل في الحقلين</string>
+    <string name="dialog_passphrase_short">استخدم ٨ أحرف على الأقل</string>
     <string name="dialog_passphrase_mismatch">عبارتا المرور غير متطابقتين</string>
     <string name="dialog_passphrase_show">إظهار عبارة المرور</string>
     <string name="dialog_passphrase_hide">إخفاء عبارة المرور</string>
@@ -298,7 +298,7 @@
     <string name="plan_track_time">الوقت</string>
     <string name="plan_track_time_sub">اليوم ⁨%1$d⁩ من ⁨%2$d⁩</string>
     <string name="plan_track_data">البيانات</string>
-    <string name="plan_chart_7_days_ago">قبل 7 أيام</string>
+    <string name="plan_chart_7_days_ago">قبل ٧ أيام</string>
     <string name="plan_chart_today">اليوم</string>
     <string name="plan_details_what_if">التفاصيل وماذا لو</string>
     <string name="plan_what_if_none">بدون</string>
@@ -322,8 +322,8 @@
     <string name="plan_flow_name_preview_sub">المقدار في الخطوة التالية</string>
     <string name="plan_flow_sim_permission_chip">اسمح بالوصول إلى الهاتف للتمييز بين شرائحك</string>
     <string name="plan_flow_amount_title">كم حجم البيانات التي تحصل عليها؟</string>
-    <string name="plan_flow_units_decimal">تُحسب بالوحدات العشرية (⁨1 GB = 1,000 MB⁩) كما في الإعدادات</string>
-    <string name="plan_flow_units_binary">تُحسب بالوحدات الثنائية (⁨1 GiB = 1,024 MiB⁩) كما في الإعدادات</string>
+    <string name="plan_flow_units_decimal">تُحسب بالوحدات العشرية (⁨١ GB = ١٬٠٠٠ MB⁩) كما في الإعدادات</string>
+    <string name="plan_flow_units_binary">تُحسب بالوحدات الثنائية (⁨١ GiB = ١٬٠٢٤ MiB⁩) كما في الإعدادات</string>
     <string name="plan_flow_rollover_lost">البيانات غير المستخدمة: تُفقد عند التجديد</string>
     <string name="plan_flow_rollover_full">البيانات غير المستخدمة: تُرحَّل</string>
     <string name="plan_flow_rollover_capped">البيانات غير المستخدمة: ترحيل بحد أقصى</string>

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -256,7 +257,7 @@ internal fun MonthlyDayGrid(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = day.toString(),
+                            text = localDigits(day.toString()),
                             style = EmberbyteType.heading(PlanFlowType.Caption),
                             color = if (selected) palette.background else palette.text,
                         )

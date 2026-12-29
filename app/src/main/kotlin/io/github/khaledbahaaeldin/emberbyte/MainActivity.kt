@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte
 
+import android.content.Context
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.withArabicDigits
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -23,6 +25,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withArabicDigits())
+
     private lateinit var graph: AppGraph
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppUsage
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity
@@ -177,7 +178,7 @@ data class PlanPace(
     val text: UiText,
 )
 
-private fun gigabytes(bytes: Long): String = String.format(java.util.Locale.US, "%.1f GB", bytes / 1_000_000_000.0)
+private fun gigabytes(bytes: Long): String = localDigits(String.format(java.util.Locale.US, "%.1f GB", bytes / 1_000_000_000.0))
 
 internal fun cyclePace(
     state: io.github.khaledbahaaeldin.emberbyte.engine.model.PlanState?,

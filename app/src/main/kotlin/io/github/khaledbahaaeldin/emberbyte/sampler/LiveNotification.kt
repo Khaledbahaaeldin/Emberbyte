@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.withArabicDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import android.app.Notification
 import android.app.PendingIntent
@@ -82,9 +84,9 @@ fun formatProgressChip(bytes: Long, units: ByteUnits): String {
     val (valueStr, finalUnit) = if (scaled < 10.0) {
         val r = BigDecimal.valueOf(scaled).setScale(1, RoundingMode.HALF_UP)
         if (r >= BigDecimal(10)) {
-            r.setScale(0, RoundingMode.HALF_UP).toPlainString() to units.labels[index]
+            localDigits(r.setScale(0, RoundingMode.HALF_UP).toPlainString()) to units.labels[index]
         } else {
-            r.stripTrailingZeros().toPlainString() to units.labels[index]
+            localDigits(r.stripTrailingZeros().toPlainString()) to units.labels[index]
         }
     } else {
         var r = BigDecimal.valueOf(scaled).setScale(0, RoundingMode.HALF_UP)
@@ -98,12 +100,12 @@ fun formatProgressChip(bytes: Long, units: ByteUnits): String {
             } else {
                 nextR.stripTrailingZeros()
             }
-            formatted.toPlainString() to nextUnit
+            localDigits(formatted.toPlainString()) to nextUnit
         } else {
             if (index == units.labels.lastIndex && r >= BigDecimal(1000)) {
                 r = BigDecimal(999)
             }
-            r.toPlainString() to units.labels[index]
+            localDigits(r.toPlainString()) to units.labels[index]
         }
     }
     return "$valueStr $finalUnit"
@@ -235,7 +237,7 @@ internal object DefaultPlatformNotificationCaller : PlatformNotificationCaller {
 }
 
 open class LiveNotificationBuilder(
-    private val context: Context,
+    context: Context,
     private val sdkInt: Int = Build.VERSION.SDK_INT,
     private val sdkIntFull: Int = if (Build.VERSION.SDK_INT >= 36) Build.VERSION.SDK_INT_FULL else 0,
     private val platformCaller: PlatformNotificationCaller = DefaultPlatformNotificationCaller,
@@ -247,6 +249,8 @@ open class LiveNotificationBuilder(
     private val promotedDismissedOnSupplier: () -> String? = { settingsSupplier().promotedDismissedOn },
     private val todaySupplier: () -> String = { LocalDate.now().toString() },
 ) {
+    private val context = context.withArabicDigits()
+
     private fun resolveActivePalette(): EmberbytePalette {
         val settings = settingsSupplier()
         val dark = when (settings.themeMode) {

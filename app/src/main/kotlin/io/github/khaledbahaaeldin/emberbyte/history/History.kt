@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -224,14 +225,14 @@ internal fun computeHeroLabel(
         val date = points[selectedIndex].start.atZone(zone).toLocalDate()
         return when (granularity) {
             Granularity.DAY, Granularity.HOUR -> {
-                UiText.raw(date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale)))
+                UiText.raw(localDigits(date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))))
             }
             Granularity.WEEK -> {
                 val endOfWeek = date.plusDays(6)
                 formatDateRange(date, endOfWeek, locale)
             }
             Granularity.MONTH -> {
-                UiText.raw("${date.month.getDisplayName(TextStyle.FULL, locale)} ${date.year}")
+                UiText.raw(io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits("${date.month.getDisplayName(TextStyle.FULL, locale)} ${date.year}"))
             }
         }
     }

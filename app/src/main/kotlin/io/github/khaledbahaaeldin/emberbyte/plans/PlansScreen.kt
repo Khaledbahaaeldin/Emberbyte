@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.home.rememberRetainedWhen
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
@@ -141,7 +142,7 @@ internal fun PlansContent(
                     state.summary?.let { sum ->
                         val remText = plainBytes(sum.totalRemainingBytes, state.units)
                         val renewalText = sum.nextRenewal?.let {
-                            DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(java.time.ZoneId.systemDefault()))
+                            localDigits(DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(java.time.ZoneId.systemDefault())))
                         }
                         val line = if (sum.overlapping) {
                             pluralStringResource(R.plurals.plan_overlap_hint, sum.activeCount, sum.activeCount)

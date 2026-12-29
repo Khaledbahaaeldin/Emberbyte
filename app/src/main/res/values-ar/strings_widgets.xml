@@ -16,7 +16,7 @@
     <string name="w_week">هذا الأسبوع</string>
     <string name="w_top_apps">أكثر التطبيقات</string>
     <string name="w_all_plans">كل الباقات</string>
-    <string name="w_last_7_days">آخر 7 أيام</string>
+    <string name="w_last_7_days">آخر ٧ أيام</string>
     <string name="w_cant_read">تعذرت قراءة الاستخدام</string>
     <string name="w_allow">سماح</string>
     <string name="w_no_plan">لا باقة بعد</string>
@@ -32,8 +32,8 @@
     <string name="w_wont_run_out">لن تنفد</string>
     <string name="w_per_day">⁨%1$s⁩ يوميًا</string>
     <string name="w_per_day_label">يوميًا</string>
-    <string name="w_percent">⁨%1$d%%⁩</string>
-    <string name="w_percent_used">استُهلك ⁨%1$d%%⁩</string>
+    <string name="w_percent">⁨%1$d٪⁩</string>
+    <string name="w_percent_used">استُهلك ⁨%1$d٪⁩</string>
     <string name="w_mobile">الجوال</string>
     <string name="w_wifi">Wi-Fi</string>
     <string name="w_mobile_value">الجوال ⁨%1$s⁩</string>
@@ -45,7 +45,7 @@
     <string name="w_cd_usage_blocked">الاستخدام غير مقروء. اضغط للسماح بالوصول إلى الاستخدام</string>
     <string name="w_cd_no_plan">لا باقة بعد. اضغط لإعداد باقة</string>
     <string name="w_cd_plan">⁨%1$s⁩، ⁨%2$s⁩</string>
-    <string name="w_cd_week_chart">استهلاك آخر 7 أيام</string>
+    <string name="w_cd_week_chart">استهلاك آخر ٧ أيام</string>
     <string name="w_cd_week_day">⁨%1$s⁩، ⁨%2$s⁩</string>
     <string name="w_cd_app_row">⁨%1$s⁩، ⁨%2$s⁩</string>
     <string name="w_cd_plan_row">⁨%1$s⁩، ⁨%2$s⁩</string>
@@ -61,9 +61,9 @@
     <string name="w_cfg_save">حفظ</string>
     <string name="w_cfg_cancel">إلغاء</string>
     <string name="w_cfg_selected">⁨%1$s⁩، محدد</string>
-    <string name="w_cfg_sample_value">1.24</string>
+    <string name="w_cfg_sample_value">١٫٢٤</string>
     <string name="w_cfg_sample_unit">GB</string>
-    <string name="w_cfg_sample_caption">متبقٍ ⁨3.80 GB⁩</string>
+    <string name="w_cfg_sample_caption">متبقٍ ⁨٣٫٨٠ GB⁩</string>
     <string name="w_shape_rounded">مستدير</string>
     <string name="w_shape_cookie">كعكة</string>
     <string name="w_shape_sunny">شمس</string>
@@ -75,15 +75,15 @@
     <string name="w_shape_pill">كبسولة</string>
     <string name="w_shape_arch">قوس</string>
     <string name="w_pv_allow_label">المسموح يوميًا</string>
-    <string name="w_pv_allow_value">⁨420 MB⁩</string>
-    <string name="w_pv_allow_caption">يوميًا لتكفي 9 أيام</string>
-    <string name="w_pv_bar_line">اليوم ⁨1.38 GB⁩ · متبقٍ ⁨3.8 GB⁩</string>
-    <string name="w_pv_week_label">آخر 7 أيام</string>
-    <string name="w_pv_week_caption">اليوم ⁨1.38 GB⁩</string>
+    <string name="w_pv_allow_value">⁨٤٢٠ MB⁩</string>
+    <string name="w_pv_allow_caption">يوميًا لتكفي ٩ أيام</string>
+    <string name="w_pv_bar_line">اليوم ⁨١٫٣٨ GB⁩ · متبقٍ ⁨٣٫٨ GB⁩</string>
+    <string name="w_pv_week_label">آخر ٧ أيام</string>
+    <string name="w_pv_week_caption">اليوم ⁨١٫٣٨ GB⁩</string>
     <string name="w_pv_apps_label">أكثر التطبيقات اليوم</string>
-    <string name="w_pv_apps_1">المتصفح · ⁨500 MB⁩</string>
-    <string name="w_pv_apps_2">الفيديو · ⁨310 MB⁩</string>
-    <string name="w_pv_apps_3">الخرائط · ⁨120 MB⁩</string>
-    <string name="w_pv_plans_1">الشريحة الأساسية · 62%</string>
-    <string name="w_pv_plans_2">شريحة السفر · 28%</string>
+    <string name="w_pv_apps_1">المتصفح · ⁨٥٠٠ MB⁩</string>
+    <string name="w_pv_apps_2">الفيديو · ⁨٣١٠ MB⁩</string>
+    <string name="w_pv_apps_3">الخرائط · ⁨١٢٠ MB⁩</string>
+    <string name="w_pv_plans_1">الشريحة الأساسية · ٦٢%</string>
+    <string name="w_pv_plans_2">شريحة السفر · ٢٨%</string>
 </resources>

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.khaledbahaaeldin.emberbyte.R
@@ -132,7 +133,7 @@ internal fun AppsSearchRow(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = activeFilterCount.toString(),
+                        text = localDigits(activeFilterCount.toString()),
                         style = EmberbyteType.grotesk(AppsType.Badge, 800),
                         color = palette.primary,
                         modifier = Modifier.testTag("apps_filters_badge"),

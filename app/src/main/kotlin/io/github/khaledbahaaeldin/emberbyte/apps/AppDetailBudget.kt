@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.common.plainBytes
 import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetPeriod
 import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetState
@@ -89,7 +90,7 @@ internal fun budgetUi(status: BudgetStatus, planName: String?, units: ByteUnits)
             BudgetState.WARNING -> BudgetStateUi.Warning
             BudgetState.EXCEEDED -> BudgetStateUi.Exceeded
         },
-        percentText = "$percent%",
+        percentText = localDigits("$percent%"),
         usedText = UiText.res(R.string.apps_budget_used, plainBytes(status.usedBytes, units), plainBytes(b.limitBytes, units)),
         periodText = when {
             b.period == BudgetPeriod.DAILY -> UiText.res(R.string.apps_budget_period_today)
@@ -116,8 +117,8 @@ internal fun spikeRowUi(
     val to = timeFormatter.format(endZoned)
     return SpikeRowUi(
         id = event.id,
-        whenText = "$weekday $from–$to",
+        whenText = localDigits("$weekday $from–$to"),
         bytesText = plainBytes(event.bytes, units),
-        multipleText = UiText.res(R.string.apps_spike_multiple, String.format(Locale.ROOT, "%.1f", event.multiple)),
+        multipleText = UiText.res(R.string.apps_spike_multiple, localDigits(String.format(Locale.ROOT, "%.1f", event.multiple))),
     )
 }

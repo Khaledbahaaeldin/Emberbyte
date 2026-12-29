@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.widget
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.withArabicDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
@@ -92,7 +94,7 @@ internal fun isStale(d: WidgetData): Boolean {
     return Duration.between(last, d.now) > Duration.ofMinutes(STALE_AFTER_MINUTES)
 }
 
-internal fun Context.ws(@StringRes id: Int, vararg args: Any): String = getString(id, *args)
+internal fun Context.ws(@StringRes id: Int, vararg args: Any): String = withArabicDigits().getString(id, *args)
 
 internal fun bytesText(bytes: Long, units: UnitSystem): String {
     val f = formatBytes(bytes.coerceAtLeast(0L), units.toByteUnits())
@@ -100,10 +102,10 @@ internal fun bytesText(bytes: Long, units: UnitSystem): String {
 }
 
 internal fun dateText(at: Instant, zone: ZoneId, locale: Locale): String =
-    DateTimeFormatter.ofPattern("d MMM", locale).format(at.atZone(zone))
+    localDigits(DateTimeFormatter.ofPattern("d MMM", locale).format(at.atZone(zone)))
 
 internal fun timeText(at: Instant, zone: ZoneId, locale: Locale): String =
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(at.atZone(zone))
+    localDigits(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(at.atZone(zone)))
 
 internal fun Context.leftText(d: WidgetData, remaining: Long): String =
     if (remaining <= 0L) ws(R.string.w_no_data_left) else ws(R.string.w_left, bytesText(remaining, d.units))

@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.tiles
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.westernDigits
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -101,8 +103,8 @@ fun NetworkBentoTile(
         smallFormatted.value,
         smallFormatted.unit,
     )
-    val targetValue = bigFormatted.value.toDoubleOrNull() ?: 0.0
-    val decimals = bigFormatted.value.substringAfter('.', "").length
+    val targetValue = westernDigits(bigFormatted.value).toDoubleOrNull() ?: 0.0
+    val decimals = westernDigits(bigFormatted.value).substringAfter('.', "").length
 
     val progress = remember { Animatable(if (playEntrance && !reduce) 0f else 1f) }
     LaunchedEffect(Unit) {
@@ -111,7 +113,7 @@ fun NetworkBentoTile(
         }
     }
     val shown = countUpValue(progress.value, targetValue)
-    val shownText = if (progress.value >= 1f) bigFormatted.value else String.format(Locale.US, "%.${decimals}f", shown)
+    val shownText = if (progress.value >= 1f) bigFormatted.value else localDigits(String.format(Locale.US, "%.${decimals}f", shown))
 
     Box(
         modifier = modifier

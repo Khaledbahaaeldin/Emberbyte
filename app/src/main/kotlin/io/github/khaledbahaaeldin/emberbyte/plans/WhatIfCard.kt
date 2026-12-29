@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +60,7 @@ internal fun WhatIfCard(
                 color = palette.primary,
             )
             Text(
-                text = "+$sliderGb $unitSuffix",
+                text = localDigits("+$sliderGb $unitSuffix"),
                 style = EmberbyteType.heading(PlanFlowType.CardTitle),
                 color = palette.text,
             )

@@ -70,7 +70,7 @@ class ArabicStringsTest {
     @Test
     fun values_inside_arabic_sentences_are_isolated() {
         val isolated = Regex("\u2068[^\u2068\u2069]*\u2069")
-        val value = Regex("""%(\d+\$)?[sd]|\d[\d,.]* (GB|MB|TB|GiB|MiB|KB)""")
+        val value = Regex("""%(\d+\$)?[sd]|\p{Nd}[\p{Nd},.٫٬]* (GB|MB|TB|GiB|MiB|KB)""")
         val loose = modules.filter { File(it, "values-ar").isDirectory }.flatMap { res ->
             entries(File(res, "values-ar")).flatMap { (key, e) ->
                 val texts = if (e.tagName == "plurals") items(e).map { it.textContent } else listOf(e.textContent)
@@ -78,6 +78,20 @@ class ArabicStringsTest {
             }
         }
         assertTrue("${loose.size} unisolated:\n" + loose.take(20).joinToString("\n"), loose.isEmpty())
+    }
+
+
+    /** Arabic text writes its own digits. Placeholders and the licence's name are the only places 0-9 may stay. */
+    @Test
+    fun arabic_strings_use_arabic_digits() {
+        val allowed = Regex("""%\d+\$[sd]|GPL-3\.0""")
+        val western = modules.filter { File(it, "values-ar").isDirectory }.flatMap { res ->
+            entries(File(res, "values-ar")).flatMap { (key, e) ->
+                val texts = if (e.tagName == "plurals") items(e).map { it.textContent } else listOf(e.textContent)
+                texts.filter { t -> allowed.replace(t, "").any { it in '0'..'9' } }.map { "$key: $it" }
+            }
+        }
+        assertTrue("${western.size} with 0-9:\n" + western.take(20).joinToString("\n"), western.isEmpty())
     }
 
 }

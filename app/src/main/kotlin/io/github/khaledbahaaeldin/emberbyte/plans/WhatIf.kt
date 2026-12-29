@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Forecast
@@ -44,11 +45,11 @@ fun whatIfSentence(
     }
     val formatter = DateTimeFormatter.ofPattern("EEE d MMM", locale)
     if (expected == null && forecast.runOutEarliest != null) {
-        val day = formatter.format(forecast.runOutEarliest!!.atZone(zone))
+        val day = localDigits(formatter.format(forecast.runOutEarliest!!.atZone(zone)))
         return UiText.res(R.string.home_forecast_early, day)
     }
     val at = expected ?: forecast.runOutEarliest ?: forecast.runOutLatest!!
-    val fullDate = formatter.format(at.atZone(zone))
+    val fullDate = localDigits(formatter.format(at.atZone(zone)))
     val spread = max(
         forecast.runOutEarliest?.let { daysBetween(at, it) } ?: 0L,
         forecast.runOutLatest?.let { daysBetween(at, it) } ?: 0L,

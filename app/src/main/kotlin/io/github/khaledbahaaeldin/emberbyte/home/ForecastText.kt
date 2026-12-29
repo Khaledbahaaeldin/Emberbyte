@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.runtime.Composable
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.common.EnglishForecastWords
@@ -114,7 +115,7 @@ private fun daysBetween(a: Instant, b: Instant): Long = abs(a.epochSecond - b.ep
 private fun dayLabel(at: Instant, now: Instant, zone: ZoneId, locale: Locale): String =
     // Spec section 8: weekday, plus the date once the run-out is more than 6 days away.
     if (Duration.between(now, at) > Duration.ofDays(6)) {
-        DateTimeFormatter.ofPattern("EEE d MMM", locale).format(at.atZone(zone))
+        localDigits(DateTimeFormatter.ofPattern("EEE d MMM", locale).format(at.atZone(zone)))
     } else {
         at.atZone(zone).dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
     }

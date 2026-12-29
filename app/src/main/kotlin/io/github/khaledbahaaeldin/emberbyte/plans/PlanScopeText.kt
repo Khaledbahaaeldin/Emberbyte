@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
@@ -29,7 +30,7 @@ internal fun scopeChips(plan: Plan, labelOf: (String) -> String, locale: Locale)
     }
     plan.countedHours?.let { hours ->
         val format = DateTimeFormatter.ofPattern("HH:mm", locale)
-        add(UiText.res(R.string.plan_scope_hours, format.format(hours.start), format.format(hours.end)))
+        add(UiText.res(R.string.plan_scope_hours, localDigits(format.format(hours.start)), localDigits(format.format(hours.end))))
     }
 }
 

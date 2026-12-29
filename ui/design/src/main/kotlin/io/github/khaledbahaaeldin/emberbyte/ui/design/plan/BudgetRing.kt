@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.plan
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -26,8 +27,8 @@ fun BudgetRing(
 ) {
     val safe = if (fraction.isNaN() || fraction < 0f) 0f else fraction
     val percent = (safe * 100f).toInt()
-    val displayText = percentText ?: "$percent%"
-    val descNumber = percentText?.removeSuffix("%") ?: percent.toString()
+    val displayText = percentText ?: localDigits("$percent%")
+    val descNumber = percentText?.removeSuffix("%")?.removeSuffix("٪") ?: localDigits(percent.toString())
     val description = when (state) {
         BudgetStateUi.Ok -> stringResource(R.string.design_plan_used_percent, descNumber)
         BudgetStateUi.Warning -> stringResource(R.string.design_plan_used_percent_nearly, descNumber)

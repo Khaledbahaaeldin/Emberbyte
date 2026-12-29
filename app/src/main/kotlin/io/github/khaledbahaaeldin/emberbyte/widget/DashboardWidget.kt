@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.widget
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.annotation.VisibleForTesting
@@ -177,7 +178,7 @@ internal fun DashboardLayout(
     val figure = if (isStale(data)) muted else palettes.colour { it.primary }
     val planTone = toneOf(state)
     val caption = context.captionFor(data, state)
-    val dateLabel = DateTimeFormatter.ofPattern("d MMM", data.locale).format(data.now.atZone(data.zone))
+    val dateLabel = localDigits(DateTimeFormatter.ofPattern("d MMM", data.locale).format(data.now.atZone(data.zone)))
 
     val description = if (state == WidgetState.NO_ACCESS) {
         context.ws(R.string.w_cd_usage_blocked)

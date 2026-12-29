@@ -47,11 +47,13 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
+internal fun isDecimalPoint(char: Char): Boolean = char == '.' || char == '٫'
+
 internal fun digitSlotKey(text: String, index: Int): Int {
-    val dotIndex = text.indexOf('.')
+    val dotIndex = text.indexOfFirst(::isDecimalPoint)
     val char = text[index]
     return when {
-        char == '.' -> 0
+        isDecimalPoint(char) -> 0
         dotIndex >= 0 -> if (index < dotIndex) -(dotIndex - index) else (index - dotIndex)
         else -> -(text.length - index)
     }

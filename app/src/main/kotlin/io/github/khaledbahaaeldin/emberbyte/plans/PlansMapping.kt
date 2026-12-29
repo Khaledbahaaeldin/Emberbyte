@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.home.forecastToText
 import io.github.khaledbahaaeldin.emberbyte.common.remainingLabel
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
@@ -40,7 +41,7 @@ internal fun planCardUi(
     val dayOfCycle = dayOfCycle(cycleLength, state.daysLeft)
     val timeFraction = (dayOfCycle.toFloat() / cycleLength.toFloat()).coerceIn(0f, 1f)
     val dateFormatter = DateTimeFormatter.ofPattern("d MMM", locale)
-    val renewsDateText = dateFormatter.format(state.window.end.atZone(zone))
+    val renewsDateText = localDigits(dateFormatter.format(state.window.end.atZone(zone)))
 
     val statusKind = when {
         state.isDormant -> PlanStatusKind.Upcoming
@@ -49,7 +50,7 @@ internal fun planCardUi(
         else -> PlanStatusKind.OnTrack
     }
 
-    val runOutDateText = forecast?.runOutExpected?.let { dateFormatter.format(it.atZone(zone)) }
+    val runOutDateText = forecast?.runOutExpected?.let { localDigits(dateFormatter.format(it.atZone(zone))) }
     val earlyDays = forecast?.runOutExpected?.let {
         ChronoUnit.DAYS.between(it.atZone(zone).toLocalDate(), state.window.end.atZone(zone).toLocalDate()).toInt().coerceAtLeast(0)
     } ?: 0
@@ -73,7 +74,7 @@ internal fun planCardUi(
             percent >= 80 -> BudgetStateUi.Warning
             else -> BudgetStateUi.Ok
         },
-        percentText = "$percent%",
+        percentText = localDigits("$percent%"),
         usedText = UiText.res(R.string.plans_used_of, plainBytes(state.usedBytes, units), plainBytes(state.effectiveCapBytes, units)),
         remainingText = remainingLabel(state.remainingBytes, units),
         daysLeftText = if (state.daysLeft == 0) {
@@ -87,9 +88,9 @@ internal fun planCardUi(
             .map { "${it.label} +${plainBytes(it.bytes, units)}" },
         isDormant = state.isDormant,
         startsAtText = state.startsAt?.let {
-            UiText.res(R.string.plans_starts_on, dateFormatter.format(it.atZone(zone)))
+            UiText.res(R.string.plans_starts_on, localDigits(dateFormatter.format(it.atZone(zone))))
         },
-        startsAtDateText = state.startsAt?.let { dateFormatter.format(it.atZone(zone)) },
+        startsAtDateText = state.startsAt?.let { localDigits(dateFormatter.format(it.atZone(zone))) },
         enteredNote = state.enteredBytes?.let {
             UiText.res(R.string.plans_entered_note, plainBytes(it, units))
         },

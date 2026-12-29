@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -99,7 +100,7 @@ internal fun HistoryTiles(state: HistoryUiState, modifier: Modifier = Modifier) 
             pluralStringResource(R.plurals.history_tile_last_days, windowDays.size, windowDays.size), Corner.TopStart, "history_tile_average",
         ),
         HistoryTile(
-            stringResource(R.string.history_tile_wifi_share), "$wifiPercent%",
+            stringResource(R.string.history_tile_wifi_share), localDigits("$wifiPercent%"),
             stringResource(R.string.history_tile_wifi_of, "${wifiAmount.value} ${wifiAmount.unit}", "${totalAmount.value} ${totalAmount.unit}"),
             Corner.TopEnd, "history_tile_wifi",
         ),
@@ -351,7 +352,7 @@ internal fun HistoryRecords(rows: List<DayUsage>, hourTotals: LongArray, units: 
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val r = remember(rows, hourTotals.toList()) { records(rows, hourTotals) }
     val none = stringResource(R.string.history_none)
-    fun dayText(d: DayUsage?) = d?.let { "${it.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${it.date.dayOfMonth} ${it.date.month.getDisplayName(TextStyle.SHORT, locale)}" } ?: none
+    fun dayText(d: DayUsage?) = d?.let { localDigits("${it.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${it.date.dayOfMonth} ${it.date.month.getDisplayName(TextStyle.SHORT, locale)}") } ?: none
     fun amountText(d: DayUsage?) = d?.let { formatBytes(it.totalBytes, units).let { f -> "${f.value} ${f.unit}" } } ?: ""
     val tiles = listOf(
         HistoryTile(stringResource(R.string.history_record_busiest), amountText(r.busiest), dayText(r.busiest), Corner.TopStart, "history_record_busiest"),
@@ -440,7 +441,7 @@ internal fun SelectedCard(state: HistoryUiState, modifier: Modifier = Modifier) 
         else -> stringResource(R.string.history_unit_day)
     }
     val title = when (selection) {
-        is HistorySelection.Day -> selection.date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
+        is HistorySelection.Day -> localDigits(selection.date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", locale)))
         is HistorySelection.Bucket -> state.bars.getOrNull(selection.index)?.let { (it.title ?: it.label).asString() } ?: stringResource(R.string.history_selected)
         HistorySelection.Default -> when (granularity) {
             io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity.WEEK -> stringResource(R.string.history_selected_week_so_far)

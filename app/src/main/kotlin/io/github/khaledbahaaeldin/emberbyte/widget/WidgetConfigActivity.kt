@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.widget
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.withArabicDigits
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Context
@@ -34,6 +35,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * of this widget only and redraws only this widget.
  */
 class WidgetConfigActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withArabicDigits())
+
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var receiverClass: String? = null
     private var model by mutableStateOf<WidgetConfigModel?>(null)

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -213,7 +214,7 @@ fun BudgetEditorDialog(
             val warnPercents = listOf(50, 80, 90)
             val warnIndex = warnPercents.indexOf(editor.warnAtPercent).coerceAtLeast(0)
             ConnectedButtonGroup(
-                options = warnPercents.map { "$it%" },
+                options = warnPercents.map { localDigits("$it%") },
                 selectedIndex = warnIndex,
                 onSelect = { index -> onEvent(AppDetailEvent.SetBudgetWarn(warnPercents[index])) },
                 modifier = Modifier.fillMaxWidth(),

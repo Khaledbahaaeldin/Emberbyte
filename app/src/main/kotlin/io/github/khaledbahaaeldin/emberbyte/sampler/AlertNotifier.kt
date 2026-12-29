@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.withArabicDigits
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -15,6 +16,7 @@ object AlertNotifier {
     const val TAG = "plan-alert"
 
     fun post(context: Context, notice: AlertNotice, units: ByteUnits) {
+        @Suppress("NAME_SHADOWING") val context = context.withArabicDigits()
         NotificationChannels.ensure(context)
         val text = alertText(notice, units, ZoneId.systemDefault(), Locale.getDefault())
         val open = PendingIntent.getActivity(

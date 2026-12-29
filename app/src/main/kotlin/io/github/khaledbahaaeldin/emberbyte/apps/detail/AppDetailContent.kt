@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps.detail
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.EmberbyteAnimatedVisibility
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.ui.res.pluralStringResource
@@ -269,7 +270,7 @@ private fun DetailBody(
                 { m ->
                     StatTile(
                         stringResource(R.string.apps_detail_tile_busiest),
-                        busiestDate?.let { "${it.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale)} ${it.dayOfMonth}" } ?: stringResource(R.string.apps_detail_none),
+                        busiestDate?.let { localDigits("${it.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale)} ${it.dayOfMonth}") } ?: stringResource(R.string.apps_detail_none),
                         busiestAmount?.let {
                             val amountText = "${it.value} ${it.unit}"
                             if (busiestDate != null && isWeekend(busiestDate.dayOfWeek)) stringResource(R.string.apps_detail_busiest_weekend, amountText) else amountText
@@ -280,7 +281,7 @@ private fun DetailBody(
                 { m ->
                     StatTile(
                         stringResource(R.string.apps_detail_tile_share),
-                        if (state.rank > 0) "${(state.shareOfAll * 100).roundToInt()}%" else "—",
+                        if (state.rank > 0) localDigits("${(state.shareOfAll * 100).roundToInt()}%") else "—",
                         if (state.rank > 0) pluralStringResource(R.plurals.apps_detail_rank_of, state.appCount, state.rank, state.appCount) else stringResource(R.string.apps_detail_not_ranked),
                         Corner.BottomStart, m, container = palette.primary.copy(alpha = 0.16f), tag = "detail_tile_share",
                         trailing = {

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -129,7 +130,7 @@ internal fun CycleSection(
 
         if (selectedTab == EditorCycleTab.Custom) {
             OutlinedTextField(
-                value = everyDays.toString(),
+                value = localDigits(everyDays.toString()),
                 onValueChange = { text ->
                     text.filter { it.isDigit() }.toIntOrNull()?.let(onSetEveryDays)
                 },

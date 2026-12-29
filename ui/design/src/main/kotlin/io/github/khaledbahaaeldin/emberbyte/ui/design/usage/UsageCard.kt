@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.ui.design.usage
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.Animatable
@@ -385,7 +386,7 @@ private fun androidx.compose.foundation.layout.RowScope.Segment(
                 Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).clip(CircleShape).background(palette.primary),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(badge.toString(), style = EmberbyteType.grotesk(UsageType.RowSub, 700), color = palette.onPrimary, modifier = Modifier.testTag("usage_filters_badge"))
+                Text(localDigits(badge.toString()), style = EmberbyteType.grotesk(UsageType.RowSub, 700), color = palette.onPrimary, modifier = Modifier.testTag("usage_filters_badge"))
             }
         }
     }

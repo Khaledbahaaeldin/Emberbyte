@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.data.budget.BudgetPeriodKind
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.common.plainBytes
@@ -35,7 +36,7 @@ fun budgetText(notice: BudgetNotice, units: ByteUnits): InsightText {
 
 fun spikeText(event: SpikeEvent, label: String, units: ByteUnits): InsightText {
     val title = UiText.res(R.string.spike_title, label)
-    val multiple = String.format(Locale.ROOT, "%.1f", event.multiple)
+    val multiple = localDigits(String.format(Locale.ROOT, "%.1f", event.multiple))
     val plain = UiText.res(R.string.spike_text, plainBytes(event.bytes, units), multiple)
     val spoken = UiText.res(R.string.spike_spoken, title, spokenBytes(event.bytes, units), multiple)
     return InsightText(title, plain, spoken)

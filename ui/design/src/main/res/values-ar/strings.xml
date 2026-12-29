@@ -33,8 +33,8 @@
     <string name="design_no_connection">لا يوجد اتصال</string>
     <string name="design_forecast">التوقع</string>
     <string name="design_estimated">تقديري</string>
-    <string name="design_daily_usage_last_7_days_highest">الاستهلاك اليومي، آخر 7 أيام، الأعلى ⁨%1$s⁩</string>
-    <string name="design_daily_usage_last_7_days_plain">الاستهلاك اليومي، آخر 7 أيام</string>
+    <string name="design_daily_usage_last_7_days_highest">الاستهلاك اليومي، آخر ٧ أيام، الأعلى ⁨%1$s⁩</string>
+    <string name="design_daily_usage_last_7_days_plain">الاستهلاك اليومي، آخر ٧ أيام</string>
     <string name="design_daily_usage_last_periods">الاستهلاك اليومي، آخر ⁨%1$s⁩ فترات</string>
     <string name="design_daily_usage">الاستهلاك اليومي</string>
     <string name="design_show_values">إظهار القيم</string>
@@ -42,7 +42,7 @@
     <string name="design_collapsed">مطوي</string>
     <string name="design_expanded">موسّع</string>
     <string name="design_wifi_and_mobile_amounts">Wi-Fi ⁨%1$s %2$s⁩ · الجوال ⁨%3$s %4$s⁩</string>
-    <string name="design_percent_of_day">⁨%1$s%%⁩ من ⁨%2$s⁩</string>
+    <string name="design_percent_of_day">⁨%1$s٪⁩ من ⁨%2$s⁩</string>
     <string name="design_wifi_amount">Wi-Fi ⁨%1$s %2$s⁩</string>
     <string name="design_mobile_amount">الجوال ⁨%1$s %2$s⁩</string>
     <string name="design_app_details">تفاصيل التطبيق</string>

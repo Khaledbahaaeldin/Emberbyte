@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.plans.validationMessage
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.R
@@ -257,11 +258,11 @@ class DataViewModel(
 
     private fun formatRestoreSummary(summary: RestoreSummary): UiText {
         val nf = NumberFormat.getIntegerInstance(Locale.ENGLISH)
-        val plansPart = UiText.plural(R.plurals.data_restored_plans, summary.plans, nf.format(summary.plans))
-        val budgetsPart = UiText.plural(R.plurals.data_restored_budgets, summary.budgets, nf.format(summary.budgets))
-        val usagePart = UiText.plural(R.plurals.data_restored_usage_rows, summary.usageRows, nf.format(summary.usageRows))
+        val plansPart = UiText.plural(R.plurals.data_restored_plans, summary.plans, localDigits(nf.format(summary.plans)))
+        val budgetsPart = UiText.plural(R.plurals.data_restored_budgets, summary.budgets, localDigits(nf.format(summary.budgets)))
+        val usagePart = UiText.plural(R.plurals.data_restored_usage_rows, summary.usageRows, localDigits(nf.format(summary.usageRows)))
         return if (summary.skippedUsageRows > 0) {
-            UiText.res(R.string.data_restored_summary_skipped, plansPart, budgetsPart, usagePart, nf.format(summary.skippedUsageRows))
+            UiText.res(R.string.data_restored_summary_skipped, plansPart, budgetsPart, usagePart, localDigits(nf.format(summary.skippedUsageRows)))
         } else {
             UiText.res(R.string.data_restored_summary, plansPart, budgetsPart, usagePart)
         }

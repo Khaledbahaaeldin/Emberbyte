@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.westernDigits
 import androidx.compose.foundation.lazy.LazyListState
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.R
@@ -245,8 +247,8 @@ internal fun PlanEditorContent(
 
                     if (state.whatIf != null) {
                         item(key = "what_if") {
-                            val capVal = state.form.capText.trim().replace(',', '.').toDoubleOrNull()?.toInt()?.coerceAtLeast(1) ?: 10
-                            val extraVal = state.whatIf.amountText.trim().replace(',', '.').toDoubleOrNull()?.toInt()?.coerceAtLeast(0) ?: 0
+                            val capVal = state.form.capText.let(::westernDigits).trim().replace(',', '.').toDoubleOrNull()?.toInt()?.coerceAtLeast(1) ?: 10
+                            val extraVal = state.whatIf.amountText.let(::westernDigits).trim().replace(',', '.').toDoubleOrNull()?.toInt()?.coerceAtLeast(0) ?: 0
                             WhatIfCard(
                                 capGb = capVal,
                                 extraGb = extraVal,
@@ -255,7 +257,7 @@ internal fun PlanEditorContent(
                                 unitSystem = state.unitSystem,
                                 onChangeExtraGb = { gb ->
                                     onEvent(PlanEditorEvent.SetWhatIfUnit(CapUnit.GB))
-                                    onEvent(PlanEditorEvent.SetWhatIfAmount(gb.toString()))
+                                    onEvent(PlanEditorEvent.SetWhatIfAmount(localDigits(gb.toString())))
                                 },
                             )
                         }

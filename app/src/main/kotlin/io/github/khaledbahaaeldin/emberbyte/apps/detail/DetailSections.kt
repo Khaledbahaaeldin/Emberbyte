@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps.detail
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -74,7 +75,7 @@ import kotlin.math.roundToInt
 
 internal fun UsagePoint.dayTitle(zone: java.time.ZoneId, locale: Locale): String {
     val d = start.atZone(zone)
-    return "${d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.SHORT, locale)}"
+    return localDigits("${d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.SHORT, locale)}")
 }
 
 /** Back, icon, title and package on one left edge, with pills for rank, share and network. */
@@ -367,7 +368,7 @@ internal fun DetailChart(
                     Text(
                         text = if (!show) "" else when (state.range) {
                             DetailRange.Week -> d.dayOfWeek.getDisplayName(TextStyle.NARROW, locale)
-                            DetailRange.Month -> d.dayOfMonth.toString()
+                            DetailRange.Month -> localDigits(d.dayOfMonth.toString())
                             DetailRange.Quarter -> d.month.getDisplayName(TextStyle.SHORT, locale)
                         },
                         style = MaterialTheme.typography.labelSmall,
@@ -518,7 +519,7 @@ fun HourPattern(
                         .testTag("detail_part_${part.key}"),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text("${part.percent}%", style = EmberbyteType.grotesk(DetailType.PartPercent, 700), color = palette.text)
+                    Text(localDigits("${part.percent}%"), style = EmberbyteType.grotesk(DetailType.PartPercent, 700), color = palette.text)
                     Text(partName, style = MaterialTheme.typography.labelSmall, color = palette.muted, maxLines = 1)
                 }
             }
@@ -551,7 +552,7 @@ internal fun NetworkImpactCard(state: AppDetailUiState, modifier: Modifier = Mod
         }
         state.planMobileImpact?.let { impact ->
             val percent = impact.fraction * 100f
-            val text = String.format(Locale.US, "%.1f", percent)
+            val text = localDigits(String.format(Locale.US, "%.1f", percent))
             Text(
                 stringResource(R.string.apps_detail_plan_impact, text, impact.periodLabel.asString()),
                 style = EmberbyteType.grotesk(DetailType.Label, 600),

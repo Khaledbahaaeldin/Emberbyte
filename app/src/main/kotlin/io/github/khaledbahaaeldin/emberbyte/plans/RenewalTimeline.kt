@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -123,7 +124,7 @@ fun RenewalTimelineCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = dateFormatter.format(slot.event.date),
+                                text = localDigits(dateFormatter.format(slot.event.date)),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.muted,
                                 maxLines = 1,

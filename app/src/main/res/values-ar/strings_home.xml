@@ -9,11 +9,11 @@
     <string name="home_top_apps_title">أكثر التطبيقات اليوم</string>
     <string name="home_see_all">عرض الكل</string>
     <string name="home_top_apps_locked">اسمح بالوصول إلى الاستخدام لترى التطبيقات التي تستهلك بياناتك.</string>
-    <string name="home_top_apps_empty">لا بيانات للتطبيقات بعد. تظهر خلال نحو 5 دقائق بعد السماح بالوصول إلى الاستخدام.</string>
+    <string name="home_top_apps_empty">لا بيانات للتطبيقات بعد. تظهر خلال نحو ٥ دقائق بعد السماح بالوصول إلى الاستخدام.</string>
     <string name="home_history_title">السجل</string>
     <string name="home_history_body">الاستهلاك اليومي والأسبوعي والشهري</string>
-    <string name="home_week_summary">الاستهلاك اليومي، آخر 7 أيام</string>
-    <string name="home_week_summary_highest">الاستهلاك اليومي، آخر 7 أيام، الأعلى ⁨%1$s⁩</string>
+    <string name="home_week_summary">الاستهلاك اليومي، آخر ٧ أيام</string>
+    <string name="home_week_summary_highest">الاستهلاك اليومي، آخر ٧ أيام، الأعلى ⁨%1$s⁩</string>
     <string name="home_hero_today">اليوم</string>
     <string name="home_hero_used_today">استُهلك ⁨%1$s⁩ اليوم</string>
     <string name="home_hero_used_today_none_left">استُهلك ⁨%1$s⁩ اليوم، ولم تتبقَّ بيانات</string>

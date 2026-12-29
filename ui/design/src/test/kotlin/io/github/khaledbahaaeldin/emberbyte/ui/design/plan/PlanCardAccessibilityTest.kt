@@ -53,6 +53,15 @@ class PlanCardAccessibilityTest {
     }
 
     @Test
+    @Config(qualifiers = "ar-rEG")
+    fun an_arabic_percentage_is_not_followed_by_a_second_percent_sign() {
+        show(baseModel.copy(percentText = "٦٣٪"))
+        val spoken = rule.onNodeWithContentDescription("Unlimited Plus", substring = true)
+            .fetchSemanticsNode().config[SemanticsProperties.ContentDescription].joinToString()
+        assertTrue(spoken, "٦٣" in spoken && "٪" !in spoken)
+    }
+
+    @Test
     fun over_cap_state_does_not_rely_on_color_only_and_shows_text_or_described_icon() {
         val overCapModel = baseModel.copy(
             fraction = 1.15f,

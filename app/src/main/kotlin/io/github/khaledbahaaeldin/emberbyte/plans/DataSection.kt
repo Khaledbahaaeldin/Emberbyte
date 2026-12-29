@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.westernDigits
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -59,12 +61,12 @@ internal fun DataSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             listOf(-1, 1).forEach { delta ->
-                val label = if (delta > 0) "+$delta" else "$delta"
+                val label = localDigits(if (delta > 0) "+$delta" else "$delta")
                 FilledTonalButton(
                     onClick = {
-                        val current = capText.trim().replace(',', '.').toBigDecimalOrNull() ?: BigDecimal.ZERO
+                        val current = capText.let(::westernDigits).trim().replace(',', '.').toBigDecimalOrNull() ?: BigDecimal.ZERO
                         val next = (current + BigDecimal.valueOf(delta.toLong())).max(BigDecimal.ONE)
-                        val formatted = next.stripTrailingZeros().toPlainString().replace('.', decimalSeparator)
+                        val formatted = localDigits(next.stripTrailingZeros().toPlainString().replace('.', decimalSeparator))
                         onSetCap(formatted)
                     },
                     modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),

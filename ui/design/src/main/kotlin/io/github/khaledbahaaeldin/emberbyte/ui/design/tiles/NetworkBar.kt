@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.tiles
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.number.isDecimalPoint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,8 +30,8 @@ import androidx.compose.ui.res.stringResource
 @androidx.compose.runtime.Composable
 internal fun spokenNetworkBytes(bytes: Long, units: ByteUnits): String {
     val f = formatBytes(bytes, units)
-    val displayVal = if (f.value.contains(".") && f.value.endsWith("0")) {
-        f.value.trimEnd('0').removeSuffix(".")
+    val displayVal = if (f.value.any(::isDecimalPoint) && (f.value.endsWith("0") || f.value.endsWith("٠"))) {
+        f.value.trimEnd('0', '٠').trimEnd(::isDecimalPoint)
     } else {
         f.value
     }

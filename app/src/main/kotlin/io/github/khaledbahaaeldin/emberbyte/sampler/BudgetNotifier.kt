@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.withArabicDigits
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -13,6 +14,7 @@ object BudgetNotifier {
     const val TAG = "budget-alert"
 
     fun post(context: Context, notice: BudgetNotice, units: ByteUnits) {
+        @Suppress("NAME_SHADOWING") val context = context.withArabicDigits()
         NotificationChannels.ensure(context)
         val text = budgetText(notice, units)
         val id = notice.budget.id.toInt()

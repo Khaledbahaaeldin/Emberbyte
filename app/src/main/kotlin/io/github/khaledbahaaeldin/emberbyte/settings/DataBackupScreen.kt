@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.EmberbyteAnimatedVisibility
 import io.github.khaledbahaaeldin.emberbyte.home.rememberRetainedWhen
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
@@ -231,11 +232,11 @@ internal fun DataBackupContent(
         stringResource(R.string.data_storage_unreadable)
     } else {
         storage?.oldestAt?.let {
-            stringResource(R.string.data_recording_since, DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(it.atZone(clock.zone)))
+            stringResource(R.string.data_recording_since, localDigits(DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(it.atZone(clock.zone))))
         } ?: stringResource(R.string.data_stored_locally)
     }
     val lastBackupLabel = settings.lastBackupAt?.let {
-        stringResource(R.string.data_backup_last, DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(clock.zone)))
+        stringResource(R.string.data_backup_last, localDigits(DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(clock.zone))))
     } ?: stringResource(R.string.data_backup_protect)
 
     LazyColumn(

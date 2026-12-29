@@ -9,7 +9,7 @@
     <string name="sampler_dot_3">⁨%1$s⁩ · ⁨%2$s⁩ · ⁨%3$s⁩</string>
     <string name="sampler_title_then_details">⁨%1$s⁩. ⁨%2$s⁩.</string>
     <string name="alert_title_exhausted">⁨%1$s⁩: استُهلكت كل بياناتك</string>
-    <string name="alert_title_threshold">⁨%1$s⁩: استُهلك ⁨%2$d%%⁩ من بياناتك</string>
+    <string name="alert_title_threshold">⁨%1$s⁩: استُهلك ⁨%2$d٪⁩ من بياناتك</string>
     <string name="alert_used_of">استُهلك ⁨%1$s⁩ من ⁨%2$s⁩</string>
     <string name="alert_left">متبقٍ ⁨%1$s⁩</string>
     <string name="budget_amounts_today">استُهلك ⁨%1$s⁩ من ⁨%2$s⁩ اليوم</string>

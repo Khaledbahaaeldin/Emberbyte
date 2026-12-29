@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.khaledbahaaeldin.emberbyte.R
@@ -38,6 +39,6 @@ internal fun nextResetText(cycle: Cycle, now: Instant, zone: ZoneId, locale: Loc
     val nextDate = CycleCalculator.windowAt(cycle, now).end.atZone(zone).toLocalDate()
     return stringResource(
         R.string.plan_flow_next_reset,
-        DateTimeFormatter.ofPattern("EEE d MMMM", locale).format(nextDate),
+        localDigits(DateTimeFormatter.ofPattern("EEE d MMMM", locale).format(nextDate)),
     )
 }
