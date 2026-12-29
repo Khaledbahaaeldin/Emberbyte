@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetStatus
+import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetState
+import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetPeriod
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppBudget
+import io.github.khaledbahaaeldin.emberbyte.data.BudgetRepository
 import io.github.khaledbahaaeldin.emberbyte.data.PermissionState
 import io.github.khaledbahaaeldin.emberbyte.data.UsageRepository
 import io.github.khaledbahaaeldin.emberbyte.data.fake.FakePermissionRepository
@@ -53,13 +58,34 @@ class AppsViewModelTest {
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel(permissions: FakePermissionRepository = FakePermissionRepository()) = AppsViewModel(
+    private fun viewModel(
+        permissions: FakePermissionRepository = FakePermissionRepository(),
+        budgets: BudgetRepository? = null,
+    ) = AppsViewModel(
         usage = SortingUsageRepository(FakeUsageRepository(clock, MutableSharedFlow())),
         settings = FakeSettingsRepository(),
         permissions = permissions,
         clock = clock,
         dates = flowOf(LocalDate.of(2026, 10, 5)),
+        budgets = budgets,
     )
+
+    @Test fun apps_over_their_budget_are_named_so_they_can_be_restricted() = runTest(dispatcher) {
+        fun status(id: Long, pkg: String, state: BudgetState) =
+            BudgetStatus(AppBudget(id, pkg, 100L, BudgetPeriod.DAILY, null), 100L, state)
+        val budgets = object : BudgetRepository {
+            override fun observeStatuses() = flowOf(
+                listOf(status(1, "com.over", BudgetState.EXCEEDED), status(2, "com.near", BudgetState.WARNING), status(3, "uid:10999", BudgetState.EXCEEDED)),
+            )
+            override suspend fun upsert(budget: AppBudget) = error("unused")
+            override suspend fun delete(id: Long) = error("unused")
+        }
+        val vm = viewModel(budgets = budgets)
+        val job = launch { vm.uiState.collect {} }
+        advanceUntilIdle()
+        assertEquals(setOf("com.over"), vm.uiState.value.overBudget)
+        job.cancel()
+    }
 
     @Test fun lists_the_apps_with_their_total() = runTest(dispatcher) {
         val vm = viewModel()

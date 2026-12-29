@@ -1,5 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.sampler.DataSettingsIntent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalContext
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -94,8 +97,13 @@ fun AppsScreen(
             }
         }
     }
+    val context = LocalContext.current
+    // The page a tap opens is the same kind for every package, so asking once about our own is enough for the hint.
+    val restrictNeedsHint = remember(context) { DataSettingsIntent.resolve(context, context.packageName).appInfoOnly }
     AppsContent(
         state = state,
+        onRestrict = { DataSettingsIntent.launch(context, DataSettingsIntent.forPackage(context, it), it) },
+        restrictNeedsHint = restrictNeedsHint,
         onEvent = viewModel::onEvent,
         onOpenApp = onOpenApp,
         onPromptAction = onPromptAction,
@@ -113,6 +121,8 @@ internal fun AppsContent(
     onPromptAction: (String) -> Unit,
     modifier: Modifier = Modifier,
     icons: (String) -> ImageBitmap? = { null },
+    onRestrict: (String) -> Unit = {},
+    restrictNeedsHint: Boolean = false,
 ) {
     val palette = LocalEmberbytePalette.current
     val motion = rememberEmberbyteMotion()
@@ -255,15 +265,19 @@ internal fun AppsContent(
 
                         if (state.featured != null) {
                             item(key = "featured") {
-                                FeaturedAppCard(
-                                    app = state.featured,
-                                    totalBytes = state.totalBytes,
-                                    units = state.units,
-                                    icon = icons(state.featured.packageName),
-                                    onClick = { onOpenApp(state.featured.packageName) },
-                                    network = state.network,
-                                    modifier = emberbyteAnimateItem(motion).staggerEntrance(3, playEntrance),
-                                )
+                                Column(emberbyteAnimateItem(motion).staggerEntrance(3, playEntrance)) {
+                                    FeaturedAppCard(
+                                        app = state.featured,
+                                        totalBytes = state.totalBytes,
+                                        units = state.units,
+                                        icon = icons(state.featured.packageName),
+                                        onClick = { onOpenApp(state.featured.packageName) },
+                                        network = state.network,
+                                    )
+                                    if (state.featured.packageName in state.overBudget) {
+                                        RestrictStrip(state.featured.packageName, restrictNeedsHint, { onRestrict(state.featured.packageName) })
+                                    }
+                                }
                             }
                         }
 
@@ -289,16 +303,20 @@ internal fun AppsContent(
 
                         val first = (state.featured ?: state.apps.firstOrNull())?.let { networkAmount(it, state.network) } ?: 0L
                         items(state.apps, key = { it.packageName }) { app ->
-                            AppsListRow(
-                                app = app,
-                                firstAmount = first,
-                                totalBytes = state.totalBytes,
-                                network = state.network,
-                                units = state.units,
-                                icon = icons(app.packageName),
-                                onClick = { onOpenApp(app.packageName) },
-                                modifier = emberbyteAnimateItem(motion),
-                            )
+                            Column(emberbyteAnimateItem(motion)) {
+                                AppsListRow(
+                                    app = app,
+                                    firstAmount = first,
+                                    totalBytes = state.totalBytes,
+                                    network = state.network,
+                                    units = state.units,
+                                    icon = icons(app.packageName),
+                                    onClick = { onOpenApp(app.packageName) },
+                                )
+                                if (app.packageName in state.overBudget) {
+                                    RestrictStrip(app.packageName, restrictNeedsHint, { onRestrict(app.packageName) })
+                                }
+                            }
                         }
                     } else {
                         item(key = "empty_state") {

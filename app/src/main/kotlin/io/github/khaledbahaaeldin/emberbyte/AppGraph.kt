@@ -182,7 +182,7 @@ class AppGraph(context: Context, val clock: Clock = AppClock) {
     }
 
     fun appsViewModelFactory(): ViewModelProvider.Factory = viewModelFactory {
-        initializer { AppsViewModel(usage, settings, permissions, spikes = spikes, labelOf = ::appLabel) }
+        initializer { AppsViewModel(usage, settings, permissions, spikes = spikes, labelOf = ::appLabel, budgets = budgets) }
     }
 
     fun appDetailViewModelFactory(packageName: String): ViewModelProvider.Factory = viewModelFactory {
