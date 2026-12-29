@@ -488,15 +488,13 @@ internal fun SelectedCard(state: HistoryUiState, modifier: Modifier = Modifier) 
             val mobile = formatBytes(point.mobileBytes, state.units)
             val sum = point.wifiBytes + point.mobileBytes
             val wifiShare = point.wifiBytes.toFloat() / sum
-            ForceLtr {
-                Row(Modifier.fillMaxWidth().height(14.dp).testTag("history_selected_split"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    if (point.wifiBytes > 0L) Box(Modifier.weight(wifiShare.coerceAtLeast(0.047f)).height(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(palette.primary))
-                    if (point.mobileBytes > 0L) Box(Modifier.weight((1f - wifiShare).coerceAtLeast(0.047f)).height(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(palette.accent))
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(stringResource(R.string.history_selected_wifi, "${wifi.value} ${wifi.unit}", (wifiShare * 100).roundToInt()), style = MaterialTheme.typography.labelMedium, color = palette.text)
-                    Text(stringResource(R.string.history_selected_mobile, "${mobile.value} ${mobile.unit}", ((1f - wifiShare) * 100).roundToInt()), style = MaterialTheme.typography.labelMedium, color = palette.text)
-                }
+            Row(Modifier.fillMaxWidth().height(14.dp).testTag("history_selected_split"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (point.wifiBytes > 0L) Box(Modifier.weight(wifiShare.coerceAtLeast(0.047f)).height(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(palette.primary))
+                if (point.mobileBytes > 0L) Box(Modifier.weight((1f - wifiShare).coerceAtLeast(0.047f)).height(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(palette.accent))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(R.string.history_selected_wifi, "${wifi.value} ${wifi.unit}", (wifiShare * 100).roundToInt()), style = MaterialTheme.typography.labelMedium, color = palette.text)
+                Text(stringResource(R.string.history_selected_mobile, "${mobile.value} ${mobile.unit}", ((1f - wifiShare) * 100).roundToInt()), style = MaterialTheme.typography.labelMedium, color = palette.text)
             }
         }
         state.selectedApps.forEach { app ->

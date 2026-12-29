@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.settings.hub
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.mirrorInRtl
 import androidx.compose.ui.res.stringResource
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.Canvas
@@ -394,7 +395,8 @@ internal fun StorageMiniBar(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(8.dp),
+            .height(8.dp)
+            .mirrorInRtl(),
     ) {
         val gap = 2.dp.toPx()
         var x = 0f

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sampler_dot_2">⁨%1$s⁩ · ⁨%2$s⁩</string>
+    <string name="sampler_comma_2">⁨%1$s⁩، ⁨%2$s⁩</string>
+    <string name="sampler_comma_3">⁨%1$s⁩، ⁨%2$s⁩، ⁨%3$s⁩</string>
+    <string name="sampler_sentences_1">⁨%1$s⁩.</string>
+    <string name="sampler_sentences_2">⁨%1$s⁩. ⁨%2$s⁩.</string>
+    <string name="sampler_sentences_3">⁨%1$s⁩. ⁨%2$s⁩. ⁨%3$s⁩.</string>
+    <string name="sampler_dot_3">⁨%1$s⁩ · ⁨%2$s⁩ · ⁨%3$s⁩</string>
+    <string name="sampler_title_then_details">⁨%1$s⁩. ⁨%2$s⁩.</string>
+    <string name="alert_title_exhausted">⁨%1$s⁩: استُهلكت كل بياناتك</string>
+    <string name="alert_title_threshold">⁨%1$s⁩: استُهلك ⁨%2$d%%⁩ من بياناتك</string>
+    <string name="alert_used_of">استُهلك ⁨%1$s⁩ من ⁨%2$s⁩</string>
+    <string name="alert_left">متبقٍ ⁨%1$s⁩</string>
+    <string name="budget_amounts_today">استُهلك ⁨%1$s⁩ من ⁨%2$s⁩ اليوم</string>
+    <string name="budget_amounts_cycle">استُهلك ⁨%1$s⁩ من ⁨%2$s⁩ هذه الدورة</string>
+    <string name="budget_amounts_month">استُهلك ⁨%1$s⁩ من ⁨%2$s⁩ هذا الشهر</string>
+    <string name="budget_title_exceeded">⁨%1$s⁩: تجاوز ميزانية البيانات</string>
+    <string name="budget_title_near">⁨%1$s⁩: أوشك على بلوغ ميزانية البيانات</string>
+    <string name="spike_title">⁨%1$s⁩ استهلك بيانات كثيرة</string>
+    <string name="spike_text">⁨%1$s⁩ خلال ساعتين، ⁨%2$s⁩ أضعاف المعتاد</string>
+    <string name="spike_spoken">⁨%1$s⁩: ⁨%2$s⁩ خلال ساعتين، ⁨%3$s⁩ أضعاف المعتاد.</string>
+    <string name="live_no_connection">لا يوجد اتصال</string>
+    <string name="live_speed_down">↓ ⁨%1$s %2$s/s⁩</string>
+    <string name="live_title_today">⁨%1$s %2$s⁩ اليوم</string>
+    <string name="live_spoken_used_today">استُهلك ⁨%1$s⁩ اليوم</string>
+    <string name="live_spoken_speed">تنزيل ⁨%1$s %2$s⁩ في الثانية</string>
+    <string name="live_unit_gigabytes">غيغابايت</string>
+    <string name="live_unit_megabytes">ميغابايت</string>
+    <string name="live_unit_kilobytes">كيلوبايت</string>
+    <string name="live_unit_bytes">بايت</string>
+    <string name="live_chip_over">تجاوز</string>
+</resources>

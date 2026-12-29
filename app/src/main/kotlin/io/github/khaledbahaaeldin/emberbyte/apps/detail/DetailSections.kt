@@ -389,7 +389,7 @@ internal fun DetailChart(
             ForceLtr {
                 Column(Modifier.semantics(mergeDescendants = true) {}.testTag("detail_chart_caption")) {
                     Text(
-                        "${shown.dayTitle(zone, locale)} · ${amount.value} ${amount.unit}",
+                        stringResource(R.string.sampler_dot_2, shown.dayTitle(zone, locale), "${amount.value} ${amount.unit}"),
                         style = EmberbyteType.grotesk(DetailType.Label, 700),
                         color = palette.text,
                     )
@@ -535,23 +535,19 @@ internal fun NetworkImpactCard(state: AppDetailUiState, modifier: Modifier = Mod
     val mobileShare = 1f - wifiShare
     DetailCard(modifier = modifier.testTag("detail_network_card"), corner = Corner.BottomStart) {
         Text(stringResource(R.string.apps_detail_network_title), style = EmberbyteType.grotesk(DetailType.CardTitle, 700), color = palette.text)
-        ForceLtr {
-            Row(Modifier.fillMaxWidth().height(22.dp).testTag("detail_split_bar"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                if (state.wifiBytes > 0L) {
-                    Box(Modifier.weight(wifiShare.coerceAtLeast(0.047f)).height(22.dp).clip(CircleShape).background(palette.primary).testTag("detail_split_wifi"))
-                }
-                if (state.mobileBytes > 0L) {
-                    Box(Modifier.weight(mobileShare.coerceAtLeast(0.047f)).height(22.dp).clip(CircleShape).background(palette.accent).testTag("detail_split_mobile"))
-                }
+        Row(Modifier.fillMaxWidth().height(22.dp).testTag("detail_split_bar"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            if (state.wifiBytes > 0L) {
+                Box(Modifier.weight(wifiShare.coerceAtLeast(0.047f)).height(22.dp).clip(CircleShape).background(palette.primary).testTag("detail_split_wifi"))
+            }
+            if (state.mobileBytes > 0L) {
+                Box(Modifier.weight(mobileShare.coerceAtLeast(0.047f)).height(22.dp).clip(CircleShape).background(palette.accent).testTag("detail_split_mobile"))
             }
         }
         val wifi = formatBytes(state.wifiBytes, state.units)
         val mobile = formatBytes(state.mobileBytes, state.units)
-        ForceLtr {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(R.string.apps_detail_wifi_share, "${wifi.value} ${wifi.unit}", (wifiShare * 100).roundToInt()), style = MaterialTheme.typography.labelLarge, color = palette.text, modifier = Modifier.testTag("app_detail_wifi_label"))
-                Text(stringResource(R.string.apps_detail_mobile_share, "${mobile.value} ${mobile.unit}", (mobileShare * 100).roundToInt()), style = MaterialTheme.typography.labelLarge, color = palette.text, modifier = Modifier.testTag("app_detail_mobile_label"))
-            }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.apps_detail_wifi_share, "${wifi.value} ${wifi.unit}", (wifiShare * 100).roundToInt()), style = MaterialTheme.typography.labelLarge, color = palette.text, modifier = Modifier.testTag("app_detail_wifi_label"))
+            Text(stringResource(R.string.apps_detail_mobile_share, "${mobile.value} ${mobile.unit}", (mobileShare * 100).roundToInt()), style = MaterialTheme.typography.labelLarge, color = palette.text, modifier = Modifier.testTag("app_detail_mobile_label"))
         }
         state.planMobileImpact?.let { impact ->
             val percent = impact.fraction * 100f

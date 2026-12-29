@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings.hub
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.mirrorInRtl
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.ui.res.pluralStringResource
@@ -243,7 +244,8 @@ private fun SampleStripCanvas(
     modifier: Modifier = Modifier,
 ) {
     val dash = PathEffect.dashPathEffect(floatArrayOf(6f, 4f), 0f)
-    Canvas(modifier = modifier) {
+    // The hour labels under the strip mirror, so the strip has to as well.
+    Canvas(modifier = modifier.mirrorInRtl()) {
         if (strip.isEmpty()) return@Canvas
         val gapPx = 3.dp.toPx()
         val barWidth = ((size.width - gapPx * (strip.size - 1)) / strip.size).coerceAtLeast(2f)

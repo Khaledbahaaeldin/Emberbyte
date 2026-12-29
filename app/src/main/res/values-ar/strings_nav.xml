@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_apps">التطبيقات</string>
+    <string name="nav_plans">الباقات</string>
+    <string name="nav_discard_title">تجاهل التغييرات؟</string>
+    <string name="nav_discard_confirm">تجاهل</string>
+    <string name="nav_discard_keep">متابعة التعديل</string>
+    <string name="nav_discard_body">عدّلت هذه الباقة. إذا خرجت الآن ستفقد هذه التغييرات.</string>
+</resources>

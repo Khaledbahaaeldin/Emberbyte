@@ -259,7 +259,7 @@ class PlanFlowViewModel(
         val cycleEndLocalDate = window.end.atZone(zone).toLocalDate()
         val daysLeft = ChronoUnit.DAYS.between(todayLocalDate, cycleEndLocalDate).coerceAtLeast(0L).toInt()
 
-        val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
+        val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
         val startFormatted = window.start.atZone(zone).format(formatter)
         val nextFormatted = window.end.atZone(zone).format(formatter)
 

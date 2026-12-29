@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.progress
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.mirrorInRtl
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.Canvas
@@ -102,6 +103,7 @@ fun WavyBar(
         Canvas(
             Modifier
                 .fillMaxSize()
+                .mirrorInRtl()
                 .drawWithCache {
                     val strokeWidth = 4.dp.toPx()
                     val cy = size.height / 2f
