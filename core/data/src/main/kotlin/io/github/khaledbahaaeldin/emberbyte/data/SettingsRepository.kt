@@ -11,6 +11,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 data class Settings(
     val liveNotificationEnabled: Boolean = true,
     val notificationShowsSpeed: Boolean = true,
+    /** The status bar icon shows the download speed instead of the app's droplet. */
+    val statusBarSpeed: Boolean = false,
     val spikeAlertsEnabled: Boolean = true,
     val amoledBlack: Boolean = false,
     val themeId: String = "dusk",

@@ -5,6 +5,8 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationCompat
+import androidx.core.graphics.drawable.IconCompat
+import android.graphics.drawable.Icon
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.common.remainingLabel
 import io.github.khaledbahaaeldin.emberbyte.common.spokenBytes
@@ -42,6 +44,8 @@ data class LiveNotificationText(
     val contentDescription: UiText = UiText.raw(""),
     val progress: LiveProgress? = null,
     val state: BudgetStateUi = BudgetStateUi.Ok,
+    /** Drawn as the small icon when set; the droplet otherwise. */
+    val speedIcon: SpeedIconLabel? = null,
 )
 
 /** A notification whose words are already final text (tests and previews). */
@@ -134,6 +138,7 @@ fun liveNotificationText(
     remainingBytes: Long? = null,
     progress: LiveProgress? = null,
     state: BudgetStateUi = BudgetStateUi.Ok,
+    statusBarSpeed: Boolean = false,
 ): LiveNotificationText {
     val today = formatBytes(todayBytes, units)
     val spokenToday = spokenBytes(todayBytes, units)
@@ -174,6 +179,7 @@ fun liveNotificationText(
         contentDescription = joinSentences(spokenParts),
         progress = progress,
         state = state,
+        speedIcon = if (statusBarSpeed && !offline) speedIconLabel(rxBps, units) else null,
     )
 }
 
@@ -291,7 +297,7 @@ open class LiveNotificationBuilder(
             Intent(context, PromotedDismissReceiver::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return NotificationCompat.Builder(context, NotificationChannels.LIVE)
+        val compat = NotificationCompat.Builder(context, NotificationChannels.LIVE)
             .setSmallIcon(R.drawable.ic_stat_ember)
             .setColor(colorArgb)
             .setContentTitle(text.title.resolve(context.resources))
@@ -304,7 +310,8 @@ open class LiveNotificationBuilder(
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(open)
             .setDeleteIntent(deleteIntent)
-            .build()
+        text.speedIcon?.let { compat.setSmallIcon(IconCompat.createWithBitmap(speedIconBitmap(context, it))) }
+        return compat.build()
     }
 
     private fun buildLiveUpdateNotification(
@@ -337,6 +344,7 @@ open class LiveNotificationBuilder(
             .setCategory(Notification.CATEGORY_SERVICE)
             .setContentIntent(open)
             .setDeleteIntent(deleteIntent)
+        text.speedIcon?.let { builder.setSmallIcon(Icon.createWithBitmap(speedIconBitmap(context, it))) }
 
         if (Build.VERSION.SDK_INT >= 31) {
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)

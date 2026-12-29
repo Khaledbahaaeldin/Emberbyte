@@ -64,6 +64,7 @@ fun NotificationsScreen(
         onBack = onBack,
         onToggleLive = { enabled -> viewModel.update { it.copy(liveNotificationEnabled = enabled) } },
         onToggleSpeed = { enabled -> viewModel.update { it.copy(notificationShowsSpeed = enabled) } },
+        onToggleStatusBarSpeed = { enabled -> viewModel.update { it.copy(statusBarSpeed = enabled) } },
         modifier = modifier,
     )
 }
@@ -76,6 +77,7 @@ internal fun NotificationsContent(
     onBack: () -> Unit,
     onToggleLive: (Boolean) -> Unit,
     onToggleSpeed: (Boolean) -> Unit,
+    onToggleStatusBarSpeed: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalEmberbytePalette.current
@@ -145,6 +147,25 @@ internal fun NotificationsContent(
                             onCheckedChange = onToggleSpeed,
                             enabled = settings.liveNotificationEnabled,
                             modifier = Modifier.testTag("notif_speed_switch"),
+                        )
+                    },
+                )
+                SettingsUniformRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.notif_status_speed_title),
+                    subtitle = stringResource(if (settings.liveNotificationEnabled) R.string.notif_status_speed_sub else R.string.notif_speed_sub_off),
+                    highlighted = highlightKey == "status_bar_speed",
+                    onClick = if (settings.liveNotificationEnabled) {
+                        { onToggleStatusBarSpeed(!settings.statusBarSpeed) }
+                    } else {
+                        null
+                    },
+                    trailing = {
+                        Switch(
+                            checked = settings.statusBarSpeed,
+                            onCheckedChange = onToggleStatusBarSpeed,
+                            enabled = settings.liveNotificationEnabled,
+                            modifier = Modifier.testTag("notif_status_speed_switch"),
                         )
                     },
                 )

@@ -230,6 +230,8 @@
     <string name="notif_subtitle_active">Live notification active</string>
     <string name="notif_subtitle_off">Live notification off</string>
     <string name="notif_live_sub">Shows today\'s data in your notification shade</string>
+    <string name="notif_status_speed_title">Speed in status bar</string>
+    <string name="notif_status_speed_sub">The status bar icon shows the download speed</string>
     <string name="notif_speed_title">Show live speed</string>
     <string name="notif_speed_sub_on">Displays current download/upload rate</string>
     <string name="notif_speed_sub_off">Turn on live notification to show speed</string>

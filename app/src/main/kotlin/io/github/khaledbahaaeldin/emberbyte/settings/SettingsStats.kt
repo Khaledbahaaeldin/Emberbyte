@@ -165,6 +165,7 @@ internal fun defaultSettingsSearchIndex(): List<SettingEntry> {
     return listOf(
         SettingEntry("live_notification", UiText.res(R.string.settings_live_notification), SettingsArea.Notifications, notifications),
         SettingEntry("show_speed", UiText.res(R.string.settings_show_speed), SettingsArea.Notifications, notifications),
+        SettingEntry("status_bar_speed", UiText.res(R.string.notif_status_speed_title), SettingsArea.Notifications, notifications),
         SettingEntry("live_updates", UiText.res(R.string.settings_live_updates), SettingsArea.Notifications, notifications),
         SettingEntry("spike_alerts", UiText.res(R.string.alerts_spike_title), SettingsArea.Alerts, UiText.res(R.string.alerts_title)),
         SettingEntry("theme", UiText.res(R.string.settings_theme_colours), SettingsArea.LookAndFeel, lookAndFeel),

@@ -164,6 +164,7 @@ class SamplerService : Service() {
                     remainingBytes = active?.remainingBytes,
                     progress = liveProgressOf(active, units, today.totalBytes),
                     state = liveNotificationStateOf(active),
+                    statusBarSpeed = settings.statusBarSpeed,
                 )
             } else {
                 // A foreground service must show a notification; keep it minimal when the user turned this off.
