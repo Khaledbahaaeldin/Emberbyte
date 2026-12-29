@@ -6,6 +6,7 @@ import io.github.khaledbahaaeldin.emberbyte.data.fake.FakeUsageAccess
 import io.github.khaledbahaaeldin.emberbyte.data.fake.InMemoryUsageStore
 import io.github.khaledbahaaeldin.emberbyte.data.source.NetworkStatsSource
 import io.github.khaledbahaaeldin.emberbyte.data.source.UidUsage
+import io.github.khaledbahaaeldin.emberbyte.engine.counter.CounterReading
 import io.github.khaledbahaaeldin.emberbyte.engine.model.NetworkKind
 import io.github.khaledbahaaeldin.emberbyte.engine.usage.AppMeta
 import io.github.khaledbahaaeldin.emberbyte.engine.usage.HourlyUsage
@@ -107,7 +108,7 @@ class HourlyCatchUpTest {
         assertEquals(4, source.queries.size) // windows 08:00 and 10:00 for two networks
     }
 
-    @Test fun app_labels_are_resolved_once_per_new_uid_and_zero_byte_rows_are_skipped() = runBlocking {
+    @Test fun app_labels_are_recorded_and_zero_byte_rows_are_skipped() = runBlocking {
         val store = InMemoryUsageStore()
         val info = FakeAppInfoSource(mapOf(10001 to AppMeta(10001, "com.video", "Video")))
         val source = FakeNetworkStatsSource(
@@ -119,8 +120,41 @@ class HourlyCatchUpTest {
         val job = catchUp(source, store, info)
         job.run(); job.run()
         assertEquals(listOf(AppMeta(10001, "com.video", "Video")), store.appMeta())
-        assertEquals(1, info.resolved.count { it == 10001 })
         assertTrue(store.hourlyRows(open.first, open.second).none { it.uid == 10003 })
+    }
+
+    // A phone can give an uninstalled app's id to the next app it installs (issue #58).
+    @Test fun a_uid_taken_over_by_another_app_is_renamed_and_the_old_history_keeps_the_old_name() = runBlocking {
+        val store = InMemoryUsageStore()
+        val before = Instant.parse("2026-10-01T08:00:00Z")
+        store.upsertAppMeta(listOf(AppMeta(10001, "org.browser", "Browser")))
+        store.upsertHourly(listOf(HourlyUsage(before, 10001, NetworkKind.WIFI, -1, 70, 0)))
+        store.saveCheckpoint(CHECKPOINT_CATCHUP_HOURLY, CounterReading(window10, 0, 0, "catchup"))
+        val info = FakeAppInfoSource(
+            mapOf(10001 to AppMeta(10001, "com.game", "Game")),
+            takenOver = mapOf(10001 to Instant.parse("2026-10-05T09:15:00Z")),
+        )
+        val source = FakeNetworkStatsSource(mapOf((NetworkKind.WIFI to window10) to listOf(UidUsage(10001, 900, 0))))
+
+        catchUp(source, store, info).run()
+
+        val names = store.appMeta().associateBy { it.uid }
+        assertEquals("com.game", names.getValue(10001).packageName)
+        val rows = store.hourlyRows(open.first, open.second)
+        val old = rows.single { it.rxBytes == 70L }
+        assertEquals(AppMeta(old.uid, "org.browser", "Browser"), names.getValue(old.uid))
+        assertTrue(old.uid != 10001)
+        assertEquals(10001, rows.single { it.rxBytes == 900L }.uid)
+    }
+
+    @Test fun a_renamed_app_updates_its_label_without_moving_history() = runBlocking {
+        val store = InMemoryUsageStore()
+        store.upsertAppMeta(listOf(AppMeta(10001, "com.video", "Old name")))
+        store.upsertHourly(listOf(HourlyUsage(Instant.parse("2026-10-01T08:00:00Z"), 10001, NetworkKind.WIFI, -1, 70, 0)))
+        store.saveCheckpoint(CHECKPOINT_CATCHUP_HOURLY, CounterReading(window10, 0, 0, "catchup"))
+        catchUp(store = store, info = FakeAppInfoSource(mapOf(10001 to AppMeta(10001, "com.video", "New name")))).run()
+        assertEquals(listOf(AppMeta(10001, "com.video", "New name")), store.appMeta())
+        assertEquals(10001, store.hourlyRows(open.first, open.second).single().uid)
     }
 
     @Test fun concurrent_runs_are_serialised() = runBlocking {

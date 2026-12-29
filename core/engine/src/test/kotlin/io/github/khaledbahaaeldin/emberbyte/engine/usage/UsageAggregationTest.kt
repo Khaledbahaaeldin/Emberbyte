@@ -90,5 +90,15 @@ class UsageAggregationTest {
         assertEquals(-1, dominantSubscriptionId(emptyList()))
         assertEquals(-1, dominantSubscriptionId(listOf(minute(0, NetworkKind.WIFI, 10))))
     }
-}
 
+    @Test fun one_app_under_two_uids_is_listed_once() {
+        val hour = java.time.Instant.parse("2026-10-07T08:00:00Z")
+        val rows = listOf(
+            HourlyUsage(hour, -1001, io.github.khaledbahaaeldin.emberbyte.engine.model.NetworkKind.WIFI, -1, 30, 0),
+            HourlyUsage(hour, 10050, io.github.khaledbahaaeldin.emberbyte.engine.model.NetworkKind.MOBILE, 1, 5, 0),
+        )
+        val meta = mapOf(-1001 to AppMeta(-1001, "com.video", "Old"), 10050 to AppMeta(10050, "com.video", "Video"))
+        val app = AppAggregator.aggregate(rows, meta).single()
+        org.junit.Assert.assertEquals(listOf<Any>(10050, "Video", 30L, 5L), listOf<Any>(app.uid, app.label, app.wifiBytes, app.mobileBytes))
+    }
+}
