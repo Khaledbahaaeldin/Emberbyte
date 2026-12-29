@@ -2,6 +2,8 @@
 
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.EmberbyteAnimatedVisibility
+import io.github.khaledbahaaeldin.emberbyte.home.rememberRetainedWhen
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.ui.res.pluralStringResource
 import android.net.Uri
@@ -359,13 +361,13 @@ internal fun DataBackupContent(
             }
         }
 
-        val msg = dataState.message
-        if (msg != null) {
-            item(key = "status") {
+        item(key = "status") {
+            val (msg, isError) = rememberRetainedWhen(dataState.message to dataState.isError) { it.first != null }
+            EmberbyteAnimatedVisibility(visible = dataState.message != null) {
                 Text(
-                    text = msg.asString(),
+                    text = msg?.asString().orEmpty(),
                     style = EmberbyteType.heading(SettingsType.PulseBody),
-                    color = if (dataState.isError) palette.danger else palette.primary,
+                    color = if (isError) palette.danger else palette.primary,
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }

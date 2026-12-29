@@ -1,9 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.onboarding
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +65,7 @@ internal fun OnboardingContent(
 ) {
     val palette = LocalEmberbytePalette.current
     val reduceMotion = LocalReduceMotion.current
+    val motion = rememberEmberbyteMotion()
     val pagerState = rememberPagerState(pageCount = { ONBOARDING_PAGE_COUNT })
     val scope = rememberCoroutineScope()
     // With reduced motion the pager is never composed, so its state cannot scroll: a plain index drives the page then.
@@ -90,7 +90,7 @@ internal fun OnboardingContent(
             } else {
                 pagerState.animateScrollToPage(
                     page = clamped,
-                    animationSpec = spring(dampingRatio = 1f, stiffness = 224f),
+                    animationSpec = motion.spatial(),
                 )
             }
         }
@@ -144,7 +144,7 @@ internal fun OnboardingContent(
                 if (reduceMotion) {
                     Crossfade(
                         targetState = reducedPage,
-                        animationSpec = tween(durationMillis = 200),
+                        animationSpec = motion.effects(),
                         label = "onboarding_reduced_crossfade",
                     ) { page ->
                         OnboardingStepPage(

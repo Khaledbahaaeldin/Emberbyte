@@ -1,5 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.onboarding
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.EmberbyteCrossfade
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -179,13 +183,20 @@ private fun PermissionRow(
         stringResource(R.string.onb_row_desc_open, title, subtitle)
     }
     val shape = mixedCorners(large = 26.dp, small = 10.dp, smallCorner = smallCorner)
-    Surface(
-        shape = shape,
-        color = when (state) {
+    val motion = rememberEmberbyteMotion()
+    val rowColor by animateColorAsState(
+        when (state) {
             RowState.Next -> palette.surface2
             RowState.Waiting -> palette.surface
             RowState.Allowed -> palette.background
         },
+        motion.effects(),
+        label = "permissionRow",
+    )
+    val dotColor by animateColorAsState(if (allowed) palette.accent else palette.surface2, motion.effects(), label = "permissionDot")
+    Surface(
+        shape = shape,
+        color = rowColor,
         border = when (state) {
             RowState.Next -> BorderStroke(2.dp, palette.primary)
             RowState.Allowed -> BorderStroke(1.5.dp, palette.surface2)
@@ -218,15 +229,17 @@ private fun PermissionRow(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(if (allowed) palette.accent else palette.surface2),
+                    .background(dotColor),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = if (allowed) Icons.Rounded.Check else icon,
-                    contentDescription = null,
-                    tint = if (allowed) palette.onAccent else palette.primary,
-                    modifier = Modifier.size(24.dp),
-                )
+                EmberbyteCrossfade(targetState = allowed) { done ->
+                    Icon(
+                        imageVector = if (done) Icons.Rounded.Check else icon,
+                        contentDescription = null,
+                        tint = if (done) palette.onAccent else palette.primary,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(

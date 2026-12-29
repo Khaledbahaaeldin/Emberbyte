@@ -163,6 +163,7 @@ internal fun ActivityCalendar(
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val motion = io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion()
     val palette = LocalEmberbytePalette.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val byDate = remember(rows) { rows.associateBy { it.date } }
@@ -195,7 +196,7 @@ internal fun ActivityCalendar(
                                 androidx.compose.runtime.LaunchedEffect(Unit) {
                                     if (pop.value < 1f) {
                                         kotlinx.coroutines.delay(20L * (week + weekday))
-                                        pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 400f))
+                                        pop.animateTo(1f, motion.fastSpatial())
                                     }
                                 }
                                 Box(
@@ -234,6 +235,7 @@ internal fun ActivityCalendar(
 /** Seven bars Monday to Sunday (average over the data), weekends in the full colour. */
 @Composable
 internal fun WeekdayPattern(rows: List<DayUsage>, units: ByteUnits, modifier: Modifier = Modifier) {
+    val motion = io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion()
     val palette = LocalEmberbytePalette.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val averages = remember(rows) { weekdayAverages(rows) }
@@ -267,7 +269,7 @@ internal fun WeekdayPattern(rows: List<DayUsage>, units: ByteUnits, modifier: Mo
                         androidx.compose.runtime.LaunchedEffect(Unit) {
                             if (grow.value < 1f) {
                                 kotlinx.coroutines.delay(70L * index)
-                                grow.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 300f))
+                                grow.animateTo(1f, motion.spatial())
                             }
                         }
                         Box(

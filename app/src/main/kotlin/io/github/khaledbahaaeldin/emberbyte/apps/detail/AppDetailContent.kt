@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps.detail
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.EmberbyteAnimatedVisibility
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -86,7 +87,10 @@ fun AppDetailContent(
         } else {
             Box(Modifier.fillMaxSize()) {
                 DetailBody(state, onEvent, onBack, onOpenSettings, icon, zone, onRestrictInSettings, restrictNeedsHint)
-                if (state.showBudgetRemovedUndo) {
+                EmberbyteAnimatedVisibility(
+                    visible = state.showBudgetRemovedUndo,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                ) {
                     val palette = LocalEmberbytePalette.current
                     androidx.compose.material3.Surface(
                         color = palette.surface2,
@@ -94,7 +98,6 @@ fun AppDetailContent(
                         shape = MaterialTheme.shapes.large,
                         shadowElevation = 4.dp,
                         modifier = Modifier
-                            .align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 24.dp),
                     ) {

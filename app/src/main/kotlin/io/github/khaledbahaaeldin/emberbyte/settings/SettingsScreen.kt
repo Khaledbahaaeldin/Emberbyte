@@ -92,10 +92,8 @@ fun SettingsScreen(
         }
     }
 
-    // System back inside an area or the search closes that first; without this it left Settings for Home.
-    BackHandler(enabled = searchOpen || activeAreaName != null) {
-        if (searchOpen) searchOpen = false else activeAreaName = null
-    }
+    // System back inside the search closes that first; inside a page, SettingsAreaHost handles it.
+    BackHandler(enabled = searchOpen) { searchOpen = false }
 
     val openArea: (SettingsArea, String?) -> Unit = { area, highlight ->
         if (onOpenArea != null) {
@@ -122,77 +120,79 @@ fun SettingsScreen(
             val activeArea = activeAreaName?.let { name ->
                 SettingsArea.entries.firstOrNull { it.name == name }
             }
-            when (activeArea) {
-                null -> {
-                    SettingsHub(
-                        state = hubState,
-                        listState = listState,
-                        clock = clock,
-                        versionName = versionName.ifBlank { "1.0.3" },
-                        updateStatus = updateSource.displayName,
-                        onBack = onBack,
-                        onOpenSearch = { searchOpen = true },
-                        onOpenArea = { area -> openArea(area, null) },
-                        onHealthAction = handleHealthAction,
-                        onToggleSwitch = { id ->
-                            val msg = viewModel.toggleSwitch(id, isDark)
-                            if (msg != null) {
-                                scope.launch { snackbarHostState.showSnackbar(msg.resolve(resources)) }
-                            }
-                        },
-                        onSelectThemeMode = { mode ->
-                            viewModel.update { it.copy(themeMode = mode) }
-                        },
+            SettingsAreaHost(activeArea, onBack = { activeAreaName = null }, backEnabled = !searchOpen) { shownArea ->
+                when (shownArea) {
+                    null -> {
+                        SettingsHub(
+                            state = hubState,
+                            listState = listState,
+                            clock = clock,
+                            versionName = versionName.ifBlank { "1.0.3" },
+                            updateStatus = updateSource.displayName,
+                            onBack = onBack,
+                            onOpenSearch = { searchOpen = true },
+                            onOpenArea = { area -> openArea(area, null) },
+                            onHealthAction = handleHealthAction,
+                            onToggleSwitch = { id ->
+                                val msg = viewModel.toggleSwitch(id, isDark)
+                                if (msg != null) {
+                                    scope.launch { snackbarHostState.showSnackbar(msg.resolve(resources)) }
+                                }
+                            },
+                            onSelectThemeMode = { mode ->
+                                viewModel.update { it.copy(themeMode = mode) }
+                            },
+                        )
+                    }
+                    SettingsArea.Notifications -> NotificationsScreen(
+                        viewModel = viewModel,
+                        isDark = isDark,
+                        highlightKey = highlightKey,
+                        onBack = { activeAreaName = null },
                     )
+                    SettingsArea.Alerts -> AlertsScreen(
+                        viewModel = viewModel,
+                        isDark = isDark,
+                        highlightKey = highlightKey,
+                        onBack = { activeAreaName = null },
+                    )
+                    SettingsArea.Units -> UnitsScreen(
+                        viewModel = viewModel,
+                        isDark = isDark,
+                        highlightKey = highlightKey,
+                        onBack = { activeAreaName = null },
+                    )
+                    SettingsArea.DataAndBackup -> DataBackupScreen(
+                        settingsViewModel = viewModel,
+                        dataViewModel = dataViewModel,
+                        isDark = isDark,
+                        clock = clock,
+                        highlightKey = highlightKey,
+                        onBack = { activeAreaName = null },
+                    )
+                    SettingsArea.KeepMeasuring -> KeepMeasuringScreen(
+                        viewModel = viewModel,
+                        isDark = isDark,
+                        highlightKey = highlightKey,
+                        onAction = handleHealthAction,
+                        onBack = { activeAreaName = null },
+                    )
+                    SettingsArea.About -> AboutScreen(
+                        versionName = versionName.ifBlank { "1.0.3" },
+                        updateSource = updateSource,
+                        isDark = isDark,
+                        amoled = hubState.settings.amoledBlack,
+                        hasWhatsNew = hasWhatsNew,
+                        highlightKey = highlightKey,
+                        onOpenWhatsNew = { onOpenWhatsNew?.invoke() },
+                        onOpenLicences = onOpenLicenses,
+                        onBack = { activeAreaName = null },
+                    )
+                    SettingsArea.LookAndFeel -> onOpenAppearance()
                 }
-                SettingsArea.Notifications -> NotificationsScreen(
-                    viewModel = viewModel,
-                    isDark = isDark,
-                    highlightKey = highlightKey,
-                    onBack = { activeAreaName = null },
-                )
-                SettingsArea.Alerts -> AlertsScreen(
-                    viewModel = viewModel,
-                    isDark = isDark,
-                    highlightKey = highlightKey,
-                    onBack = { activeAreaName = null },
-                )
-                SettingsArea.Units -> UnitsScreen(
-                    viewModel = viewModel,
-                    isDark = isDark,
-                    highlightKey = highlightKey,
-                    onBack = { activeAreaName = null },
-                )
-                SettingsArea.DataAndBackup -> DataBackupScreen(
-                    settingsViewModel = viewModel,
-                    dataViewModel = dataViewModel,
-                    isDark = isDark,
-                    clock = clock,
-                    highlightKey = highlightKey,
-                    onBack = { activeAreaName = null },
-                )
-                SettingsArea.KeepMeasuring -> KeepMeasuringScreen(
-                    viewModel = viewModel,
-                    isDark = isDark,
-                    highlightKey = highlightKey,
-                    onAction = handleHealthAction,
-                    onBack = { activeAreaName = null },
-                )
-                SettingsArea.About -> AboutScreen(
-                    versionName = versionName.ifBlank { "1.0.3" },
-                    updateSource = updateSource,
-                    isDark = isDark,
-                    amoled = hubState.settings.amoledBlack,
-                    hasWhatsNew = hasWhatsNew,
-                    highlightKey = highlightKey,
-                    onOpenWhatsNew = { onOpenWhatsNew?.invoke() },
-                    onOpenLicences = onOpenLicenses,
-                    onBack = { activeAreaName = null },
-                )
-                SettingsArea.LookAndFeel -> onOpenAppearance()
             }
 
-            if (searchOpen) {
+            SettingsSearchHost(searchOpen) {
                 SettingsSearchOverlay(
                     onClose = { searchOpen = false },
                     onSelect = { entry ->

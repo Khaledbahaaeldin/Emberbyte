@@ -118,7 +118,7 @@ fun LiveBentoTile(
 
     val live = palette.liveTile()
     val uploadColours = palette.uploadTile()
-    val tintSpec: FiniteAnimationSpec<Color> = if (reduce) snap() else tween(500)
+    val tintSpec: FiniteAnimationSpec<Color> = rememberEmberbyteMotion().effects()
     val container by animateColorAsState(if (upload) uploadColours.container else live.container, tintSpec, label = "liveContainer")
     val onContainer by animateColorAsState(if (upload) uploadColours.onContainer else live.onContainer, tintSpec, label = "liveOn")
     val secondary by animateColorAsState(

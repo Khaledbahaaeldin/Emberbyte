@@ -5,8 +5,6 @@ package io.github.khaledbahaaeldin.emberbyte.ui.design.usage
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -258,14 +256,14 @@ private fun RankedList(
     val first = state.rows.firstOrNull()?.amountBytes ?: 0L
     LookaheadScope {
         val transform = remember(reduce) {
-            BoundsTransform { _, _ -> if (reduce) tween(0) else spring(dampingRatio = 0.8f, stiffness = 300f) }
+            BoundsTransform { _, _ -> motion.spatial() }
         }
         Column(Modifier.fillMaxWidth().testTag("usage_ranking"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             state.rows.forEachIndexed { index, ranked ->
                 androidx.compose.runtime.key(ranked.row.packageName) {
                     val enter = remember { Animatable(0f) }
                     LaunchedEffect(Unit) {
-                        if (reduce) enter.snapTo(1f) else enter.animateTo(1f, tween(420))
+                        if (reduce) enter.snapTo(1f) else enter.animateTo(1f, motion.effects())
                     }
                     AppUsageRowItem(
                         ranked = ranked,

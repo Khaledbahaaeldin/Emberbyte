@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -60,7 +60,6 @@ import io.github.khaledbahaaeldin.emberbyte.settings.SettingEntry
 import io.github.khaledbahaaeldin.emberbyte.settings.SettingsArea
 import io.github.khaledbahaaeldin.emberbyte.settings.defaultSettingsSearchIndex
 import io.github.khaledbahaaeldin.emberbyte.settings.searchSettings
-import io.github.khaledbahaaeldin.emberbyte.ui.design.tiles.staggerEntrance
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.SettingsType
@@ -163,12 +162,11 @@ internal fun SettingsSearchOverlay(
                     contentPadding = PaddingValues(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    itemsIndexed(results, key = { _, item -> item.id }) { indexPos, item ->
+                    items(results, key = { it.id }) { item ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(58.dp)
-                                .staggerEntrance(indexPos.coerceAtMost(7), play = true)
                                 .clip(MaterialTheme.shapes.medium)
                                 .clickable { onSelect(item) }
                                 .padding(horizontal = 12.dp)

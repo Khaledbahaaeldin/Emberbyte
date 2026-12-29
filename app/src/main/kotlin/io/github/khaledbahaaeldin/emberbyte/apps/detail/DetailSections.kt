@@ -107,7 +107,7 @@ internal fun DetailHeader(
             val titleIn = remember { Animatable(if (reduce) 1f else 0f) }
             LaunchedEffect(reduce) {
                 if (!reduce) {
-                    launch { entrance.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 180f)) }
+                    launch { entrance.animateTo(1f, motion.spatial()) }
                     kotlinx.coroutines.delay(200)
                     titleIn.animateTo(1f, motion.effects())
                 }
@@ -195,7 +195,6 @@ internal fun DetailRangeButtons(
     onSelect: (DetailRange) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalEmberbytePalette.current
     val shapes = listOf(
         io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.AppsShapes.PeriodStart,
         io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.AppsShapes.PeriodMiddle,
@@ -204,13 +203,14 @@ internal fun DetailRangeButtons(
     Row(modifier.fillMaxWidth().testTag("detail_range"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         DetailRange.entries.forEachIndexed { index, range ->
             val isSelected = range == selected
+            val style = io.github.khaledbahaaeldin.emberbyte.apps.rememberSegmentStyle(isSelected)
             val rangeLabel = androidx.compose.ui.res.pluralStringResource(R.plurals.apps_detail_range_days, range.days, range.days)
             Box(
                 modifier = Modifier
-                    .weight(if (isSelected) 1.25f else 1f)
+                    .weight(style.weight)
                     .heightIn(min = 48.dp)
                     .clip(shapes[index])
-                    .background(if (isSelected) palette.primary else palette.text.copy(alpha = 0.09f))
+                    .background(style.container)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSelect(range) }
                     .semantics {
                         this.selected = isSelected
@@ -222,7 +222,7 @@ internal fun DetailRangeButtons(
                 Text(
                     rangeLabel,
                     style = EmberbyteType.grotesk(DetailType.Button, 700),
-                    color = if (isSelected) palette.onPrimary else palette.text,
+                    color = style.content,
                     maxLines = 1,
                 )
             }
@@ -298,12 +298,11 @@ internal fun DetailChart(
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     points.forEachIndexed { index, point ->
-                        val grow = remember(state.range, points.size) { Animatable(if (reduce) 1f else 0f) }
-                        LaunchedEffect(state.range, points.size, reduce) {
-                            if (reduce) grow.snapTo(1f) else {
-                                kotlinx.coroutines.delay(35L * index)
-                                grow.animateTo(1f, motion.spatial())
-                            }
+                        // Keyed by position, so a change of range morphs each bar from its old height; the first one grows from zero.
+                        val fraction = point.totalBytes.toFloat() / max
+                        val grow = remember { Animatable(if (reduce) fraction else 0f) }
+                        LaunchedEffect(fraction, reduce) {
+                            if (reduce) grow.snapTo(fraction) else grow.animateTo(fraction, motion.spatial())
                         }
                         val dim = selected != null && selected != index
                         val dayText = point.dayTitle(zone, locale)
@@ -322,7 +321,7 @@ internal fun DetailChart(
                             verticalArrangement = Arrangement.Bottom,
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            val height = (150f * (point.totalBytes.toFloat() / max) * grow.value)
+                            val height = (150f * grow.value).coerceAtLeast(0f)
                             val wifiShare = if (point.totalBytes == 0L) 0f else point.wifiBytes.toFloat() / point.totalBytes
                             Column(Modifier.fillMaxWidth().height(height.dp), verticalArrangement = Arrangement.Bottom) {
                                 if (point.mobileBytes > 0L) {
@@ -427,6 +426,7 @@ fun HourPattern(
     title: String? = null,
     perDay: Int = 1,
 ) {
+    val motion = io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion()
     val palette = LocalEmberbytePalette.current
     val cardTitle = title ?: stringResource(R.string.apps_detail_hours_title)
     var selected by remember { mutableStateOf<Int?>(null) }
@@ -457,7 +457,7 @@ fun HourPattern(
                         LaunchedEffect(Unit) {
                             if (pop.value < 1f) {
                                 kotlinx.coroutines.delay(30L * hour)
-                                pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 400f))
+                                pop.animateTo(1f, motion.fastSpatial())
                             }
                         }
                         val hourDescription = stringResource(R.string.common_spoken_pair, hourLabel(hour), spokenBytes(value, units).asString())

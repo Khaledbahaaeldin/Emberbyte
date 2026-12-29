@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.home.rememberRetainedWhen
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -314,6 +315,8 @@ internal fun PlansContent(
         // One-time restored archived plans notice or Delete Undo snackbar
         val restoredMsg = restoredNotice(state.restoredCount)?.asString()
         val bannerVisible = state.deletedPlanName != null || restoredMsg != null
+        // The banner keeps its last words while it leaves, so it does not empty before it has gone.
+        val (shownDeleted, shownRestored) = rememberRetainedWhen(state.deletedPlanName to restoredMsg) { bannerVisible }
         EmberbyteAnimatedVisibility(
             visible = bannerVisible,
             modifier = Modifier
@@ -332,9 +335,9 @@ internal fun PlansContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (state.deletedPlanName != null) {
+                    if (shownDeleted != null) {
                         Text(
-                            text = stringResource(R.string.plan_deleted_snackbar, state.deletedPlanName),
+                            text = stringResource(R.string.plan_deleted_snackbar, shownDeleted),
                             style = MaterialTheme.typography.bodyMedium,
                             color = palette.text,
                             modifier = Modifier.weight(1f),
@@ -348,9 +351,9 @@ internal fun PlansContent(
                                 color = palette.linkText,
                             )
                         }
-                    } else if (restoredMsg != null) {
+                    } else if (shownRestored != null) {
                         Text(
-                            text = restoredMsg,
+                            text = shownRestored,
                             style = MaterialTheme.typography.bodyMedium,
                             color = palette.text,
                             modifier = Modifier.weight(1f),

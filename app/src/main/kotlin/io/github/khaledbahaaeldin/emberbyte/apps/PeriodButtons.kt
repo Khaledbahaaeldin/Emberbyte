@@ -3,9 +3,6 @@ package io.github.khaledbahaaeldin.emberbyte.apps
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import io.github.khaledbahaaeldin.emberbyte.R
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,8 +27,6 @@ import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.AppsShapes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.AppsType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
-import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
-import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion
 
 private data class PeriodOption(val range: AppsRange, @StringRes val label: Int, @StringRes val spoken: Int)
 
@@ -70,18 +64,14 @@ fun PeriodButtons(
 
 @Composable
 private fun RowScope.PeriodButton(option: PeriodOption, selected: Boolean, shape: Shape, onClick: () -> Unit) {
-    val palette = LocalEmberbytePalette.current
-    val reduce = LocalReduceMotion.current
     val spoken = stringResource(option.spoken)
-    val spec = if (reduce) snap() else tween<androidx.compose.ui.graphics.Color>(300)
-    val container by animateColorAsState(if (selected) palette.primary else palette.text.copy(alpha = 0.09f), spec, label = "periodContainer")
-    val content by animateColorAsState(if (selected) palette.onPrimary else palette.text, spec, label = "periodContent")
+    val style = rememberSegmentStyle(selected)
     Row(
         modifier = Modifier
-            .weight(if (selected) 1.25f else 1f)
+            .weight(style.weight)
             .heightIn(min = 48.dp)
             .clip(shape)
-            .background(container)
+            .background(style.container)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 4.dp)
             .semantics {
@@ -95,7 +85,7 @@ private fun RowScope.PeriodButton(option: PeriodOption, selected: Boolean, shape
         Text(
             text = stringResource(option.label),
             style = EmberbyteType.grotesk(AppsType.Period, 700),
-            color = content,
+            color = style.content,
             maxLines = 1,
             textAlign = TextAlign.Center,
         )

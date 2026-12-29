@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.usage
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.FadeThrough
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.snap
@@ -167,12 +168,14 @@ internal fun AppUsageRowItem(
                             contentDescription = "${ranked.row.label}, ${amount.value} ${amount.unit}",
                         )
                         if (featured) {
-                            Text(
-                                text = stringResource(R.string.design_percent_of_day, ranked.percentOfDay, dayWord),
-                                style = EmberbyteType.grotesk(UsageType.RowSub, 500),
-                                color = palette.muted,
-                                maxLines = 1,
-                            )
+                            FadeThrough(stringResource(R.string.design_percent_of_day, ranked.percentOfDay, dayWord)) { line ->
+                                Text(
+                                    text = line,
+                                    style = EmberbyteType.grotesk(UsageType.RowSub, 500),
+                                    color = palette.muted,
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
                 }

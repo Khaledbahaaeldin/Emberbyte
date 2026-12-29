@@ -1,5 +1,14 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.FadeThrough
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.AnimatedVisibility
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -99,6 +108,8 @@ internal fun PlanFlowActionBar(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalEmberbytePalette.current
+    val reduce = LocalReduceMotion.current
+    val motion = rememberEmberbyteMotion()
     val primaryLabel = if (isLastStep) {
         stringResource(R.string.plan_flow_create)
     } else {
@@ -112,7 +123,11 @@ internal fun PlanFlowActionBar(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (step > 1) {
+        AnimatedVisibility(
+            visible = step > 1,
+            enter = if (reduce) EnterTransition.None else fadeIn(motion.effects()) + expandHorizontally(motion.spatial()),
+            exit = if (reduce) ExitTransition.None else fadeOut(motion.fastEffects()) + shrinkHorizontally(motion.spatial()),
+        ) {
             FilledTonalButton(
                 onClick = onBack,
                 enabled = !isSaving,
@@ -154,10 +169,9 @@ internal fun PlanFlowActionBar(
                 )
                 Spacer(Modifier.width(8.dp))
             }
-            Text(
-                text = primaryLabel,
-                style = EmberbyteType.heading(PlanFlowType.Button),
-            )
+            FadeThrough(primaryLabel) { label ->
+                Text(text = label, style = EmberbyteType.heading(PlanFlowType.Button))
+            }
         }
     }
 }

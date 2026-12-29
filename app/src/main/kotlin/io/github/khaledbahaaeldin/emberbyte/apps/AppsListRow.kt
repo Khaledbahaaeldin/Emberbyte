@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.FadeThrough
 import androidx.compose.ui.res.stringResource
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.animation.core.Animatable
@@ -129,24 +130,24 @@ internal fun AppsListRow(
                 overflow = TextOverflow.Ellipsis,
             )
             ForceLtr {
-                Text(
-                    text = subLine,
+                FadeThrough(subLine) { line -> Text(
+                    text = line,
                     style = EmberbyteType.grotesk(AppsType.RowSub, 500),
                     color = palette.muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("apps_row_sub_${app.packageName}"),
-                )
+                ) }
             }
         }
         ForceLtr {
-            Text(
-                text = "${amount.value} ${amount.unit}",
+            FadeThrough("${amount.value} ${amount.unit}") { shown -> Text(
+                text = shown,
                 style = EmberbyteType.grotesk(AppsType.RowAmount, 700),
                 color = palette.text,
                 maxLines = 1,
                 modifier = Modifier.clearAndSetSemantics { },
-            )
+            ) }
         }
     }
 }
