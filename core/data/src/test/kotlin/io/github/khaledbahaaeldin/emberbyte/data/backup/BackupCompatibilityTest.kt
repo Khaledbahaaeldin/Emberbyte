@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.data.backup
 
+import io.github.khaledbahaaeldin.emberbyte.data.plan.ValidationCode
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.khaledbahaaeldin.emberbyte.data.budget.RoomBudgetStore
@@ -188,7 +189,7 @@ class BackupCompatibilityTest {
         assertTrue(result is Outcome.Failure)
         val error = (result as Outcome.Failure).error as EmberbyteError.Invalid
         assertEquals("file", error.field)
-        assertTrue("Reason must ask for update: ${error.reason}", error.reason.lowercase().contains("update"))
+        assertEquals(ValidationCode.BACKUP_NEWER, error.reason)
     }
 
     @Test

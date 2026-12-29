@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.data.budget.BudgetPeriodKind
 import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
 import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import org.robolectric.annotation.Config
@@ -29,14 +30,14 @@ class InsightTextTest {
 
     @Test
     fun an_exceeded_cycle_budget_says_this_cycle() {
-        val t = budgetText(BudgetNotice(daily.copy(period = BudgetPeriod.CYCLE), "Video", 800_000_000L, BudgetState.EXCEEDED, periodLabel = "this cycle"), ByteUnits.DECIMAL)
+        val t = budgetText(BudgetNotice(daily.copy(period = BudgetPeriod.CYCLE), "Video", 800_000_000L, BudgetState.EXCEEDED, periodKind = BudgetPeriodKind.CYCLE), ByteUnits.DECIMAL)
         assertEquals("Video: data budget exceeded", t.title.enOrNull())
         assertEquals("800 MB of 750 MB used this cycle", t.text.enOrNull())
     }
 
     @Test
     fun an_exceeded_cycle_budget_without_a_plan_says_this_month() {
-        val t = budgetText(BudgetNotice(daily.copy(period = BudgetPeriod.CYCLE), "Video", 800_000_000L, BudgetState.EXCEEDED, periodLabel = "this month"), ByteUnits.DECIMAL)
+        val t = budgetText(BudgetNotice(daily.copy(period = BudgetPeriod.CYCLE), "Video", 800_000_000L, BudgetState.EXCEEDED, periodKind = BudgetPeriodKind.MONTH), ByteUnits.DECIMAL)
         assertEquals("Video: data budget exceeded", t.title.enOrNull())
         assertEquals("800 MB of 750 MB used this month", t.text.enOrNull())
     }

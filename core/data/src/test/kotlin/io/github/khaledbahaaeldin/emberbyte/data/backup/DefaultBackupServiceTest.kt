@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.data.backup
 
+import io.github.khaledbahaaeldin.emberbyte.data.plan.ValidationCode
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -344,7 +345,7 @@ class DefaultBackupServiceTest {
         assertTrue(result is Outcome.Failure)
         val error = (result as Outcome.Failure).error as EmberbyteError.Invalid
         assertEquals("file", error.field)
-        assertTrue(error.reason.contains("newer version"))
+        assertEquals(ValidationCode.BACKUP_NEWER, error.reason)
         assertEquals(listOf(oldPlan), planStoreB.observePlans().first())
     }
 
@@ -588,7 +589,7 @@ class DefaultBackupServiceTest {
         val error = (result as Outcome.Failure).error
         assertTrue(error is EmberbyteError.Invalid)
         assertEquals("file", (error as EmberbyteError.Invalid).field)
-        assertEquals("The file is too large for this device", error.reason)
+        assertEquals(ValidationCode.FILE_TOO_LARGE_FOR_DEVICE, error.reason)
         assertEquals(0, RoomPlanStore(dbB).observePlans().first().size)
     }
 }

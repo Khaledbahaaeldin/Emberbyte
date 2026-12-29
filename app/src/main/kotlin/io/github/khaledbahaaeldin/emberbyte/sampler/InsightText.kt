@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.data.budget.BudgetPeriodKind
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.common.plainBytes
 import io.github.khaledbahaaeldin.emberbyte.common.spokenBytes
@@ -17,8 +18,13 @@ fun InsightText(title: String, text: String, contentDescription: String = ""): I
     InsightText(UiText.raw(title), UiText.raw(text), UiText.raw(contentDescription))
 
 fun budgetText(notice: BudgetNotice, units: ByteUnits): InsightText {
-    val amounts = UiText.res(R.string.budget_amounts, plainBytes(notice.usedBytes, units), plainBytes(notice.budget.limitBytes, units), notice.periodLabel)
-    val spokenAmounts = UiText.res(R.string.budget_amounts, spokenBytes(notice.usedBytes, units), spokenBytes(notice.budget.limitBytes, units), notice.periodLabel)
+    val sentence = when (notice.periodKind) {
+        BudgetPeriodKind.TODAY -> R.string.budget_amounts_today
+        BudgetPeriodKind.CYCLE -> R.string.budget_amounts_cycle
+        BudgetPeriodKind.MONTH -> R.string.budget_amounts_month
+    }
+    val amounts = UiText.res(sentence, plainBytes(notice.usedBytes, units), plainBytes(notice.budget.limitBytes, units))
+    val spokenAmounts = UiText.res(sentence, spokenBytes(notice.usedBytes, units), spokenBytes(notice.budget.limitBytes, units))
     val title = when (notice.state) {
         BudgetState.EXCEEDED -> UiText.res(R.string.budget_title_exceeded, notice.label)
         else -> UiText.res(R.string.budget_title_near, notice.label)

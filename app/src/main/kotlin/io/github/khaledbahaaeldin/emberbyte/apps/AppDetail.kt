@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.plans.validationMessage
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import android.content.ActivityNotFoundException
@@ -361,13 +362,13 @@ class AppDetailViewModel(
                         is Outcome.Failure -> {
                             when (val error = result.error) {
                                 is EmberbyteError.Invalid -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf(error.field to UiText.raw(error.reason)))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf(error.field to validationMessage(error.reason)))
                                 }
                                 EmberbyteError.NotFound -> {
                                     _editor.value = ed.copy(saving = false, errors = mapOf("planId" to UiText.res(R.string.apps_budget_error_plan_gone)))
                                 }
                                 is EmberbyteError.Storage -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to UiText.raw(error.cause)))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to UiText.res(R.string.apps_budget_error_save)))
                                 }
                                 else -> {
                                     _editor.value = ed.copy(saving = false, errors = mapOf("form" to UiText.res(R.string.apps_budget_error_save)))

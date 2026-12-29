@@ -46,7 +46,7 @@ class StorageStats(
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            return@withContext Outcome.Failure(EmberbyteError.Storage(t.message ?: "Couldn't read storage"))
+            return@withContext Outcome.Failure(EmberbyteError.Storage(t.message.orEmpty()))
         }
 
         Outcome.Success(

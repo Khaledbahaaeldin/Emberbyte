@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.data.budget.BudgetPeriodKind
 import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
 import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import org.robolectric.annotation.Config
@@ -73,7 +74,7 @@ class NotificationSentencesTest {
             label = "YouTube",
             usedBytes = 900_000_000L,
             state = BudgetState.WARNING,
-            periodLabel = "today",
+            periodKind = BudgetPeriodKind.TODAY,
         )
         val budget = budgetText(notice, ByteUnits.DECIMAL)
 

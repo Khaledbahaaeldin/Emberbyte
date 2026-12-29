@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.data.budget
 
+import io.github.khaledbahaaeldin.emberbyte.data.plan.ValidationCode
 import io.github.khaledbahaaeldin.emberbyte.data.BudgetRepository
 import io.github.khaledbahaaeldin.emberbyte.data.plan.PlanStore
 import io.github.khaledbahaaeldin.emberbyte.data.plan.minuteTicks
@@ -28,7 +29,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-data class BudgetPeriodStatus(val status: BudgetStatus, val periodStart: Instant, val label: String, val periodLabel: String = "today")
+data class BudgetPeriodStatus(val status: BudgetStatus, val periodStart: Instant, val label: String, val periodKind: BudgetPeriodKind = BudgetPeriodKind.TODAY)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RoomBudgetRepository(
@@ -38,16 +39,16 @@ class RoomBudgetRepository(
     private val clock: Clock,
     private val ticks: Flow<Instant> = minuteTicks(clock),
 ) : BudgetRepository {
-    private data class Period(val window: CycleWindow, val subscriptionId: Int?, val periodLabel: String)
+    private data class Period(val window: CycleWindow, val subscriptionId: Int?, val periodKind: BudgetPeriodKind)
 
     private fun periodFor(budget: AppBudget, planList: List<Plan>, now: Instant): Period {
         val plan = if (budget.period == BudgetPeriod.CYCLE) planList.firstOrNull { it.id == budget.planId } else null
         val planWindow = plan?.let { CycleCalculator.windowAt(it.cycle, now) }
-        val periodLabel = when (budget.period) {
-            BudgetPeriod.DAILY -> "today"
-            BudgetPeriod.CYCLE -> if (plan != null) "this cycle" else "this month"
+        val periodKind = when (budget.period) {
+            BudgetPeriod.DAILY -> BudgetPeriodKind.TODAY
+            BudgetPeriod.CYCLE -> if (plan != null) BudgetPeriodKind.CYCLE else BudgetPeriodKind.MONTH
         }
-        return Period(BudgetCalculator.period(budget, now, clock.zone, planWindow), plan?.subscriptionId, periodLabel)
+        return Period(BudgetCalculator.period(budget, now, clock.zone, planWindow), plan?.subscriptionId, periodKind)
     }
 
     private fun uidsOf(packageName: String, meta: List<AppMeta>): Set<Int> {
@@ -75,7 +76,7 @@ class RoomBudgetRepository(
                                 BudgetStatus(budget, used, BudgetCalculator.state(budget, used)),
                                 period.window.start,
                                 meta.firstOrNull { it.packageName == budget.packageName }?.label ?: budget.packageName,
-                                period.periodLabel,
+                                period.periodKind,
                             )
                         }
                     }
@@ -92,29 +93,29 @@ class RoomBudgetRepository(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Outcome.Failure(EmberbyteError.Storage(e.message ?: "Storage error"))
+        Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
     }
 
     override suspend fun upsert(budget: AppBudget): Outcome<Long> {
         val trimmedPackage = budget.packageName.trim()
         if (trimmedPackage.isEmpty()) {
-            return Outcome.Failure(EmberbyteError.Invalid("packageName", "Package name cannot be blank"))
+            return Outcome.Failure(EmberbyteError.Invalid("packageName", ValidationCode.PACKAGE_REQUIRED))
         }
         if (budget.limitBytes !in 1L..1_000_000_000_000_000L) {
-            return Outcome.Failure(EmberbyteError.Invalid("limitBytes", "Limit must be greater than zero"))
+            return Outcome.Failure(EmberbyteError.Invalid("limitBytes", ValidationCode.LIMIT_POSITIVE))
         }
         if (budget.warnAtPercent !in 1..99) {
-            return Outcome.Failure(EmberbyteError.Invalid("warnAtPercent", "Warning percentage must be between 1 and 99"))
+            return Outcome.Failure(EmberbyteError.Invalid("warnAtPercent", ValidationCode.WARN_PERCENT_RANGE))
         }
         val existing = try {
             budgets.budgets()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            return Outcome.Failure(EmberbyteError.Storage(e.message ?: "Storage error"))
+            return Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
         }
         if (existing.any { it.packageName == trimmedPackage && it.id != budget.id }) {
-            return Outcome.Failure(EmberbyteError.Invalid("packageName", "Already set"))
+            return Outcome.Failure(EmberbyteError.Invalid("packageName", ValidationCode.ALREADY_SET))
         }
         val targetPlanId = when (budget.period) {
             BudgetPeriod.DAILY -> null

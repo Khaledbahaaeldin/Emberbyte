@@ -65,7 +65,7 @@ class StreamingExportService(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Outcome.Failure(EmberbyteError.Storage(e.message ?: "Export failed"))
+        Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
     }
 
     override suspend fun exportJson(out: OutputStream): Outcome<Unit> = try {
@@ -289,6 +289,6 @@ class StreamingExportService(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Outcome.Failure(EmberbyteError.Storage(e.message ?: "Export failed"))
+        Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
     }
 }

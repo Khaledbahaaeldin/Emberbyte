@@ -13,18 +13,9 @@ import org.junit.Test
 class ValidationMessagesAreCodesTest {
     private val root = File("../core/data/src/main")
 
-    /**
-     * Files whose reasons are still English sentences (backup, budget and alert rules). They are shown through
-     * the raw reason today; moving them to codes is a follow-up, so the list may only shrink.
-     */
-    private val pendingFiles = setOf(
-        "data/alert/RoomAlertRepository.kt",
-        "data/budget/RoomBudgetRepository.kt",
-        "data/backup/DefaultBackupService.kt",
-    )
-
     private val reasonLiteral = listOf(
-        Regex("""Invalid\(\s*[^,()]+,\s*"((?:[^"\\]|\\.)*)""""),
+        Regex("""Invalid\(\s*[^,()]+,\s*(?:e\.message \?: )?"((?:[^"\\]|\\.)*)""""),
+        Regex("""BackupFormatException\(\s*"[a-z]+",\s*"((?:[^"\\]|\\.)*)""""),
         Regex("""problems\[[^\]]+\]\s*=\s*"((?:[^"\\]|\\.)*)""""),
     )
     private val isCode = Regex("""[a-z][a-z0-9_]*""")
@@ -35,7 +26,6 @@ class ValidationMessagesAreCodesTest {
         val offenders = mutableListOf<String>()
         root.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { file ->
             val rel = file.invariantSeparatorsPath.substringAfter("/emberbyte/")
-            if (pendingFiles.any { rel.endsWith(it) }) return@forEach
             file.readLines().forEachIndexed { i, line ->
                 for (rx in reasonLiteral) {
                     rx.findAll(line).forEach { m ->
@@ -50,13 +40,5 @@ class ValidationMessagesAreCodesTest {
                 offenders.joinToString("\n"),
             offenders.isEmpty(),
         )
-    }
-
-    @Test
-    fun the_pending_list_cannot_go_stale() {
-        val stale = pendingFiles.filter { pending ->
-            root.walkTopDown().none { it.isFile && it.invariantSeparatorsPath.endsWith("/emberbyte/$pending") }
-        }
-        assertTrue("pending files that do not exist: $stale", stale.isEmpty())
     }
 }

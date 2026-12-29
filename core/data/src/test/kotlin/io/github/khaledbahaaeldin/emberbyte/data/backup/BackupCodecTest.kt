@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.data.backup
 
+import io.github.khaledbahaaeldin.emberbyte.data.plan.ValidationCode
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.params.Argon2Parameters
 import org.junit.After
@@ -171,6 +172,6 @@ class BackupCodecTest {
             BackupCodec.open(sealed, "correct horse".toCharArray())
         }
         assertEquals("file", e.field)
-        assertEquals("This backup needs more memory than this device can give", e.message)
+        assertEquals(ValidationCode.NEEDS_MORE_MEMORY, e.message)
     }
 }

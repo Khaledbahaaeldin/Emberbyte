@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.data.plan.ValidationCode
 import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
 import android.net.Uri
 import io.github.khaledbahaaeldin.emberbyte.data.backup.BackupService
@@ -151,7 +152,7 @@ class DataViewModelTest {
 
     @Test
     fun create_backup_invalid_passphrase_sets_reason_as_message() = runTest(dispatcher) {
-        backup.createBackupOutcome = Outcome.Failure(EmberbyteError.Invalid("passphrase", "Use at least 8 characters"))
+        backup.createBackupOutcome = Outcome.Failure(EmberbyteError.Invalid("passphrase", ValidationCode.PASSPHRASE_SHORT))
         val vm = createViewModel()
         val uri = Uri.parse("content://fake/backup")
         vm.createBackup(uri, "short".toCharArray())
@@ -207,7 +208,7 @@ class DataViewModelTest {
 
     @Test
     fun restore_backup_invalid_file_sets_reason_as_message() = runTest(dispatcher) {
-        backup.restoreBackupOutcome = Outcome.Failure(EmberbyteError.Invalid("file", "The backup is damaged"))
+        backup.restoreBackupOutcome = Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_DAMAGED))
         val vm = createViewModel()
         val uri = Uri.parse("content://fake/backup")
         vm.restoreBackup(uri, "passphrase123".toCharArray())

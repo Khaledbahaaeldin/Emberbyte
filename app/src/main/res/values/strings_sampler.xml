@@ -24,7 +24,9 @@
 
     <!-- Budget and spike notices -->
     <!-- amount used, limit, period such as "today" -->
-    <string name="budget_amounts">%1$s of %2$s used %3$s</string>
+    <string name="budget_amounts_today">%1$s of %2$s used today</string>
+    <string name="budget_amounts_cycle">%1$s of %2$s used this cycle</string>
+    <string name="budget_amounts_month">%1$s of %2$s used this month</string>
     <string name="budget_title_exceeded">%1$s: data budget exceeded</string>
     <string name="budget_title_near">%1$s: nearly at its data budget</string>
     <string name="spike_title">%1$s used a lot of data</string>

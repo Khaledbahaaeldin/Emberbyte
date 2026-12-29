@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.plans.validationMessage
 import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.R
 import android.net.Uri
@@ -172,9 +173,9 @@ class DataViewModel(
                         }
                         is Outcome.Failure -> {
                             val msg = when (val err = outcome.error) {
-                                is EmberbyteError.Invalid -> UiText.raw(err.reason)
+                                is EmberbyteError.Invalid -> validationMessage(err.reason)
                                 is EmberbyteError.Storage ->
-                                    if (err.cause.startsWith(BACKUP_FAILED_PREFIX)) UiText.raw(err.cause) else UiText.res(R.string.data_msg_backup_failed_cause, err.cause)
+                                    storageMessage(err.cause, R.string.data_msg_backup_failed, R.string.data_msg_backup_failed_cause)
                                 is EmberbyteError.Unexpected -> UiText.res(R.string.data_msg_backup_failed_cause, err.cause)
                                 else -> UiText.res(R.string.data_msg_backup_failed)
                             }
@@ -217,10 +218,10 @@ class DataViewModel(
                             val msg = when (val err = outcome.error) {
                                 is EmberbyteError.Invalid -> when (err.field) {
                                     "passphrase" -> UiText.res(R.string.data_msg_wrong_passphrase)
-                                    else -> UiText.raw(err.reason)
+                                    else -> validationMessage(err.reason)
                                 }
                                 is EmberbyteError.Storage ->
-                                    if (err.cause.startsWith(RESTORE_FAILED_PREFIX)) UiText.raw(err.cause) else UiText.res(R.string.data_msg_restore_failed_cause, err.cause)
+                                    storageMessage(err.cause, R.string.data_msg_restore_failed, R.string.data_msg_restore_failed_cause)
                                 is EmberbyteError.Unexpected -> UiText.res(R.string.data_msg_restore_failed_cause, err.cause)
                                 else -> UiText.res(R.string.data_msg_restore_failed)
                             }
@@ -248,9 +249,9 @@ class DataViewModel(
     }
 
     private fun mapExportError(error: EmberbyteError): UiText = when (error) {
-        is EmberbyteError.Storage -> UiText.res(R.string.data_msg_export_failed_cause, error.cause)
+        is EmberbyteError.Storage -> storageMessage(error.cause, R.string.data_msg_export_failed, R.string.data_msg_export_failed_cause)
         is EmberbyteError.Unexpected -> UiText.res(R.string.data_msg_export_failed_cause, error.cause)
-        is EmberbyteError.Invalid -> UiText.raw(error.reason)
+        is EmberbyteError.Invalid -> validationMessage(error.reason)
         else -> UiText.res(R.string.data_msg_export_failed)
     }
 
@@ -268,5 +269,6 @@ class DataViewModel(
 }
 
 // Backup and restore errors that already start with these words arrive fully worded from the data layer.
-private const val BACKUP_FAILED_PREFIX = "Backup failed"
-private const val RESTORE_FAILED_PREFIX = "Restore failed"
+/** A storage failure with no detail of its own gets the plain message. */
+private fun storageMessage(cause: String, plain: Int, withCause: Int): UiText =
+    if (cause.isBlank()) UiText.res(plain) else UiText.res(withCause, cause)

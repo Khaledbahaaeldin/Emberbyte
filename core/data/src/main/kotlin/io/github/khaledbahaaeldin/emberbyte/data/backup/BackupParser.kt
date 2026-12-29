@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.data.backup
 
+import io.github.khaledbahaaeldin.emberbyte.data.plan.ValidationCode
 import android.util.JsonReader
 import android.util.JsonToken
 import io.github.khaledbahaaeldin.emberbyte.data.plan.PlanJson
@@ -47,7 +48,7 @@ object BackupParser {
             }
 
             if (contractVersion == null) {
-                throw BackupFormatException("file", "Missing contractVersion")
+                throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
             }
 
             val usageSequence = if (hasUsage) {
@@ -68,7 +69,7 @@ object BackupParser {
                         when (e) {
                             is IOException, is IllegalStateException, is IllegalArgumentException,
                             is DateTimeException, is JSONException, is NumberFormatException ->
-                                throw BackupFormatException("file", "The backup is damaged")
+                                throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
                             else -> throw e
                         }
                     } finally {
@@ -91,7 +92,7 @@ object BackupParser {
             when (e) {
                 is IOException, is IllegalStateException, is IllegalArgumentException,
                 is DateTimeException, is JSONException, is NumberFormatException ->
-                    throw BackupFormatException("file", "The backup is damaged")
+                    throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
                 else -> throw e
             }
         }
@@ -118,17 +119,17 @@ object BackupParser {
         val firstCycle = if (obj.has("firstCycle")) {
             val fcObj = obj.getJSONObject("firstCycle")
             if (!fcObj.has("mode")) {
-                throw BackupFormatException("file", "Corrupt firstCycle: missing mode")
+                throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
             }
             when (val mode = fcObj.getString("mode")) {
                 "phone" -> FirstCycle.PhoneRecord
                 "entered" -> {
                     if (!fcObj.has("usedBytes") || !fcObj.has("enteredAt") || !fcObj.has("cycleStart")) {
-                        throw BackupFormatException("file", "Corrupt firstCycle: missing fields for entered mode")
+                        throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
                     }
                     val usedBytes = fcObj.getLong("usedBytes")
                     if (usedBytes < 0) {
-                        throw BackupFormatException("file", "Corrupt firstCycle: negative usedBytes")
+                        throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
                     }
                     val enteredAt = Instant.ofEpochMilli(fcObj.getLong("enteredAt"))
                     val cycleStart = Instant.ofEpochMilli(fcObj.getLong("cycleStart"))
@@ -136,12 +137,12 @@ object BackupParser {
                 }
                 "later" -> {
                     if (!fcObj.has("startsAt")) {
-                        throw BackupFormatException("file", "Corrupt firstCycle: missing startsAt for later mode")
+                        throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
                     }
                     val startsAt = Instant.ofEpochMilli(fcObj.getLong("startsAt"))
                     FirstCycle.StartsNextCycle(startsAt)
                 }
-                else -> throw BackupFormatException("file", "Corrupt firstCycle: unknown mode $mode")
+                else -> throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
             }
         } else {
             FirstCycle.PhoneRecord
@@ -207,7 +208,7 @@ object BackupParser {
 
     private fun optionalObject(obj: JSONObject, key: String): JSONObject? {
         if (!obj.has(key)) return null
-        return obj.opt(key) as? JSONObject ?: throw BackupFormatException("file", "The backup is damaged")
+        return obj.opt(key) as? JSONObject ?: throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
     }
 
     private fun readBudgets(reader: JsonReader, budgets: MutableList<AppBudget>) {
@@ -255,7 +256,7 @@ object BackupParser {
         if (hourStart == null || packageName == null || network == null ||
             subscriptionId == null || rxBytes == null || txBytes == null
         ) {
-            throw BackupFormatException("file", "The backup is damaged")
+            throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
         }
 
         return ParsedUsageRow(hourStart, packageName, network, subscriptionId, rxBytes, txBytes)
@@ -300,7 +301,7 @@ object BackupParser {
                 reader.nextNull()
                 JSONObject.NULL
             }
-            else -> throw BackupFormatException("file", "The backup is damaged")
+            else -> throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
         }
     }
 }

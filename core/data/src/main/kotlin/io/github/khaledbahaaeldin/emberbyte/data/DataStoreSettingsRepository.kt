@@ -107,7 +107,7 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
         migrated = true
         Outcome.Success(Unit)
     } catch (error: IOException) {
-        Outcome.Failure(EmberbyteError.Storage(error.message ?: "I/O error"))
+        Outcome.Failure(EmberbyteError.Storage(error.message.orEmpty()))
     }
 
     private suspend fun migrateIfNeeded() {

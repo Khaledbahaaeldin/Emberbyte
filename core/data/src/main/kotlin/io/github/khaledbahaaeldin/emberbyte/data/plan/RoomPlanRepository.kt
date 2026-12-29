@@ -106,7 +106,7 @@ class RoomPlanRepository(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Outcome.Failure(EmberbyteError.Storage(e.message ?: "Storage error"))
+        Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
     }
 
     override suspend fun upsertPlan(plan: Plan): Outcome<Long> {
