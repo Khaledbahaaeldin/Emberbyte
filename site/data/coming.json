@@ -19,6 +19,10 @@
       "text": "Follow a night or off-peak bundle on its own. These totals are approximate too."
     },
     {
+      "title": "Live speed in the status bar",
+      "text": "An option to see your download speed at a glance, without opening the notification shade."
+    },
+    {
       "title": "A shortcut to Restrict",
       "text": "Go from an app that uses too much to its data settings in Android, where you can restrict it."
     }
