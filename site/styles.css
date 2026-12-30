@@ -506,6 +506,11 @@ details.notes { margin: 32px 0 24px; }
 .makers { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 72px 32px; }
 .makers h2 { grid-column: 1 / -1; max-width: 15em; font-size: clamp(2rem, 1.5rem + 2.2vw, 3.5rem); line-height: 1.04; }
 .who, .open { grid-column: span 4; }
+.lab, .more { grid-column: 1 / -1; color: var(--muted); }
+.lab { max-width: 34em; margin-top: -48px; } /* sits with the heading, not a grid gap below it */
+.more h3 { font-size: 1rem; color: var(--text); }
+.more p { margin-top: 4px; }
+.more a { color: var(--text); font-weight: 600; text-underline-offset: 3px; }
 .who img { width: 96px; height: 96px; margin-bottom: 24px; border-radius: 28px 28px 28px 8px; outline: 1px solid var(--line); outline-offset: -1px; }
 .who h3, .open h3 { font-size: 1.25rem; }
 .handle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: .9375rem; text-decoration: none; transition: color 160ms ease; }
@@ -518,6 +523,7 @@ footer { position: relative; margin-top: 160px; border-top: 1px solid transparen
 .foot { display: grid; grid-template-columns: 6fr 3fr 3fr; gap: 48px 32px; padding-block: 64px 56px; align-items: start; }
 .foot nav a { display: block; width: fit-content; padding: 6px 0; color: var(--muted); text-decoration: none; transition: color 160ms ease; }
 .foot > div p { margin-top: 12px; max-width: 18em; color: var(--muted); }
+.foot .by a { color: var(--text); text-underline-offset: 3px; }
 .fine { grid-column: 1 / -1; max-width: 62em; font-size: .875rem; color: var(--muted); }
 .lost { padding-block: 24vh; }
 .lost .lead { margin: 32px 0 40px; }
@@ -594,6 +600,7 @@ footer { position: relative; margin-top: 160px; border-top: 1px solid transparen
   .ember .body { margin-bottom: 56px; }
   .log { gap: 40px; }
   .makers { gap: 40px; }
+  .lab { margin-top: -20px; }
   footer { margin-top: 112px; }
   .foot { grid-template-columns: 1fr 1fr; gap: 32px; }
   .foot > div { grid-column: 1 / -1; }
