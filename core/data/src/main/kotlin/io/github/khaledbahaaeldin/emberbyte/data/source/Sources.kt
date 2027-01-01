@@ -32,7 +32,15 @@ interface NetworkStatsSource {
     suspend fun query(network: NetworkKind, from: Instant, to: Instant): List<UidUsage>
 }
 
-interface AppInfoSource { fun resolve(uid: Int): AppMeta? }
+interface AppInfoSource {
+    fun resolve(uid: Int): AppMeta?
+
+    /**
+     * When [previousPackage] no longer owns [uid] and another app does: the moment that app was installed.
+     * Null when the previous owner is still there, or nobody owns the id.
+     */
+    fun takenOverAt(uid: Int, previousPackage: String): Instant? = null
+}
 
 interface UsageAccess { fun isGranted(): Boolean }
 

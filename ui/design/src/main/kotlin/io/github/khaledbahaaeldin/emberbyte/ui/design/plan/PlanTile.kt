@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.plan
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ForceLtr
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BudgetStateUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun PlanTile(
@@ -33,27 +36,34 @@ fun PlanTile(
     onAnimatedSweepChanged: ((Float) -> Unit)? = null,
 ) {
     val palette = LocalEmberbytePalette.current
-    val summary = buildString {
-        if (model.isDormant) {
-            append("${model.name}, ${model.startsAtText ?: "Starts next cycle"}")
-        } else {
-            append("${model.name}, ${model.percentText.removeSuffix("%")} percent used, ${model.remainingText}, ${model.daysLeftText}")
-            when (model.ringState) {
-                BudgetStateUi.Warning -> append(", nearly used up")
-                BudgetStateUi.Exceeded -> append(", over the cap")
-                BudgetStateUi.Ok -> Unit
-            }
-        }
-        if (model.enteredNote != null) {
-            append(", ${model.enteredNote}")
-        }
-        if (model.pinned) {
-            append(", pinned")
-        }
-        if (model.isEstimated) {
-            append(", estimated")
-        }
+    val separator = stringResource(R.string.design_list_separator)
+    val startsNextCycle = stringResource(R.string.design_starts_next_cycle)
+    val percentUsed = stringResource(R.string.design_percent_used, model.percentText.removeSuffix("%").removeSuffix("٪"))
+    val stateNote = when (model.ringState) {
+        BudgetStateUi.Warning -> stringResource(R.string.design_nearly_used_up)
+        BudgetStateUi.Exceeded -> stringResource(R.string.design_over_the_cap)
+        BudgetStateUi.Ok -> null
     }
+    val pinnedNote = stringResource(R.string.design_pinned_note)
+    val estimatedNote = stringResource(R.string.design_estimated_note)
+    val startsAtSummary = model.startsAtText?.asString() ?: startsNextCycle
+    val remainingSummary = model.remainingText.asString()
+    val daysLeftSummary = model.daysLeftText.asString()
+    val enteredSummary = model.enteredNote?.asString()
+    val summary = buildList {
+        add(model.name)
+        if (model.isDormant) {
+            add(startsAtSummary)
+        } else {
+            add(percentUsed)
+            add(remainingSummary)
+            add(daysLeftSummary)
+            stateNote?.let { add(it) }
+        }
+        enteredSummary?.let { add(it) }
+        if (model.pinned) add(pinnedNote)
+        if (model.isEstimated) add(estimatedNote)
+    }.joinToString(separator)
 
     Surface(
         onClick = onClick,
@@ -85,7 +95,7 @@ fun PlanTile(
                 if (model.pinned) {
                     Icon(
                         imageVector = Icons.Rounded.PushPin,
-                        contentDescription = "Pinned",
+                        contentDescription = stringResource(R.string.design_pinned),
                         tint = palette.primary,
                         modifier = Modifier.size(16.dp),
                     )
@@ -93,7 +103,7 @@ fun PlanTile(
             }
             if (model.isDormant) {
                 Text(
-                    text = model.startsAtText ?: "Starts next cycle",
+                    text = model.startsAtText?.asString() ?: startsNextCycle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.muted,
                 )
@@ -113,14 +123,14 @@ fun PlanTile(
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         ForceLtr {
                             Text(
-                                text = model.remainingText,
+                                text = model.remainingText.asString(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = palette.text,
                             )
                         }
                         ForceLtr {
                             Text(
-                                text = model.daysLeftText,
+                                text = model.daysLeftText.asString(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.muted,
                             )
@@ -128,9 +138,10 @@ fun PlanTile(
                     }
                 }
             }
+            ScopeLine(model)
             model.enteredNote?.let { note ->
                 Text(
-                    text = note,
+                    text = note.asString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.muted,
                 )

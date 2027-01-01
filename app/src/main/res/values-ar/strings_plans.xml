@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="plans_days_early">
+        <item quantity="zero">قبل الموعد بـ⁨%1$d⁩ يوم</item>
+        <item quantity="one">قبل الموعد بيوم</item>
+        <item quantity="two">قبل الموعد بيومين</item>
+        <item quantity="few">قبل الموعد بـ⁨%1$d⁩ أيام</item>
+        <item quantity="many">قبل الموعد بـ⁨%1$d⁩ يومًا</item>
+        <item quantity="other">قبل الموعد بـ⁨%1$d⁩ يوم</item>
+    </plurals>
+    <string name="plans_allowance_per_day">يمكنك استهلاك ⁨%1$s⁩ يوميًا</string>
+    <string name="plans_rollover_full">ترحيل كامل</string>
+    <string name="plans_rollover_capped">ترحيل حتى ⁨%1$s⁩</string>
+    <string name="plans_used_of">⁨%1$s⁩ من ⁨%2$s⁩</string>
+    <string name="plans_renews_today">تتجدد اليوم</string>
+    <plurals name="plans_days_left">
+        <item quantity="zero">متبقٍ ⁨%1$d⁩ يوم</item>
+        <item quantity="one">متبقٍ يوم واحد</item>
+        <item quantity="two">متبقٍ يومان</item>
+        <item quantity="few">متبقٍ ⁨%1$d⁩ أيام</item>
+        <item quantity="many">متبقٍ ⁨%1$d⁩ يومًا</item>
+        <item quantity="other">متبقٍ ⁨%1$d⁩ يوم</item>
+    </plurals>
+    <string name="plans_starts_on">تبدأ ⁨%1$s⁩</string>
+    <string name="plans_entered_note">يشمل ⁨%1$s⁩ أدخلتها</string>
+    <string name="plans_renews_on">تتجدد ⁨%1$s⁩</string>
+    <string name="plans_front_card_description">⁨%1$s %2$s⁩، ⁨%3$s⁩ من ⁨%2$s⁩، ⁨%4$s⁩</string>
+    <string name="plans_sim_none">غير مرتبطة بشريحة</string>
+    <string name="plans_sim_default">شريحة البيانات الافتراضية</string>
+    <string name="plans_sim_numbered">شريحة ⁨%1$d⁩ · ⁨%2$s⁩</string>
+    <string name="plans_sim_missing">الشريحة (غير موجودة)</string>
+    <string name="plans_whatif_lasts">ستكفي حتى نهاية الدورة</string>
+    <string name="plans_whatif_lasts_lower">ستكفي حتى نهاية الدورة</string>
+    <string name="plans_whatif_result">الآن: ⁨%1$s⁩. مع ⁨+%2$d GB⁩: ⁨%3$s⁩.</string>
+    <string name="plans_whatif_result_allowance">الآن: ⁨%1$s⁩. مع ⁨+%2$d GB⁩: ⁨%3$s⁩، ويمكنك استهلاك ⁨%4$s⁩ يوميًا.</string>
+    <string name="plans_whatif_not_enough_data">لا بيانات كافية بعد</string>
+    <plurals name="plans_summary_left_renewal">
+        <item quantity="zero">متبقٍ ⁨%1$s⁩ في ⁨%2$d⁩ باقة. التجديد القادم ⁨%3$s⁩.</item>
+        <item quantity="one">متبقٍ ⁨%1$s⁩ في باقة واحدة. التجديد القادم ⁨%3$s⁩.</item>
+        <item quantity="two">متبقٍ ⁨%1$s⁩ في باقتين. التجديد القادم ⁨%3$s⁩.</item>
+        <item quantity="few">متبقٍ ⁨%1$s⁩ في ⁨%2$d⁩ باقات. التجديد القادم ⁨%3$s⁩.</item>
+        <item quantity="many">متبقٍ ⁨%1$s⁩ في ⁨%2$d⁩ باقة. التجديد القادم ⁨%3$s⁩.</item>
+        <item quantity="other">متبقٍ ⁨%1$s⁩ في ⁨%2$d⁩ باقة. التجديد القادم ⁨%3$s⁩.</item>
+    </plurals>
+    <plurals name="plans_summary_left">
+        <item quantity="zero">متبقٍ ⁨%1$s⁩ في ⁨%2$d⁩ باقة.</item>
+        <item quantity="one">متبقٍ ⁨%1$s⁩ في باقة واحدة.</item>
+        <item quantity="two">متبقٍ ⁨%1$s⁩ في باقتين.</item>
+        <item quantity="few">متبقٍ ⁨%1$s⁩ في ⁨%2$d⁩ باقات.</item>
+        <item quantity="many">متبقٍ ⁨%1$s⁩ في ⁨%2$d⁩ باقة.</item>
+        <item quantity="other">متبقٍ ⁨%1$s⁩ في ⁨%2$d⁩ باقة.</item>
+    </plurals>
+    <plurals name="plans_restored_notice">
+        <item quantity="zero">استُعيدت ⁨%1$d⁩ باقة مؤرشفة. يمكنك حذف ما لا تحتاجه.</item>
+        <item quantity="one">استُعيدت باقة مؤرشفة واحدة. يمكنك حذفها إن لم تكن تحتاجها.</item>
+        <item quantity="two">استُعيدت باقتان مؤرشفتان. يمكنك حذف ما لا تحتاجه.</item>
+        <item quantity="few">استُعيدت ⁨%1$d⁩ باقات مؤرشفة. يمكنك حذف ما لا تحتاجه.</item>
+        <item quantity="many">استُعيدت ⁨%1$d⁩ باقة مؤرشفة. يمكنك حذف ما لا تحتاجه.</item>
+        <item quantity="other">استُعيدت ⁨%1$d⁩ باقة مؤرشفة. يمكنك حذف ما لا تحتاجه.</item>
+    </plurals>
+    <string name="plans_timeline_today">اليوم</string>
+    <string name="plans_editor_error_positive">أدخل رقمًا أكبر من الصفر</string>
+    <string name="plans_editor_error_number">أدخل رقمًا</string>
+    <string name="plans_editor_save_failed">تعذر الحفظ. حاول مرة أخرى.</string>
+    <string name="plans_editor_delete_failed">تعذر الحذف. حاول مرة أخرى.</string>
+    <string name="plan_flow_day_of_month">يوم ⁨%1$s⁩ من الشهر</string>
+    <string name="plan_flow_day_of_month_selected">يوم ⁨%1$s⁩ من الشهر، محدد</string>
+    <string name="plan_flow_review_entered_used">⁨%1$s %2$s⁩ مستهلكة بالفعل</string>
+    <string name="plan_flow_option_selected">⁨%1$s⁩، محدد</string>
+</resources>

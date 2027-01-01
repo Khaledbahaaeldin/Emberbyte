@@ -1,5 +1,11 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.data.budget.BudgetPeriodKind
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.data.alert.AlertNotice
 import io.github.khaledbahaaeldin.emberbyte.data.budget.BudgetNotice
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AppBudget
@@ -14,6 +20,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class NotificationSentencesTest {
 
     @Test
@@ -28,10 +36,10 @@ class NotificationSentencesTest {
         )
 
         // Visible text preserves concise display
-        assertTrue(notification.text?.contains("↓") == true)
+        assertTrue(notification.text.enOrNull()?.contains("↓") == true)
 
         // Accessibility description must exist and read as full sentences
-        val desc = notification.contentDescription
+        val desc = notification.contentDescription.en()
         assertFalse("Accessibility description must not contain raw '↓' arrow", desc.contains("↓"))
         assertFalse("Accessibility description must not contain middle dot '·'", desc.contains("·"))
 
@@ -53,7 +61,7 @@ class NotificationSentencesTest {
         )
         val alert = alertText(notice, ByteUnits.DECIMAL, ZoneId.of("UTC"), Locale.ENGLISH)
 
-        val desc = alert.contentDescription
+        val desc = alert.contentDescription.en()
         assertFalse("Must not contain middle dot '·'", desc.contains("·"))
         assertTrue("Numbers must carry spelled-out unit words", desc.contains("gigabytes"))
         assertTrue("Must be a full sentence with period", desc.endsWith("."))
@@ -66,11 +74,11 @@ class NotificationSentencesTest {
             label = "YouTube",
             usedBytes = 900_000_000L,
             state = BudgetState.WARNING,
-            periodLabel = "today",
+            periodKind = BudgetPeriodKind.TODAY,
         )
         val budget = budgetText(notice, ByteUnits.DECIMAL)
 
-        val desc = budget.contentDescription
+        val desc = budget.contentDescription.en()
         assertFalse("Must not contain lone symbols", desc.contains("·"))
         assertTrue("Numbers must carry unit words", desc.contains("megabytes") || desc.contains("gigabytes"))
         assertTrue("Must end with period", desc.endsWith("."))
@@ -91,7 +99,7 @@ class NotificationSentencesTest {
         )
         val spike = spikeText(event, "YouTube", ByteUnits.DECIMAL)
 
-        val desc = spike.contentDescription
+        val desc = spike.contentDescription.en()
         assertFalse("Must not contain lone symbols", desc.contains("·"))
         assertTrue("Numbers must carry unit words", desc.contains("megabytes"))
         assertTrue("Must spell out 'times' instead of raw 'x'", desc.contains("times") || !desc.contains("x its usual"))

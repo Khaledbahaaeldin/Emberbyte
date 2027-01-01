@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Apps list, filters and app detail (L1). Sentences carry numbers and names as numbered placeholders. -->
+
+    <!-- Apps screen -->
+    <string name="apps_title">Apps</string>
+    <plurals name="apps_count">
+        <item quantity="one">1 app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="apps_loading">Loading apps</string>
+    <string name="apps_all_apps">All apps</string>
+    <string name="apps_usage_access_title">Allow usage access</string>
+    <string name="apps_usage_access_body">Per-app numbers need usage access. Totals keep working without it.</string>
+    <string name="apps_usage_access_action">Open settings</string>
+    <string name="apps_empty_search_title">No apps match</string>
+    <string name="apps_empty_search_body">No apps match \"%1$s\".</string>
+    <string name="apps_empty_filters_title">Nothing to show</string>
+    <string name="apps_empty_filters_body">Nothing to show for these filters.</string>
+    <string name="apps_empty_data_title">No app data yet</string>
+    <string name="apps_empty_data_body">Per-app numbers appear within about 5 minutes once usage access is allowed.</string>
+    <string name="apps_reset_filters">Reset filters</string>
+    <string name="apps_clear_search">Clear search</string>
+    <string name="apps_search_hint">Search apps</string>
+
+    <!-- Period -->
+    <string name="apps_period_today">today</string>
+    <string name="apps_period_7_days">in 7 days</string>
+    <string name="apps_period_30_days">in 30 days</string>
+    <string name="apps_period_cycle">this cycle</string>
+    <string name="apps_button_today">Today</string>
+    <string name="apps_button_today_spoken">Today</string>
+    <string name="apps_button_7_days">7 days</string>
+    <string name="apps_button_7_days_spoken">Last 7 days</string>
+    <string name="apps_button_30_days">30 days</string>
+    <string name="apps_button_30_days_spoken">Last 30 days</string>
+    <string name="apps_button_cycle">Cycle</string>
+    <string name="apps_button_cycle_spoken">This cycle</string>
+
+    <!-- Sorting and network -->
+    <string name="apps_sort_name">Name</string>
+    <string name="apps_sort_least">Least data</string>
+    <string name="apps_sort_most">Most data</string>
+    <string name="apps_network_mobile">Mobile</string>
+    <string name="apps_network_wifi">Wi-Fi</string>
+
+    <!-- Filter chips and sheet -->
+    <string name="apps_filters">Filters</string>
+    <plurals name="apps_filters_active">
+        <item quantity="one">Filters, %1$d active</item>
+        <item quantity="other">Filters, %1$d active</item>
+    </plurals>
+    <string name="apps_filter_network">Network: %1$s</string>
+    <string name="apps_filter_sort">Sort: %1$s</string>
+    <string name="apps_filter_system">System apps</string>
+    <string name="apps_filter_remove">Remove filter</string>
+    <string name="apps_filter_remove_description">Remove %1$s filter</string>
+    <string name="apps_reset">Reset</string>
+    <string name="apps_filters_network">Network</string>
+    <string name="apps_filters_network_all">All</string>
+    <string name="apps_filters_sort_by">Sort by</string>
+    <string name="apps_filters_sort_most">Most</string>
+    <string name="apps_filters_sort_least">Least</string>
+    <string name="apps_filters_show_system">Show system apps</string>
+    <string name="apps_filters_show_system_hint">Include OS and pre-installed background processes</string>
+    <string name="apps_filters_apply">Apply</string>
+
+    <!-- Summary card, featured app and rows -->
+    <!-- %1$s the period (today, in 7 days), %2$s total, %3$s Wi-Fi amount, %4$s mobile amount -->
+    <string name="apps_summary_description">Apps used %1$s, apps only: %2$s. Wi-Fi %3$s, mobile %4$s.</string>
+    <string name="apps_summary_title">Apps used %1$s (apps only)</string>
+    <string name="apps_summary_total">Total %1$s</string>
+    <string name="apps_summary_wifi">Wi-Fi %1$s</string>
+    <string name="apps_summary_mobile">Mobile %1$s</string>
+    <string name="apps_featured_caption">MOST USED</string>
+    <!-- app name, amount, percent of total -->
+    <string name="apps_featured_description">Most used: %1$s, %2$s, %3$d%% of total</string>
+    <string name="apps_percent_of_total">%1$d%% of total</string>
+    <!-- Wi-Fi amount, mobile amount -->
+    <string name="apps_row_split">Wi-Fi %1$s · Mobile %2$s</string>
+
+    <!-- Spike banner -->
+    <string name="apps_spike_detected">Spike detected</string>
+    <string name="apps_spike_open">Open app</string>
+    <string name="apps_spike_dismiss">Dismiss</string>
+    <string name="apps_spike_multiple">%1$sx its usual</string>
+
+    <!-- Budget -->
+    <!-- used amount, limit amount -->
+    <string name="apps_budget_used">%1$s of %2$s mobile data</string>
+    <string name="apps_budget_period_today">today</string>
+    <!-- plan name -->
+    <string name="apps_budget_period_cycle">this cycle (%1$s)</string>
+    <string name="apps_budget_period_month">this month</string>
+    <string name="apps_budget_error_limit">Enter a number greater than zero</string>
+    <string name="apps_budget_error_plan_gone">That plan no longer exists</string>
+    <string name="apps_budget_error_save">Could not save budget</string>
+
+    <!-- App detail -->
+    <string name="apps_detail_loading">Loading app details</string>
+    <string name="apps_detail_back">Back</string>
+    <plurals name="apps_detail_used_last_days">
+        <item quantity="one">Used in the last %1$d days</item>
+        <item quantity="other">Used in the last %1$d days</item>
+    </plurals>
+    <!-- spoken amount, days -->
+    <plurals name="apps_detail_used_last_days_spoken">
+        <item quantity="one">%1$s used in the last %2$d days</item>
+        <item quantity="other">%1$s used in the last %2$d days</item>
+    </plurals>
+    <string name="apps_detail_first_week">First week of data</string>
+    <string name="apps_detail_first_month">First month of data</string>
+    <string name="apps_detail_first_quarter">First quarter of data</string>
+    <plurals name="apps_detail_change_same">
+        <item quantity="one">About the same as the %1$d days before</item>
+        <item quantity="other">About the same as the %1$d days before</item>
+    </plurals>
+    <!-- percent, days -->
+    <plurals name="apps_detail_change_up">
+        <item quantity="one">▲ %1$d%% more than the %2$d days before</item>
+        <item quantity="other">▲ %1$d%% more than the %2$d days before</item>
+    </plurals>
+    <plurals name="apps_detail_change_down">
+        <item quantity="one">▼ %1$d%% less than the %2$d days before</item>
+        <item quantity="other">▼ %1$d%% less than the %2$d days before</item>
+    </plurals>
+    <!-- app name, rank word, share percent, Wi-Fi percent, part of the day, hour such as "7 PM" -->
+    <string name="apps_detail_summary">%1$s is your %2$s data user: %3$d%% of everything your apps used. About %4$d%% goes over Wi-Fi, and most of it flows in the %5$s, peaking around %6$s.</string>
+    <string name="apps_detail_rank_biggest">biggest</string>
+    <string name="apps_detail_rank_second">second biggest</string>
+    <string name="apps_detail_rank_third">third biggest</string>
+    <string name="apps_detail_rank_number">number %1$d</string>
+    <string name="apps_detail_word_night">night</string>
+    <string name="apps_detail_word_morning">morning</string>
+    <string name="apps_detail_word_afternoon">afternoon</string>
+    <string name="apps_detail_word_evening">evening</string>
+    <string name="apps_detail_part_night">Night</string>
+    <string name="apps_detail_part_morning">Morning</string>
+    <string name="apps_detail_part_afternoon">Afternoon</string>
+    <string name="apps_detail_part_evening">Evening</string>
+    <string name="apps_detail_impact_week">in a week</string>
+    <string name="apps_detail_impact_cycle">this cycle</string>
+    <string name="apps_detail_impact_typical_cycle">in a typical cycle</string>
+    <string name="apps_detail_no_daily_title">No daily usage</string>
+    <string name="apps_detail_no_daily_body">Daily breakdown will show here once usage is recorded.</string>
+
+    <!-- Tiles -->
+    <string name="apps_detail_tile_average">Daily average</string>
+    <string name="apps_detail_steady">Steady compared with before</string>
+    <string name="apps_detail_down_from">Down from %1$s a day</string>
+    <string name="apps_detail_up_from">Up from %1$s a day</string>
+    <string name="apps_detail_tile_busiest">Busiest day</string>
+    <string name="apps_detail_none">None</string>
+    <string name="apps_detail_busiest_weekend">%1$s, a weekend</string>
+    <string name="apps_detail_no_usage_yet">No usage yet</string>
+    <string name="apps_detail_tile_share">Share of all apps</string>
+    <!-- rank, number of apps -->
+    <plurals name="apps_detail_rank_of">
+        <item quantity="one">Rank #%1$d of %2$d apps</item>
+        <item quantity="other">Rank #%1$d of %2$d apps</item>
+    </plurals>
+    <string name="apps_detail_not_ranked">Not ranked</string>
+    <string name="apps_detail_tile_pace">At this pace</string>
+    <string name="apps_detail_pace_week">in 30 days, if this week is typical</string>
+    <string name="apps_detail_pace_period">in 30 days, if this period is typical</string>
+
+    <!-- Header pills -->
+    <plurals name="apps_detail_pill_rank">
+        <item quantity="one">#%1$d of %2$d apps</item>
+        <item quantity="other">#%1$d of %2$d apps</item>
+    </plurals>
+    <string name="apps_detail_pill_share">%1$d%% of all app data</string>
+    <string name="apps_detail_pill_mobile">Uses mobile</string>
+    <string name="apps_detail_pill_wifi">Mostly Wi-Fi</string>
+
+    <!-- Chart -->
+    <string name="apps_detail_each_week">Each week</string>
+    <string name="apps_detail_each_day">Each day</string>
+    <string name="apps_detail_average_week">average %1$s a week</string>
+    <string name="apps_detail_average_day">average %1$s a day</string>
+    <string name="apps_detail_legend_average">average</string>
+
+    <!-- Hour pattern -->
+    <string name="apps_detail_hours_title">When you use it, by hour</string>
+    <!-- hour, amount, percent -->
+    <string name="apps_detail_hour_selected">%1$s · %2$s · %3$d%% of its data</string>
+    <string name="apps_detail_hour_selected_day">%1$s · %2$s a day · %3$d%% of your data</string>
+    <!-- start hour, end hour, percent -->
+    <string name="apps_detail_hour_busiest">Busiest: %1$s to %2$s, %3$d%% of its data</string>
+    <string name="apps_detail_hour_none">No hourly pattern yet</string>
+    <string name="apps_detail_part_description">%1$s, %2$d%%</string>
+
+    <!-- Network split -->
+    <string name="apps_detail_network_title">Wi-Fi and mobile</string>
+    <string name="apps_detail_wifi_share">Wi-Fi %1$s · %2$d%%</string>
+    <string name="apps_detail_mobile_share">Mobile %1$s · %2$d%%</string>
+    <!-- percent of plan as text, period such as "this cycle" -->
+    <string name="apps_detail_plan_impact">Its mobile data is %1$s%% of your plan %2$s.</string>
+
+    <!-- Spikes and actions -->
+    <string name="apps_detail_spikes">Spikes</string>
+    <string name="apps_detail_edit_budget">Edit budget</string>
+    <string name="apps_detail_set_budget">Set a budget</string>
+    <string name="apps_detail_app_settings">App settings</string>
+    <string name="apps_detail_budget_title">Data budget</string>
+    <string name="apps_detail_no_limit">No limit yet</string>
+    <!-- daily average, suggested limit -->
+    <string name="apps_detail_budget_suggestion">At %1$s a day, a limit of %2$s would catch the heavy days without nagging.</string>
+    <string name="apps_detail_projection_pass">At today\'s pace you will pass the limit around %1$s.</string>
+    <string name="apps_detail_projection_under">At today\'s pace you will stay under the limit by about %1$s.</string>
+    <string name="apps_detail_edit">Edit</string>
+    <string name="apps_detail_remove">Remove</string>
+    <plurals name="apps_detail_range_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+</resources>

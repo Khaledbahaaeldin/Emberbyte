@@ -39,43 +39,18 @@ internal fun flowPageAlpha(d: Float): Float =
 internal fun flowRevealFraction(q: Float, index: Int): Float =
     ((q - 0.22f - 0.07f * index) / 0.45f).coerceIn(0f, 1f)
 
+@androidx.compose.runtime.Composable
 internal fun ordinalDay(day: Int): String {
     val mod100 = day % 100
-    val suffix = if (mod100 in 11..13) {
-        "th"
+    val id = if (mod100 in 11..13) {
+        io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_th
     } else {
         when (day % 10) {
-            1 -> "st"
-            2 -> "nd"
-            3 -> "rd"
-            else -> "th"
+            1 -> io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_st
+            2 -> io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_nd
+            3 -> io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_rd
+            else -> io.github.khaledbahaaeldin.emberbyte.R.string.ordinal_th
         }
     }
-    return "$day$suffix"
-}
-
-internal fun nextResetDescription(
-    cycle: Cycle,
-    now: Instant,
-    zone: ZoneId,
-    locale: Locale,
-): String {
-    val window = CycleCalculator.windowAt(cycle, now)
-    val nextDate = window.end.atZone(zone).toLocalDate()
-    val fmt = DateTimeFormatter.ofPattern("EEE d MMMM", locale)
-    return "Next reset: ${fmt.format(nextDate)}"
-}
-
-internal fun cycleSummaryLine(cycle: Cycle, locale: Locale): String = when (cycle) {
-    is Cycle.MonthlyOnDay -> if (cycle.dayOfMonth >= 31) {
-        "Resets on the last day of every month"
-    } else {
-        "Resets on the ${ordinalDay(cycle.dayOfMonth)} of every month"
-    }
-    is Cycle.EveryNDays -> if (cycle.days == 7) {
-        val dow = cycle.anchor.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, locale)
-        "Resets every week on $dow"
-    } else {
-        "Resets every ${cycle.days} days"
-    }
+    return androidx.compose.ui.res.stringResource(id, day)
 }

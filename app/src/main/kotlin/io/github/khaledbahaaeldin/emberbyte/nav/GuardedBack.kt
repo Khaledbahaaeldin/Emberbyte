@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.nav
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -117,10 +119,10 @@ fun GuardedBack(
         val discardRequester = remember { FocusRequester() }
         EmberbyteDialog(
             onDismiss = dismissDialog,
-            title = "Discard changes?",
+            title = stringResource(R.string.nav_discard_title),
             icon = Icons.Rounded.Delete,
             confirm = DialogAction(
-                label = "Discard",
+                label = stringResource(R.string.nav_discard_confirm),
                 onClick = {
                     showDiscardDialog = false
                     onConfirmLeave()
@@ -128,7 +130,7 @@ fun GuardedBack(
                 modifier = Modifier.focusRequester(discardRequester),
             ),
             dismiss = DialogAction(
-                label = "Keep editing",
+                label = stringResource(R.string.nav_discard_keep),
                 onClick = dismissDialog,
             ),
             destructive = true,
@@ -138,7 +140,7 @@ fun GuardedBack(
                 discardRequester.requestFocus()
             }
             Text(
-                text = "You edited this plan. If you leave now, those changes are lost.",
+                text = stringResource(R.string.nav_discard_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = LocalEmberbytePalette.current.muted,
             )

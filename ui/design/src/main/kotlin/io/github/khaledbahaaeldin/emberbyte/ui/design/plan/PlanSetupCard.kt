@@ -42,6 +42,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.liveTile
 import io.github.khaledbahaaeldin.emberbyte.ui.design.tiles.entrance
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 /** The card appears this long after the screen's first composition, before the bento tiles. */
 private const val SETUP_ENTRANCE_START_MS = 80
@@ -85,7 +87,7 @@ fun PlanSetupCard(
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Set up your data plan",
+                    text = stringResource(R.string.design_set_up_your_data_plan),
                     style = EmberbyteType.grotesk(BentoType.SetupTitle, 700).copy(
                         letterSpacing = (-0.01).em,
                         lineHeight = 1.1.em,
@@ -97,13 +99,14 @@ fun PlanSetupCard(
                         .semantics { heading() },
                 )
                 Text(
-                    text = "See what is left and when it runs out.",
+                    text = stringResource(R.string.design_see_what_is_left_and),
                     style = EmberbyteType.grotesk(BentoType.SetupBody, 500).copy(lineHeight = 1.35.em),
                     color = colours.onContainerSecondary,
                 )
             }
         }
 
+        val setUpLabel = stringResource(R.string.design_set_up_your_data_plan)
         Button(
             onClick = onSetUp,
             interactionSource = buttonInteraction,
@@ -113,11 +116,11 @@ fun PlanSetupCard(
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
                 .pressMorph(buttonShape, pressedScale = 0.96f, pressedCorner = 18.dp, interactionSource = buttonInteraction)
-                .semantics { contentDescription = "Set up your data plan" }
+                .semantics { contentDescription = setUpLabel }
                 .testTag("plan_setup_button"),
         ) {
             Text(
-                text = "Set up plan",
+                text = stringResource(R.string.design_set_up_plan),
                 style = EmberbyteType.grotesk(BentoType.SetupButton, 700),
                 maxLines = 1,
             )

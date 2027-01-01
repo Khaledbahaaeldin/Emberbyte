@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="validation_name_length">أدخل اسمًا لا يزيد على ٤٠ حرفًا</string>
+    <string name="validation_cap_positive">أدخل حدًا أكبر من الصفر</string>
+    <string name="validation_day_of_month_range">اختر يومًا من ١ إلى ٣١</string>
+    <string name="validation_every_days_range">اختر من ١ إلى ٣٦٦ يومًا</string>
+    <string name="validation_amount_positive">أدخل مقدارًا أكبر من الصفر</string>
+    <string name="validation_choose_app">اختر تطبيقًا واحدًا على الأقل</string>
+    <string name="validation_choose_day">اختر يومًا واحدًا على الأقل</string>
+    <string name="validation_start_end_differ">يجب أن يختلف وقت البدء عن وقت الانتهاء</string>
+    <string name="validation_choose_sim">اختر شريحة من القائمة</string>
+    <string name="validation_label_required">أدخل تسمية</string>
+    <string name="validation_after_start">يجب أن يكون بعد البداية</string>
+    <string name="validation_threshold_range">يجب أن يكون من ١ إلى ١٠٠</string>
+    <string name="validation_already_set">محدد بالفعل</string>
+    <string name="validation_package_required">اختر تطبيقًا</string>
+    <string name="validation_limit_positive">يجب أن يكون الحد أكبر من الصفر</string>
+    <string name="validation_warn_percent_range">يجب أن تكون نسبة التنبيه بين ١ و٩٩</string>
+    <string name="validation_passphrase_short">استخدم ٨ أحرف على الأقل</string>
+    <string name="validation_wrong_passphrase">عبارة مرور خاطئة أو ملف تالف</string>
+    <string name="validation_file_too_large">الملف كبير جدًا</string>
+    <string name="validation_file_too_large_for_device">الملف كبير جدًا على هذا الجهاز</string>
+    <string name="validation_needs_more_memory">تحتاج هذه النسخة إلى ذاكرة أكبر مما يوفره هذا الجهاز</string>
+    <string name="validation_not_a_backup">هذه ليست نسخة احتياطية من Emberbyte</string>
+    <string name="validation_unsupported_settings">تستخدم النسخة إعدادات لا يقبلها هذا الإصدار</string>
+    <string name="validation_backup_damaged">النسخة الاحتياطية تالفة</string>
+    <string name="validation_backup_newer">أُنشئت هذه النسخة بإصدار أحدث من Emberbyte. حدّث التطبيق لاستعادتها.</string>
+    <string name="validation_backup_bad_plan">تحتوي النسخة على باقة غير صالحة</string>
+    <string name="validation_backup_bad_budget">تحتوي النسخة على ميزانية غير صالحة</string>
+</resources>

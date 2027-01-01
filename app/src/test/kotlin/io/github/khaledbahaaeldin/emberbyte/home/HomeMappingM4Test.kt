@@ -1,11 +1,18 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.engine.model.SpikeEvent
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class HomeMappingM4Test {
     @Test
     fun spike_tile_formats_title_and_detail_reusing_spike_text() {
@@ -23,7 +30,7 @@ class HomeMappingM4Test {
         val tile = spikeTile(event, "Video", ByteUnits.DECIMAL)
         assertEquals(42L, tile.id)
         assertEquals("com.video", tile.packageName)
-        assertEquals("Video used a lot of data", tile.title)
-        assertEquals("1.24 GB in two hours, 8.3x its usual", tile.detail)
+        assertEquals("Video used a lot of data", tile.title.en())
+        assertEquals("1.24 GB in two hours, 8.3x its usual", tile.detail.en())
     }
 }

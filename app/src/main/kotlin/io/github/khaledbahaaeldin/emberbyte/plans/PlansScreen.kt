@@ -2,6 +2,9 @@
 
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.home.rememberRetainedWhen
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -136,18 +140,16 @@ internal fun PlansContent(
                     }
 
                     state.summary?.let { sum ->
-                        val remText = plainBytes(sum.totalRemainingBytes, ByteUnits.DECIMAL)
+                        val remText = plainBytes(sum.totalRemainingBytes, state.units)
                         val renewalText = sum.nextRenewal?.let {
-                            DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(java.time.ZoneId.systemDefault()))
+                            localDigits(DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(java.time.ZoneId.systemDefault())))
                         }
-                        val line = buildString {
-                            append("$remText left across ${sum.activeCount} ")
-                            append(if (sum.activeCount == 1) "plan" else "plans")
-                            if (renewalText != null) {
-                                append(". Next renewal $renewalText.")
-                            } else {
-                                append(".")
-                            }
+                        val line = if (sum.overlapping) {
+                            pluralStringResource(R.plurals.plan_overlap_hint, sum.activeCount, sum.activeCount)
+                        } else if (renewalText != null) {
+                            pluralStringResource(R.plurals.plans_summary_left_renewal, sum.activeCount, remText, sum.activeCount, renewalText)
+                        } else {
+                            pluralStringResource(R.plurals.plans_summary_left, sum.activeCount, remText, sum.activeCount)
                         }
                         Text(
                             text = line,
@@ -298,6 +300,7 @@ internal fun PlansContent(
                         PlansInsightCard(
                             insight = insight,
                             onOpenWorstPlan = onOpenPlan,
+                            units = state.units,
                         )
                     }
                 }
@@ -311,8 +314,10 @@ internal fun PlansContent(
         }
 
         // One-time restored archived plans notice or Delete Undo snackbar
-        val restoredMsg = restoredNotice(state.restoredCount)
+        val restoredMsg = restoredNotice(state.restoredCount)?.asString()
         val bannerVisible = state.deletedPlanName != null || restoredMsg != null
+        // The banner keeps its last words while it leaves, so it does not empty before it has gone.
+        val (shownDeleted, shownRestored) = rememberRetainedWhen(state.deletedPlanName to restoredMsg) { bannerVisible }
         EmberbyteAnimatedVisibility(
             visible = bannerVisible,
             modifier = Modifier
@@ -331,9 +336,9 @@ internal fun PlansContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (state.deletedPlanName != null) {
+                    if (shownDeleted != null) {
                         Text(
-                            text = stringResource(R.string.plan_deleted_snackbar, state.deletedPlanName),
+                            text = stringResource(R.string.plan_deleted_snackbar, shownDeleted),
                             style = MaterialTheme.typography.bodyMedium,
                             color = palette.text,
                             modifier = Modifier.weight(1f),
@@ -347,9 +352,9 @@ internal fun PlansContent(
                                 color = palette.linkText,
                             )
                         }
-                    } else if (restoredMsg != null) {
+                    } else if (shownRestored != null) {
                         Text(
-                            text = restoredMsg,
+                            text = shownRestored,
                             style = MaterialTheme.typography.bodyMedium,
                             color = palette.text,
                             modifier = Modifier.weight(1f),

@@ -41,7 +41,12 @@ class FakeNetworkStatsSource(
     }
 }
 
-class FakeAppInfoSource(private val apps: Map<Int, AppMeta> = emptyMap()) : AppInfoSource {
+class FakeAppInfoSource(
+    private val apps: Map<Int, AppMeta> = emptyMap(),
+    private val takenOver: Map<Int, Instant> = emptyMap(),
+) : AppInfoSource {
+    override fun takenOverAt(uid: Int, previousPackage: String): Instant? = takenOver[uid]
+
     val resolved = mutableListOf<Int>()
     override fun resolve(uid: Int): AppMeta? {
         resolved += uid

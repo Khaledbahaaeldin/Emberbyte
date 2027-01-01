@@ -111,6 +111,9 @@ RULES = [
     # These rules run before onDanger/danger so the on-colour is checked against the final danger colour.
     # 4.55 leaves a margin so rounding differences between this script and Kotlin cannot flip a pass into a fail.
     ("danger", "surface2", 4.55), ("danger", "surface", 4.55), ("danger", "background", 4.55),
+    # warn is also used as text and as a sparkline stroke (Alerts, banners), so it must be readable on the page and cards.
+    # Like danger it runs before onWarn/warn so the on-colour is checked against the final warn colour.
+    ("warn", "surface", 4.55), ("warn", "background", 4.55),
     ("onPrimary", "primary", 4.5), ("onAccent", "accent", 4.5), ("onWarn", "warn", 4.5), ("onDanger", "danger", 4.5),
     ("primary", "background", 3.0), ("primary", "surface", 3.0),
 ]

@@ -1,5 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.plans.validationMessage
+import io.github.khaledbahaaeldin.emberbyte.R
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -67,8 +70,10 @@ import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
 import io.github.khaledbahaaeldin.emberbyte.engine.model.SpikeEvent
 import io.github.khaledbahaaeldin.emberbyte.engine.model.UsagePoint
 import io.github.khaledbahaaeldin.emberbyte.home.toByteUnits
+import io.github.khaledbahaaeldin.emberbyte.engine.plan.PlanUrgency
 import io.github.khaledbahaaeldin.emberbyte.plans.CapUnit
 import io.github.khaledbahaaeldin.emberbyte.plans.bytesOf
+import io.github.khaledbahaaeldin.emberbyte.plans.frontPlan
 import io.github.khaledbahaaeldin.emberbyte.plans.textAndUnitOf
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ForceLtr
@@ -191,6 +196,7 @@ private data class BudgetAndSpikesState(
     val plans: List<Plan>,
     val editor: BudgetEditorUi?,
     val showBudgetUndo: Boolean,
+    val frontCapBytes: Long?,
 )
 
 /** @param dates tests MUST pass a finite flow. */
@@ -246,8 +252,10 @@ class AppDetailViewModel(
             spikes.observeSpikes(includeDismissed = false),
             plans.observePlans(),
             editorAndUndo,
-        ) { statuses, spikeList, planList, (editorState, showUndo) ->
-            BudgetAndSpikesState(statuses, spikeList, planList, editorState, showUndo)
+            plans.observeActivePlanStates(),
+        ) { statuses, spikeList, planList, (editorState, showUndo), activeStates ->
+            val front = frontPlan(PlanUrgency.order(activeStates, clock.instant()))
+            BudgetAndSpikesState(statuses, spikeList, planList, editorState, showUndo, front?.effectiveCapBytes)
         }
         combine(usageAndSettings, budgetAndSpikes) { (apps, seriesAndPrevious, hoursAndSettings), bState ->
             val (series, previousTotal) = seriesAndPrevious
@@ -264,7 +272,7 @@ class AppDetailViewModel(
             val appSpikes = bState.spikes.filter { it.packageName == packageName && !it.dismissed }
                 .map { spikeRowUi(it, units, zone, locale, is24Hour()) }
             val planOptionList = bState.plans.map { PlanOptionUi(it.id, it.name) }
-            val mobileImpact = planImpact(baseState.mobileBytes, days, bState.plans.firstOrNull())
+            val mobileImpact = planImpact(baseState.mobileBytes, days, bState.frontCapBytes)
             val projection = matchedStatus?.takeIf { it.budget.period == BudgetPeriod.DAILY }?.let {
                 val now = clock.instant().atZone(zone)
                 dailyBudgetProjection(it.usedBytes, it.budget.limitBytes, now.hour * 60 + now.minute)
@@ -333,7 +341,7 @@ class AppDetailViewModel(
                 val ed = _editor.value ?: return
                 val bytes = bytesOf(ed.limitText, ed.unit, currentSettings.unitSystem)
                 if (bytes == null) {
-                    _editor.value = ed.copy(errors = mapOf("limitBytes" to "Enter a number greater than zero"))
+                    _editor.value = ed.copy(errors = mapOf("limitBytes" to UiText.res(R.string.apps_budget_error_limit)))
                     return
                 }
                 viewModelScope.launch {
@@ -354,16 +362,16 @@ class AppDetailViewModel(
                         is Outcome.Failure -> {
                             when (val error = result.error) {
                                 is EmberbyteError.Invalid -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf(error.field to error.reason))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf(error.field to validationMessage(error.reason)))
                                 }
                                 EmberbyteError.NotFound -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf("planId" to "That plan no longer exists"))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf("planId" to UiText.res(R.string.apps_budget_error_plan_gone)))
                                 }
                                 is EmberbyteError.Storage -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to error.cause))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to UiText.res(R.string.apps_budget_error_save)))
                                 }
                                 else -> {
-                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to "Could not save budget"))
+                                    _editor.value = ed.copy(saving = false, errors = mapOf("form" to UiText.res(R.string.apps_budget_error_save)))
                                 }
                             }
                         }
@@ -407,6 +415,8 @@ fun AppDetailContent(
     modifier: Modifier = Modifier,
     onOpenSettings: (() -> Unit)? = null,
     icon: ImageBitmap? = null,
+    onRestrictInSettings: (() -> Unit)? = null,
+    restrictNeedsHint: Boolean = false,
 ) = io.github.khaledbahaaeldin.emberbyte.apps.detail.AppDetailContent(
     state = state,
     onEvent = onEvent,
@@ -414,6 +424,8 @@ fun AppDetailContent(
     modifier = modifier,
     onOpenSettings = onOpenSettings,
     icon = icon,
+    onRestrictInSettings = onRestrictInSettings,
+    restrictNeedsHint = restrictNeedsHint,
 )
 
 @Composable
@@ -425,6 +437,9 @@ fun AppDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val restrict = remember(state.packageName) {
+        io.github.khaledbahaaeldin.emberbyte.sampler.DataSettingsIntent.resolve(context, state.packageName)
+    }
     val icon by produceState<ImageBitmap?>(initialValue = null, state.packageName, iconProvider) {
         value = iconProvider?.icon(state.packageName)
     }
@@ -435,6 +450,8 @@ fun AppDetailScreen(
         onOpenSettings = { openAppSettings(context, state.packageName) },
         modifier = modifier,
         icon = icon,
+        onRestrictInSettings = { io.github.khaledbahaaeldin.emberbyte.sampler.DataSettingsIntent.launch(context, restrict.intent, state.packageName) },
+        restrictNeedsHint = restrict.appInfoOnly,
     )
 }
 

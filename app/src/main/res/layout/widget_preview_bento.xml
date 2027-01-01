@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:text="@string/widget_hero_label"
             android:textSize="11sp"
-            android:textColor="#9E9E9E" />
+            android:textColor="@color/w_pv_muted" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -27,7 +27,7 @@
             android:text="@string/widget_preview_usage_1_24_gb"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/w_pv_text" />
     </LinearLayout>
 
     <LinearLayout
@@ -43,14 +43,14 @@
             android:text="@string/widget_preview_plan_pct_62"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/w_pv_text" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_preview_plan_3_8_gb_left"
             android:textSize="11sp"
-            android:textColor="#D0BCFF" />
+            android:textColor="@color/w_pv_accent" />
     </LinearLayout>
 
 </LinearLayout>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification text: live, plan alerts, budget and spike notices (L1) -->
+
+    <!-- Joiners for lists of short facts -->
+    <string name="sampler_dot_2">%1$s · %2$s</string>
+    <string name="sampler_comma_2">%1$s, %2$s</string>
+    <string name="sampler_comma_3">%1$s, %2$s, %3$s</string>
+    <string name="sampler_sentences_1">%1$s.</string>
+    <string name="sampler_sentences_2">%1$s. %2$s.</string>
+    <string name="sampler_sentences_3">%1$s. %2$s. %3$s.</string>
+    <string name="sampler_dot_3">%1$s · %2$s · %3$s</string>
+    <!-- title, details -->
+    <string name="sampler_title_then_details">%1$s. %2$s.</string>
+
+    <!-- Plan alerts -->
+    <!-- plan name -->
+    <string name="alert_title_exhausted">%1$s: all your data is used</string>
+    <!-- plan name, percent used -->
+    <string name="alert_title_threshold">%1$s: %2$d%% of your data used</string>
+    <!-- used amount, cap -->
+    <string name="alert_used_of">%1$s of %2$s used</string>
+    <string name="alert_left">%1$s left</string>
+
+    <!-- Budget and spike notices -->
+    <!-- amount used, limit, period such as "today" -->
+    <string name="budget_amounts_today">%1$s of %2$s used today</string>
+    <string name="budget_amounts_cycle">%1$s of %2$s used this cycle</string>
+    <string name="budget_amounts_month">%1$s of %2$s used this month</string>
+    <string name="budget_title_exceeded">%1$s: data budget exceeded</string>
+    <string name="budget_title_near">%1$s: nearly at its data budget</string>
+    <string name="spike_title">%1$s used a lot of data</string>
+    <!-- amount, how many times the usual -->
+    <string name="spike_text">%1$s in two hours, %2$sx its usual</string>
+    <string name="spike_spoken">%1$s: %2$s in two hours, %3$s times its usual.</string>
+
+    <!-- Live notification -->
+    <string name="live_no_connection">No connection</string>
+    <!-- value, unit -->
+    <string name="live_speed_down">↓ %1$s %2$s/s</string>
+    <string name="live_title_today">%1$s %2$s today</string>
+    <string name="live_spoken_used_today">%1$s used today</string>
+    <!-- value, spoken unit -->
+    <string name="live_spoken_speed">%1$s %2$s per second download</string>
+    <string name="live_unit_gigabytes">gigabytes</string>
+    <string name="live_unit_megabytes">megabytes</string>
+    <string name="live_unit_kilobytes">kilobytes</string>
+    <string name="live_unit_bytes">bytes</string>
+    <string name="live_chip_over">Over</string>
+</resources>

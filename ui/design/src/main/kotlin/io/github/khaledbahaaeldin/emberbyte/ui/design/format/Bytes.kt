@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.format
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -25,7 +26,7 @@ fun formatBytes(bytes: Long, units: ByteUnits): FormattedBytes {
     val (scaledInitial, initialIndex) = scaleBytes(bytes, units)
     var scaled = scaledInitial
     var index = initialIndex
-    if (index == 0) return FormattedBytes(bytes.coerceAtLeast(0L).toString(), units.labels[0])
+    if (index == 0) return FormattedBytes(localDigits(bytes.coerceAtLeast(0L).toString()), units.labels[0])
 
     var rounded = roundForDisplay(scaled)
     if (index < units.labels.lastIndex && rounded >= BigDecimal(units.base)) {
@@ -33,7 +34,7 @@ fun formatBytes(bytes: Long, units: ByteUnits): FormattedBytes {
         index++
         rounded = roundForDisplay(scaled)
     }
-    return FormattedBytes(rounded.toPlainString(), units.labels[index])
+    return FormattedBytes(localDigits(rounded.toPlainString()), units.labels[index])
 }
 
 /** Formats bar chart values: one decimal below 10 units, none otherwise. e.g. "1.2 GB", "12 GB". */
@@ -41,7 +42,7 @@ fun formatBarValue(bytes: Long, units: ByteUnits): String {
     val (scaledInitial, initialIndex) = scaleBytes(bytes, units)
     var scaled = scaledInitial
     var index = initialIndex
-    if (index == 0) return "${bytes.coerceAtLeast(0L)} ${units.labels[0]}"
+    if (index == 0) return localDigits("${bytes.coerceAtLeast(0L)} ${units.labels[0]}")
     var decimals = if (scaled < 10.0) 1 else 0
     var rounded = BigDecimal.valueOf(scaled).setScale(decimals, RoundingMode.HALF_UP)
     if (decimals == 1 && rounded.toDouble() >= 10.0) {
@@ -54,7 +55,7 @@ fun formatBarValue(bytes: Long, units: ByteUnits): String {
         decimals = if (scaled < 10.0) 1 else 0
         rounded = BigDecimal.valueOf(scaled).setScale(decimals, RoundingMode.HALF_UP)
     }
-    return "${rounded.toPlainString()} ${units.labels[index]}"
+    return localDigits("${rounded.toPlainString()} ${units.labels[index]}")
 }
 
 private fun decimalsFor(value: Double): Int = when {
@@ -75,15 +76,19 @@ private fun roundForDisplay(value: Double): BigDecimal {
     return rounded
 }
 
-fun spokenUnit(unit: String): String = when (unit) {
-    "B" -> "bytes"
-    "KB" -> "kilobytes"
-    "MB" -> "megabytes"
-    "GB" -> "gigabytes"
-    "TB" -> "terabytes"
-    "KiB" -> "kibibytes"
-    "MiB" -> "mebibytes"
-    "GiB" -> "gibibytes"
-    "TiB" -> "tebibytes"
-    else -> unit
+/** The unit as a screen reader should say it ("megabytes"); a symbol that is not a known unit is read as it is. */
+fun spokenUnit(unit: String): io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText {
+    val id = when (unit) {
+        "B" -> R.string.design_unit_bytes
+        "KB" -> R.string.design_unit_kilobytes
+        "MB" -> R.string.design_unit_megabytes
+        "GB" -> R.string.design_unit_gigabytes
+        "TB" -> R.string.design_unit_terabytes
+        "KiB" -> R.string.design_unit_kibibytes
+        "MiB" -> R.string.design_unit_mebibytes
+        "GiB" -> R.string.design_unit_gibibytes
+        "TiB" -> R.string.design_unit_tebibytes
+        else -> return io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText.raw(unit)
+    }
+    return io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText.res(id)
 }

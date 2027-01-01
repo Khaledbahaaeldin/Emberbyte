@@ -2,8 +2,16 @@ package io.github.khaledbahaaeldin.emberbyte.ui.design.format
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class BytesTest {
+    private fun spokenEn(unit: String) = spokenUnit(unit).resolve(RuntimeEnvironment.getApplication().resources)
+
     private fun d(bytes: Long) = formatBytes(bytes, ByteUnits.DECIMAL)
     private fun b(bytes: Long) = formatBytes(bytes, ByteUnits.BINARY)
 
@@ -22,9 +30,9 @@ class BytesTest {
     @Test fun binary_below_base_stays() = assertEquals(FormattedBytes("1000", "B"), b(1000))
 
     @Test fun spoken_units() {
-        assertEquals("bytes", spokenUnit("B"))
-        assertEquals("megabytes", spokenUnit("MB"))
-        assertEquals("gigabytes", spokenUnit("GB"))
-        assertEquals("gibibytes", spokenUnit("GiB"))
+        assertEquals("bytes", spokenEn("B"))
+        assertEquals("megabytes", spokenEn("MB"))
+        assertEquals("gigabytes", spokenEn("GB"))
+        assertEquals("gibibytes", spokenEn("GiB"))
     }
 }

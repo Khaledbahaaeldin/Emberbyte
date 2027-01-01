@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,17 +49,17 @@ class HomeAccessibilityTest {
     val rule = createComposeRule()
 
     private val sampleHomeState = HomeUiState(
-        heroLabel = "Today",
+        heroLabel = UiText.raw("Today"),
         heroBytes = 1_240_000_000L,
-        heroDescription = "1.24 gigabytes used today, 3.80 gigabytes left",
-        subtitle = "3.80 GB left · runs out Thu (±1 day)",
+        heroDescription = UiText.raw("1.24 gigabytes used today, 3.80 gigabytes left"),
+        subtitle = UiText.raw("3.80 GB left · runs out Thu (±1 day)"),
         throughputBps = 4_200_000L,
         liveRxBps = 3_800_000L,
         liveTxBps = 400_000L,
         network = NetworkKindUi.Wifi,
         mobileBytes = 940_000_000L,
         wifiBytes = 300_000_000L,
-        forecast = ForecastUi("Thu", "runs out (±1 day)", "Medium confidence", ForecastKind.RunsOut),
+        forecast = ForecastText("Thu", "runs out (±1 day)", "Medium confidence", ForecastKind.RunsOut),
         topApps = listOf(
             AppRowUi("com.video", "Video", 600_000_000L, 400_000_000L),
             AppRowUi("com.chat", "Chat", 100_000_000L, 0L),

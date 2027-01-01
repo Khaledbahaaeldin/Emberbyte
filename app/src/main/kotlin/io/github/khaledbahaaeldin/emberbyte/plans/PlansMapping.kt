@@ -1,19 +1,20 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
-import io.github.khaledbahaaeldin.emberbyte.common.forecastSentence
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.home.forecastToText
+import io.github.khaledbahaaeldin.emberbyte.common.remainingLabel
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.common.plainBytes
-import io.github.khaledbahaaeldin.emberbyte.common.remainingText
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Forecast
 import io.github.khaledbahaaeldin.emberbyte.engine.model.PlanState
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Rollover
 import io.github.khaledbahaaeldin.emberbyte.engine.plan.percentUsed
-import io.github.khaledbahaaeldin.emberbyte.home.forecastToUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BudgetStateUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanStatusKind
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -24,19 +25,23 @@ internal fun planCardUi(
     state: PlanState,
     forecast: Forecast?,
     addOns: List<AddOn>,
-    simLabel: String?,
+    simLabel: UiText?,
     units: ByteUnits,
     now: Instant,
     zone: ZoneId,
     locale: Locale,
     weekBars: List<Float> = emptyList(),
+    labelOf: (String) -> String = { it },
 ): PlanCardUi {
+    val scoped = state.plan.isScoped()
     val percent = state.percentUsed()
-    val cycleLength = Duration.between(state.window.start, state.window.end).toDays().toInt().coerceAtLeast(1)
-    val dayOfCycle = (cycleLength - state.daysLeft).coerceIn(1, cycleLength)
+    // Calendar days: a cycle that spans a clock change is 29 days 23 hours long but still 30 days.
+    val cycleLength = ChronoUnit.DAYS.between(state.window.start.atZone(zone).toLocalDate(), state.window.end.atZone(zone).toLocalDate())
+        .toInt().coerceAtLeast(1)
+    val dayOfCycle = dayOfCycle(cycleLength, state.daysLeft)
     val timeFraction = (dayOfCycle.toFloat() / cycleLength.toFloat()).coerceIn(0f, 1f)
     val dateFormatter = DateTimeFormatter.ofPattern("d MMM", locale)
-    val renewsDateText = dateFormatter.format(state.window.end.atZone(zone))
+    val renewsDateText = localDigits(dateFormatter.format(state.window.end.atZone(zone)))
 
     val statusKind = when {
         state.isDormant -> PlanStatusKind.Upcoming
@@ -45,22 +50,18 @@ internal fun planCardUi(
         else -> PlanStatusKind.OnTrack
     }
 
-    val runOutDateText = forecast?.runOutExpected?.let { dateFormatter.format(it.atZone(zone)) }
+    val runOutDateText = forecast?.runOutExpected?.let { localDigits(dateFormatter.format(it.atZone(zone))) }
     val earlyDays = forecast?.runOutExpected?.let {
         ChronoUnit.DAYS.between(it.atZone(zone).toLocalDate(), state.window.end.atZone(zone).toLocalDate()).toInt().coerceAtLeast(0)
     } ?: 0
-    val earlyDaysText = when {
-        earlyDays == 1 -> "1 day early"
-        earlyDays > 1 -> "$earlyDays days early"
-        else -> null
-    }
+    val earlyDaysText = if (earlyDays >= 1) UiText.plural(R.plurals.plans_days_early, earlyDays, earlyDays) else null
     val allowancePerDay = dailyAllowance(state.remainingBytes, state.daysLeft)?.let {
-        "You can use ${plainBytes(it, units)} a day"
+        UiText.res(R.string.plans_allowance_per_day, plainBytes(it, units))
     }
     val rolloverText = when (val r = state.plan.rollover) {
         Rollover.None -> null
-        Rollover.Full -> "Full rollover"
-        is Rollover.Capped -> "Rollover up to ${plainBytes(r.maxBytes, units)}"
+        Rollover.Full -> UiText.res(R.string.plans_rollover_full)
+        is Rollover.Capped -> UiText.res(R.string.plans_rollover_capped, plainBytes(r.maxBytes, units))
     }
 
     return PlanCardUi(
@@ -73,24 +74,25 @@ internal fun planCardUi(
             percent >= 80 -> BudgetStateUi.Warning
             else -> BudgetStateUi.Ok
         },
-        percentText = "$percent%",
-        usedText = "${plainBytes(state.usedBytes, units)} of ${plainBytes(state.effectiveCapBytes, units)}",
-        remainingText = remainingText(state.remainingBytes, units),
-        daysLeftText = when (state.daysLeft) {
-            0 -> "Renews today"
-            1 -> "1 day left"
-            else -> "${state.daysLeft} days left"
+        percentText = localDigits("$percent%"),
+        usedText = UiText.res(R.string.plans_used_of, plainBytes(state.usedBytes, units), plainBytes(state.effectiveCapBytes, units)),
+        remainingText = remainingLabel(state.remainingBytes, units),
+        daysLeftText = if (state.daysLeft == 0) {
+            UiText.res(R.string.plans_renews_today)
+        } else {
+            UiText.plural(R.plurals.plans_days_left, state.daysLeft, state.daysLeft)
         },
-        forecastText = forecast?.let { forecastSentence(forecastToUi(it, now, zone, locale, state.remainingBytes)) },
+        forecastText = forecast?.let { forecastToText(it, now, zone, locale, state.remainingBytes).sentence },
         isEstimated = state.isApproximate,
         chips = addOns.filter { it.validFrom < state.window.end && it.validUntil > state.window.start }
             .map { "${it.label} +${plainBytes(it.bytes, units)}" },
         isDormant = state.isDormant,
         startsAtText = state.startsAt?.let {
-            "Starts ${dateFormatter.format(it.atZone(zone))}"
+            UiText.res(R.string.plans_starts_on, localDigits(dateFormatter.format(it.atZone(zone))))
         },
+        startsAtDateText = state.startsAt?.let { localDigits(dateFormatter.format(it.atZone(zone))) },
         enteredNote = state.enteredBytes?.let {
-            "Includes ${plainBytes(it, units)} you entered"
+            UiText.res(R.string.plans_entered_note, plainBytes(it, units))
         },
         pinned = state.plan.pinned,
         allowancePerDayText = allowancePerDay,
@@ -101,8 +103,13 @@ internal fun planCardUi(
         statusKind = statusKind,
         runOutDateText = runOutDateText,
         earlyDaysText = earlyDaysText,
-        renewsText = "Renews $renewsDateText",
+        renewsText = UiText.res(R.string.plans_renews_on, renewsDateText),
         capText = plainBytes(state.effectiveCapBytes, units),
+        usedAmountText = plainBytes(state.usedBytes, units),
         rolloverText = rolloverText,
+        scopeChips = if (scoped) scopeChips(state.plan, labelOf, locale) else emptyList(),
+        scopeApproximate = scoped && state.isApproximate,
+        // Nothing has been measured per app yet: say so instead of a confident zero.
+        scopeNoData = scoped && state.isApproximate && state.usedBytes == 0L,
     )
 }

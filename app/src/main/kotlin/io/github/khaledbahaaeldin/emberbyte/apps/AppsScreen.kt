@@ -1,5 +1,12 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.sampler.DataSettingsIntent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalContext
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,12 +60,7 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.linkText
 import io.github.khaledbahaaeldin.emberbyte.ui.design.tiles.PermissionPrompt
 import io.github.khaledbahaaeldin.emberbyte.ui.design.tiles.staggerEntrance
 
-private val USAGE_ACCESS_PROMPT = PermissionPromptUi(
-    id = "usage_access",
-    title = "Allow usage access",
-    body = "Per-app numbers need usage access. Totals keep working without it.",
-    actionLabel = "Open settings",
-)
+private const val USAGE_ACCESS_PROMPT_ID = "usage_access"
 
 /** The Apps page entrance plays once per app start, not every time the tab is opened. */
 internal object AppsEntranceGate {
@@ -95,8 +97,13 @@ fun AppsScreen(
             }
         }
     }
+    val context = LocalContext.current
+    // The page a tap opens is the same kind for every package, so asking once about our own is enough for the hint.
+    val restrictNeedsHint = remember(context) { DataSettingsIntent.resolve(context, context.packageName).appInfoOnly }
     AppsContent(
         state = state,
+        onRestrict = { DataSettingsIntent.launch(context, DataSettingsIntent.forPackage(context, it), it) },
+        restrictNeedsHint = restrictNeedsHint,
         onEvent = viewModel::onEvent,
         onOpenApp = onOpenApp,
         onPromptAction = onPromptAction,
@@ -114,6 +121,8 @@ internal fun AppsContent(
     onPromptAction: (String) -> Unit,
     modifier: Modifier = Modifier,
     icons: (String) -> ImageBitmap? = { null },
+    onRestrict: (String) -> Unit = {},
+    restrictNeedsHint: Boolean = false,
 ) {
     val palette = LocalEmberbytePalette.current
     val motion = rememberEmberbyteMotion()
@@ -137,10 +146,10 @@ internal fun AppsContent(
     val filters = activeFilters(state.network, state.sort, state.showSystemApps)
 
     EmberbyteScreenScaffold(
-        title = "Apps",
+        title = stringResource(R.string.apps_title),
         titleContent = {
             Text(
-                text = "Apps",
+                text = stringResource(R.string.apps_title),
                 style = EmberbyteType.grotesk(AppsType.Title, 700).copy(letterSpacing = (-0.02).em),
                 color = palette.text,
                 modifier = Modifier.semantics { heading() },
@@ -149,7 +158,7 @@ internal fun AppsContent(
         actions = {
             if (state.loaded && (hasApps || !searching)) {
                 Text(
-                    text = if (state.appCount == 1) "1 app" else "${state.appCount} apps",
+                    text = pluralStringResource(R.plurals.apps_count, state.appCount, state.appCount),
                     style = EmberbyteType.grotesk(AppsType.Pill, 700),
                     color = palette.linkText,
                     modifier = Modifier
@@ -174,7 +183,7 @@ internal fun AppsContent(
                         .padding(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()),
                     contentAlignment = Alignment.Center,
                 ) {
-                    LoadingState(label = "Loading apps")
+                    LoadingState(label = stringResource(R.string.apps_loading))
                 }
             } else {
                 LazyColumn(
@@ -230,8 +239,13 @@ internal fun AppsContent(
                     if (state.needsUsageAccess) {
                         item(key = "usage_prompt") {
                             PermissionPrompt(
-                                USAGE_ACCESS_PROMPT,
-                                onAction = { onPromptAction(USAGE_ACCESS_PROMPT.id) },
+                                PermissionPromptUi(
+                                    id = USAGE_ACCESS_PROMPT_ID,
+                                    title = stringResource(R.string.apps_usage_access_title),
+                                    body = stringResource(R.string.apps_usage_access_body),
+                                    actionLabel = stringResource(R.string.apps_usage_access_action),
+                                ),
+                                onAction = { onPromptAction(USAGE_ACCESS_PROMPT_ID) },
                                 modifier = emberbyteAnimateItem(motion),
                             )
                         }
@@ -243,7 +257,7 @@ internal fun AppsContent(
                                 total = state.totalBytes,
                                 wifi = state.wifiBytes,
                                 mobile = state.mobileBytes,
-                                periodLabel = periodLabel(state.range),
+                                periodLabel = periodLabel(state.range).asString(),
                                 units = state.units,
                                 modifier = emberbyteAnimateItem(motion).staggerEntrance(2, playEntrance),
                             )
@@ -251,15 +265,19 @@ internal fun AppsContent(
 
                         if (state.featured != null) {
                             item(key = "featured") {
-                                FeaturedAppCard(
-                                    app = state.featured,
-                                    totalBytes = state.totalBytes,
-                                    units = state.units,
-                                    icon = icons(state.featured.packageName),
-                                    onClick = { onOpenApp(state.featured.packageName) },
-                                    network = state.network,
-                                    modifier = emberbyteAnimateItem(motion).staggerEntrance(3, playEntrance),
-                                )
+                                Column(emberbyteAnimateItem(motion).staggerEntrance(3, playEntrance)) {
+                                    FeaturedAppCard(
+                                        app = state.featured,
+                                        totalBytes = state.totalBytes,
+                                        units = state.units,
+                                        icon = icons(state.featured.packageName),
+                                        onClick = { onOpenApp(state.featured.packageName) },
+                                        network = state.network,
+                                    )
+                                    if (state.featured.packageName in state.overBudget) {
+                                        RestrictStrip(state.featured.packageName, restrictNeedsHint, { onRestrict(state.featured.packageName) })
+                                    }
+                                }
                             }
                         }
 
@@ -269,13 +287,13 @@ internal fun AppsContent(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    "All apps",
+                                    stringResource(R.string.apps_all_apps),
                                     style = EmberbyteType.grotesk(AppsType.ListHeader, 700),
                                     color = palette.text,
                                     modifier = Modifier.semantics { heading() },
                                 )
                                 Text(
-                                    sortLabel(state.sort),
+                                    sortLabel(state.sort).asString(),
                                     style = EmberbyteType.grotesk(AppsType.ListHeader, 600),
                                     color = palette.muted,
                                     modifier = Modifier.testTag("apps_sort_label"),
@@ -285,16 +303,20 @@ internal fun AppsContent(
 
                         val first = (state.featured ?: state.apps.firstOrNull())?.let { networkAmount(it, state.network) } ?: 0L
                         items(state.apps, key = { it.packageName }) { app ->
-                            AppsListRow(
-                                app = app,
-                                firstAmount = first,
-                                totalBytes = state.totalBytes,
-                                network = state.network,
-                                units = state.units,
-                                icon = icons(app.packageName),
-                                onClick = { onOpenApp(app.packageName) },
-                                modifier = emberbyteAnimateItem(motion),
-                            )
+                            Column(emberbyteAnimateItem(motion)) {
+                                AppsListRow(
+                                    app = app,
+                                    firstAmount = first,
+                                    totalBytes = state.totalBytes,
+                                    network = state.network,
+                                    units = state.units,
+                                    icon = icons(app.packageName),
+                                    onClick = { onOpenApp(app.packageName) },
+                                )
+                                if (app.packageName in state.overBudget) {
+                                    RestrictStrip(app.packageName, restrictNeedsHint, { onRestrict(app.packageName) })
+                                }
+                            }
                         }
                     } else {
                         item(key = "empty_state") {
@@ -308,31 +330,31 @@ internal fun AppsContent(
                                         val displayQuery = state.query.ifBlank { lastQuery ?: "" }.trim()
                                         EmptyState(
                                             icon = Icons.Rounded.Search,
-                                            title = "No apps match",
-                                            body = "No apps match \"$displayQuery\".",
+                                            title = stringResource(R.string.apps_empty_search_title),
+                                            body = stringResource(R.string.apps_empty_search_body, displayQuery),
                                             action = {
                                                 TextButton(
                                                     onClick = { onEvent(AppsEvent.SetQuery("")) },
                                                     modifier = Modifier.sizeIn(minHeight = 48.dp),
-                                                ) { Text("Clear search", color = palette.linkText) }
+                                                ) { Text(stringResource(R.string.apps_clear_search), color = palette.linkText) }
                                             },
                                         )
                                     }
                                     1 -> EmptyState(
                                         icon = Icons.Rounded.Apps,
-                                        title = "Nothing to show",
-                                        body = "Nothing to show for these filters.",
+                                        title = stringResource(R.string.apps_empty_filters_title),
+                                        body = stringResource(R.string.apps_empty_filters_body),
                                         action = {
                                             TextButton(
                                                 onClick = { onEvent(AppsEvent.ResetFilters) },
                                                 modifier = Modifier.sizeIn(minHeight = 48.dp),
-                                            ) { Text("Reset filters", color = palette.linkText) }
+                                            ) { Text(stringResource(R.string.apps_reset_filters), color = palette.linkText) }
                                         },
                                     )
                                     else -> EmptyState(
                                         icon = Icons.Rounded.Apps,
-                                        title = "No app data yet",
-                                        body = "Per-app numbers appear within about 5 minutes once usage access is allowed.",
+                                        title = stringResource(R.string.apps_empty_data_title),
+                                        body = stringResource(R.string.apps_empty_data_body),
                                     )
                                 }
                             }

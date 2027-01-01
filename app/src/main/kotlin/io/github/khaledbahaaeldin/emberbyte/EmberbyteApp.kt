@@ -163,7 +163,7 @@ private fun AppScaffold(graph: AppGraph, startOnboarding: Boolean, hapticsEnable
         visibility.show()
     }
     val selected = Destination.fromRoute(route)
-    val items = remember { Destination.entries.map { it.toNavBarItem() } }
+    val items = Destination.entries.map { it.toNavBarItem() }
     val motion = MaterialTheme.motionScheme
     val reduceMotion = LocalReduceMotion.current
     val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
@@ -307,6 +307,7 @@ private fun AppScaffold(graph: AppGraph, startOnboarding: Boolean, hapticsEnable
             composable(
                 Routes.HISTORY_PATTERN,
                 arguments = listOf(navArgument("day") { type = NavType.IntType; defaultValue = -1 }),
+                deepLinks = listOf(navDeepLink { uriPattern = DeepLinkPatterns.HISTORY }),
                 // The reveal below is the transition; the standard slide would fight it.
                 enterTransition = { EnterTransition.None },
                 exitTransition = { ExitTransition.None },

@@ -12,10 +12,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun DormantBadge(
-    text: String = "Dormant",
+    text: String = stringResource(R.string.design_dormant),
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalEmberbytePalette.current

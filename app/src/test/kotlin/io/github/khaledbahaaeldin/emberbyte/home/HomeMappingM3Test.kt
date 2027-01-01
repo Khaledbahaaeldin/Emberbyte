@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import io.github.khaledbahaaeldin.emberbyte.common.forecastSentence
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Confidence
@@ -23,6 +28,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class HomeMappingM3Test {
     private val now = Instant.parse("2026-10-10T12:00:00Z")
     private fun forecast(early: String? = null, exp: String? = null, late: String? = null) =
@@ -67,10 +74,10 @@ class HomeMappingM3Test {
             null,
         )
         val gap24 = latestGap(coverage, Instant.parse("2026-10-10T15:57:00Z"), ZoneOffset.UTC, is24Hour = true, locale = Locale.US)
-        assertEquals("Not measured 15:41–15:47 because the app was stopped", gap24?.message)
+        assertEquals("Not measured 15:41–15:47 because the app was stopped", gap24?.message.enOrNull())
 
         val gap12 = latestGap(coverage, Instant.parse("2026-10-10T15:57:00Z"), ZoneOffset.UTC, is24Hour = false, locale = Locale.US)
-        assertEquals("Not measured 3:41 PM–3:47 PM because the app was stopped", gap12?.message)
+        assertEquals("Not measured 3:41 PM–3:47 PM because the app was stopped", gap12?.message.enOrNull())
     }
 
     @Test fun the_home_subtitle_uses_the_same_sentences() {
@@ -103,7 +110,7 @@ class HomeMappingM3Test {
             zone = ZoneOffset.UTC,
             locale = Locale.ENGLISH,
         )
-        assertEquals("3.80 GB left · won't run out this cycle", safeUi.subtitle)
+        assertEquals("3.80 GB left · won't run out this cycle", safeUi.subtitle.enOrNull())
 
         val outPlanState = safePlanState.copy(
             usedBytes = 10_000_000_000L,
@@ -123,7 +130,7 @@ class HomeMappingM3Test {
             zone = ZoneOffset.UTC,
             locale = Locale.ENGLISH,
         )
-        assertEquals("No data left", outUi.subtitle)
+        assertEquals("No data left", outUi.subtitle.enOrNull())
     }
 
     @Test fun run_out_latest_null_says_could_be_later() {
@@ -177,7 +184,7 @@ class HomeMappingM3Test {
             zone = ZoneOffset.UTC,
             locale = Locale.ENGLISH,
         )
-        assertTrue(safeUi.heroDescription.endsWith(", 3.80 gigabytes left"))
+        assertTrue(safeUi.heroDescription.en().endsWith(", 3.80 gigabytes left"))
 
         val outPlanState = safePlanState.copy(
             usedBytes = 10_000_000_000L,
@@ -197,6 +204,6 @@ class HomeMappingM3Test {
             zone = ZoneOffset.UTC,
             locale = Locale.ENGLISH,
         )
-        assertEquals("1.24 gigabytes used today, no data left", outUi.heroDescription)
+        assertEquals("1.24 gigabytes used today, no data left", outUi.heroDescription.en())
     }
 }

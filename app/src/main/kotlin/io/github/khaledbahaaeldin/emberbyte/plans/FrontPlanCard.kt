@@ -2,6 +2,8 @@
 
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +55,7 @@ import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.ui.design.controls.ConnectedButtonGroup
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ForceLtr
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.plan.ScopeLine
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanStatusKind
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.EmberbyteAnimatedVisibility
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.pressMorph
@@ -70,7 +73,7 @@ fun FrontPlanCard(
     model: PlanCardUi,
     expandedDetails: Boolean,
     whatIfExtraGb: Int,
-    whatIfSentence: String?,
+    whatIfSentence: UiText?,
     onOpenPlan: () -> Unit,
     onPinToggle: () -> Unit,
     onDelete: () -> Unit,
@@ -104,7 +107,7 @@ fun FrontPlanCard(
         PlanStatusKind.RunsOutEarly -> {
             val date = model.runOutDateText ?: ""
             val early = model.earlyDaysText
-            if (early != null) stringResource(R.string.plan_status_runs_out_early, date, early)
+            if (early != null) stringResource(R.string.plan_status_runs_out_early, date, early.asString())
             else stringResource(R.string.plan_status_runs_out_date, date)
         }
         else -> stringResource(R.string.plan_status_will_last)
@@ -112,7 +115,7 @@ fun FrontPlanCard(
 
     val pinLabel = stringResource(if (model.pinned) R.string.plan_menu_unpin else R.string.plan_menu_pin_front)
     val deleteLabel = stringResource(R.string.plan_menu_delete)
-    val cardDescription = "${model.name} ${model.capText}, ${model.remainingText} of ${model.capText}, $statusLabel"
+    val cardDescription = stringResource(R.string.plans_front_card_description, model.name, model.capText, model.remainingText.asString(), statusLabel)
 
     val barProgress = remember { Animatable(if (reduceMotion) 1f else 0f) }
     LaunchedEffect(reduceMotion, model.id) {
@@ -152,7 +155,7 @@ fun FrontPlanCard(
                         text = model.name,
                         style = MaterialTheme.typography.titleLargeEmphasized,
                         color = palette.text,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
@@ -163,7 +166,7 @@ fun FrontPlanCard(
                             modifier = Modifier.padding(horizontal = 6.dp),
                         ) {
                             Text(
-                                text = sim,
+                                text = sim.asString(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.muted,
                                 maxLines = 1,
@@ -218,6 +221,7 @@ fun FrontPlanCard(
                         )
                     }
                 }
+                ScopeLine(model)
             }
 
             // Ring + remaining number + status pill
@@ -239,17 +243,20 @@ fun FrontPlanCard(
                 ) {
                     ForceLtr {
                         Text(
-                            text = model.remainingText,
+                            text = model.remainingText.asString(),
                             style = MaterialTheme.typography.displaySmallEmphasized.copy(fontWeight = FontWeight.Bold),
                             color = palette.text,
                         )
                     }
-                    ForceLtr {
-                        Text(
-                            text = model.usedText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = palette.muted,
-                        )
+                    // With no per-app data yet "0 B of X" would be a confident zero; the scope line says so instead.
+                    if (!model.scopeNoData) {
+                        ForceLtr {
+                            Text(
+                                text = model.usedText.asString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = palette.muted,
+                            )
+                        }
                     }
                     Surface(
                         shape = MaterialTheme.shapes.small,
@@ -342,11 +349,12 @@ fun FrontPlanCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                FactChip(model.daysLeftText)
-                if (model.renewsText.isNotEmpty()) {
-                    FactChip(model.renewsText)
+                FactChip(model.daysLeftText.asString())
+                val renews = model.renewsText.asString()
+                if (renews.isNotEmpty()) {
+                    FactChip(renews)
                 }
-                model.allowancePerDayText?.let { FactChip(it) }
+                model.allowancePerDayText?.let { FactChip(it.asString()) }
             }
 
             // Action row: Details and what if | Edit
@@ -390,7 +398,7 @@ fun FrontPlanCard(
                         ) {
                             ForceLtr {
                                 Text(
-                                    text = whatIfSentence,
+                                    text = whatIfSentence.asString(),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = palette.text,
                                     modifier = Modifier.padding(12.dp),
@@ -402,7 +410,7 @@ fun FrontPlanCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        model.rolloverText?.let { FactChip(it) }
+                        model.rolloverText?.let { FactChip(it.asString()) }
                         model.chips.forEach { FactChip(it) }
                     }
                 }

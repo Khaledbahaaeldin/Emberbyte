@@ -40,13 +40,17 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ForceLtr
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.AppRowUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.AppShape
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.shapeFor
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
+@Composable
 private fun spoken(bytes: Long, units: ByteUnits): String {
     val f = formatBytes(bytes, units)
-    return "${f.value} ${spokenUnit(f.unit)}"
+    return "${f.value} ${spokenUnit(f.unit).asString()}"
 }
 
 @Composable
@@ -61,6 +65,7 @@ fun AppRow(
     val total = formatBytes(model.totalBytes, units)
     val mobileShare = if (model.totalBytes > 0) model.mobileBytes.toFloat() / model.totalBytes else 0f
     val interactionSource = remember { MutableInteractionSource() }
+    val splitDescription = stringResource(R.string.design_spoken_mobile_wifi, spoken(model.mobileBytes, units), spoken(model.wifiBytes, units))
     Row(
         modifier = modifier
             .testTag("app_row")
@@ -73,7 +78,7 @@ fun AppRow(
                 onClick = onClick,
             )
             .semantics {
-                stateDescription = "Mobile ${spoken(model.mobileBytes, units)}, Wi-Fi ${spoken(model.wifiBytes, units)}"
+                stateDescription = splitDescription
             }
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -113,11 +118,11 @@ fun AppRow(
     wifiBytes: Long,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    units: ByteUnits = ByteUnits.DECIMAL,
+    units: ByteUnits,
 ) {
     val palette = LocalEmberbytePalette.current
     val total = formatBytes(bytes, units)
-    val rowDescription = "$label, ${total.value} ${spokenUnit(total.unit)}, Mobile ${spoken(mobileBytes, units)}, Wi-Fi ${spoken(wifiBytes, units)}"
+    val rowDescription = stringResource(R.string.design_row_spoken_mobile_wifi, label, total.value, spokenUnit(total.unit).asString(), spoken(mobileBytes, units), spoken(wifiBytes, units))
     val interactionSource = remember { MutableInteractionSource() }
 
     Row(
@@ -175,8 +180,8 @@ fun AppRow(
                     NetworkBar(
                         mobileBytes = mobileBytes,
                         wifiBytes = wifiBytes,
-                        mobileColor = palette.primary,
-                        wifiColor = palette.accent,
+                        mobileColor = palette.accent,
+                        wifiColor = palette.primary,
                         height = 6.dp,
                         units = units,
                     )

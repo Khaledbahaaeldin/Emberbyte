@@ -1,6 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.data.plan
 
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CoverageGap
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CycleWindow
 import io.github.khaledbahaaeldin.emberbyte.engine.model.DateRange
@@ -65,7 +66,8 @@ internal object PlanStateAssembler {
         val to = today.plusDays(1).atStartOfDay(zone).toInstant()
         val filter = UsageFilter(NetworkKind.MOBILE, plan.subscriptionId)
         val points = SeriesBuilder.build(DateRange(from, to), Granularity.DAY, zone, rows.minutes, rows.hourly, filter)
-        if (rules.isEmpty()) {
+        val scoped = PlanCalculator.isScoped(plan)
+        if (rules.isEmpty() && !scoped) {
             return points.map { DayUsage(it.start.atZone(zone).toLocalDate(), it.mobileBytes, 0L) }
                 .dropWhile { it.mobileBytes == 0L }
         }
@@ -75,8 +77,12 @@ internal object PlanStateAssembler {
             val dayEnd = point.start.atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant()
             val dayWindow = CycleWindow(dayStart, dayEnd)
             val slicesOfThatDay = historySlices.filter { it.end > dayStart && it.start < dayEnd }
-            val free = PlanCalculator.freeBytes(plan, slicesOfThatDay, rules, dayWindow)
-            val netMobile = maxOf(0L, point.mobileBytes - free)
+            // A scoped plan counts only its apps and hours, so the day's total says nothing about it; the engine measures it.
+            val netMobile = if (scoped) {
+                PlanCalculator.usedBytes(plan, slicesOfThatDay, rules, dayWindow)
+            } else {
+                maxOf(0L, point.mobileBytes - PlanCalculator.freeBytes(plan, slicesOfThatDay, rules, dayWindow))
+            }
             DayUsage(point.start.atZone(zone).toLocalDate(), netMobile, 0L)
         }.dropWhile { it.mobileBytes == 0L }
     }
@@ -88,8 +94,8 @@ internal object PlanStateAssembler {
         val filter = UsageFilter(NetworkKind.MOBILE, plan.subscriptionId)
         val hours = SeriesBuilder.build(DateRange(start, end), Granularity.HOUR, zoneOf(plan), rows.minutes, rows.hourly, filter)
         val total = hours.filter { it.mobileBytes > 0L }.map { UsageSlice(it.start, it.start.plusSeconds(3_600), null, it.mobileBytes) }
-        if (rules.none { it.packageName != null }) return total
-        // Per-app slices are the 2-hour window rows (the platform's resolution); only package-scoped free rules use them.
+        if (plan.scope.mode == AppScopeMode.ALL && rules.none { it.packageName != null }) return total
+        // Per-app slices are the 2-hour window rows (the platform's resolution); only an ONLY/EXCEPT scope and package-scoped free rules use them.
         val packageByUid = rows.meta.associate { it.uid to it.packageName }
         val perApp = rows.hourly
             .filter { it.network == NetworkKind.MOBILE && (plan.subscriptionId == null || it.subscriptionId == plan.subscriptionId) }
@@ -120,6 +126,9 @@ internal object PlanStateAssembler {
             val earliest = listOfNotNull(rows.minutes.minOfOrNull { it.minuteStart }, rows.hourly.minOfOrNull { it.hourStart }).minOrNull()
             earliest != null && earliest > window.start.plusSeconds(SeriesBuilder.WINDOW_SECONDS)
         }
-        return otherSim || gap || unknownSimForBoundPlan || startsBeforeFirstMeasurement
+        // A package in the scope with no app_meta row cannot be matched to any usage row, so EXCEPT would overcount and ONLY undercount.
+        val knownPackages = rows.meta.mapTo(HashSet()) { it.packageName }
+        val unattributedScope = plan.scope.mode != AppScopeMode.ALL && plan.scope.packages.any { it !in knownPackages }
+        return otherSim || gap || unknownSimForBoundPlan || startsBeforeFirstMeasurement || unattributedScope
     }
 }

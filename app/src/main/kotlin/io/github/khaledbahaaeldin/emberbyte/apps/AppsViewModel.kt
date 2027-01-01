@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetState
+import io.github.khaledbahaaeldin.emberbyte.data.BudgetRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.khaledbahaaeldin.emberbyte.data.PermissionRepository
@@ -60,6 +62,8 @@ data class AppsUiState(
     /** The newest undismissed spike, shown as a banner above the list. */
     val spike: SpikeTileUi? = null,
     val loaded: Boolean = false,
+    /** Packages whose data budget is exceeded right now; their rows offer to restrict them. */
+    val overBudget: Set<String> = emptySet(),
 ) {
     val isLoading: Boolean get() = !loaded
 
@@ -166,6 +170,7 @@ class AppsViewModel(
     dates: Flow<LocalDate> = DayClock(clock).dates(),
     private val spikes: SpikeRepository? = null,
     private val labelOf: (String) -> String = { it },
+    budgets: BudgetRepository? = null,
 ) : ViewModel() {
     private val selection = MutableStateFlow(Selection())
     private val query = MutableStateFlow("")
@@ -188,6 +193,14 @@ class AppsViewModel(
         list.filter { !it.dismissed }.maxWithOrNull(compareBy<SpikeEvent> { it.detectedAt }.thenBy { it.id })
     }
 
+    // "uid:" entries are system buckets with no settings page of their own.
+    private val overBudget: Flow<Set<String>> = (budgets?.observeStatuses() ?: emptyFlow())
+        .map { list ->
+            list.filter { it.budget.enabled && it.state == BudgetState.EXCEEDED && !it.budget.packageName.startsWith("uid:") }
+                .map { it.budget.packageName }.toSet()
+        }
+        .onStart { emit(emptySet()) }
+
     val uiState: StateFlow<AppsUiState> =
         combine(
             combine(apps, selection, query, settings.observe(), permissions.observe()) { list, sel, text, s, perm ->
@@ -203,8 +216,9 @@ class AppsViewModel(
                 )
             },
             newestSpike,
-        ) { base, spike ->
-            base.copy(spike = spike?.let { spikeTile(it, labelOf(it.packageName), base.units) })
+            overBudget,
+        ) { base, spike, over ->
+            base.copy(spike = spike?.let { spikeTile(it, labelOf(it.packageName), base.units) }, overBudget = over)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppsUiState())
 
     fun onEvent(event: AppsEvent) {

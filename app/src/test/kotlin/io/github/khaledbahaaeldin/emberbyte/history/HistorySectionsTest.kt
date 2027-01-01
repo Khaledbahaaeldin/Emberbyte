@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasScrollAction
@@ -7,6 +8,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity
@@ -84,7 +86,7 @@ class HistorySectionsTest {
 
     @Test
     fun the_sentence_states_the_weekend_lift_the_hour_and_the_mobile_share() {
-        val sentence = historySentence(rows, hours, mobileShare = 0.18f)!!
+        val sentence = historySentence(rows, hours, mobileShare = 0.18f)!!.en()
         assertTrue(sentence, sentence.startsWith("You use 50% more data on weekends."))
         assertTrue(sentence, sentence.contains("evening, around 7 PM"))
         assertTrue(sentence, sentence.endsWith("18% of it is mobile."))
@@ -106,6 +108,35 @@ class HistorySectionsTest {
         rule.onNodeWithTag("history_selected_split", useUnmergedTree = true).assertExists()
         rule.onNodeWithTag("history_selected_app_com.video", useUnmergedTree = true).assertExists()
         rule.onNodeWithTag("history_selected_app_com.maps", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun an_empty_period_shows_no_percentage_and_no_split_bar() {
+        val empty = state().copy(
+            points = points.dropLast(1) + UsagePoint(points.last().start, 0L, 0L),
+            selectedApps = emptyList(),
+        )
+        show(empty)
+        scrollTo("history_selected_card")
+        assertEquals("No data", text("history_selected_nodata"))
+        rule.onNodeWithTag("history_selected_split", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("history_selected_versus", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithText("Mobile 0 B · 100%").assertDoesNotExist()
+        rule.onNodeWithText("Wi-Fi 0 B · 0%").assertDoesNotExist()
+    }
+
+    @Test
+    fun a_period_with_only_wifi_shows_a_wifi_only_split_and_text() {
+        val wifiOnly = state().copy(
+            points = points.dropLast(1) + UsagePoint(points.last().start, 0L, 1_000_000_000L),
+            selectedApps = emptyList(),
+        )
+        show(wifiOnly)
+        scrollTo("history_selected_card")
+        rule.onNodeWithTag("history_selected_split", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("Wi-Fi 1.00 GB · 100%").assertExists()
+        rule.onNodeWithText("Mobile 0 B · 0%").assertExists()
+        rule.onNodeWithTag("history_selected_nodata", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

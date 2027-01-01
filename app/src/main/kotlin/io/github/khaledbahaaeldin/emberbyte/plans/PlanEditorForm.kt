@@ -1,6 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FirstCycle
 import io.github.khaledbahaaeldin.emberbyte.plans.flow.FirstCycleChoice
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
@@ -53,9 +56,15 @@ data class PlanEditorForm(
     val enteredAmount: String = "",
     val enteredUnit: CapUnit = CapUnit.GB,
     val pinned: Boolean = false,
+    /** Edited in the Advanced section; also carried from the stored plan so saving never resets it to ALL. */
+    val scope: AppScope = AppScope(),
+    val countedHours: CountedHours? = null,
 )
 
-data class SimOptionUi(val subscriptionId: Int?, val label: String)
+data class SimOptionUi(val subscriptionId: Int?, val label: UiText)
+
+/** A SIM option whose name is already final text (tests and previews). */
+fun SimOptionUi(subscriptionId: Int?, label: String): SimOptionUi = SimOptionUi(subscriptionId, UiText.raw(label))
 
 data class AppChoiceUi(val packageName: String, val label: String)
 
@@ -68,7 +77,7 @@ data class PlanEditorUiState(
     val sims: List<SimOptionUi> = emptyList(),
     val availableApps: List<AppChoiceUi> = emptyList(),
     val needsPhonePermission: Boolean = false,
-    val errors: Map<String, String> = emptyMap(),
+    val errors: Map<String, UiText> = emptyMap(),
     val preview: PlanCardUi? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
@@ -104,6 +113,12 @@ sealed interface PlanEditorEvent {
     data class RemoveFreeRule(val index: Int) : PlanEditorEvent
     data class ToggleThreshold(val percent: Int) : PlanEditorEvent
     data class SetPinned(val pinned: Boolean) : PlanEditorEvent
+    data class SetScopeMode(val mode: io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode) : PlanEditorEvent
+    data class ToggleScopePackage(val packageName: String) : PlanEditorEvent
+    data class SetCountedHoursEnabled(val enabled: Boolean) : PlanEditorEvent
+    data class ToggleCountedDay(val day: DayOfWeek) : PlanEditorEvent
+    data class SetCountedStart(val time: LocalTime) : PlanEditorEvent
+    data class SetCountedEnd(val time: LocalTime) : PlanEditorEvent
     data object ConfirmPinReplacement : PlanEditorEvent
     data object DismissPinReplacement : PlanEditorEvent
     data object Save : PlanEditorEvent

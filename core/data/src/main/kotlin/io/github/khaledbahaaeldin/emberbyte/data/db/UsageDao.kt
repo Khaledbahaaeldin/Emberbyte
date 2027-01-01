@@ -66,6 +66,19 @@ abstract class UsageDao {
     abstract suspend fun oldestHourStart(uids: Set<Int>): Long?
 
     // ---- app_meta ----
+    @Query("UPDATE usage_hourly SET uid = :newUid WHERE uid = :uid AND hourStart < :before")
+    abstract suspend fun moveHourly(uid: Int, before: Long, newUid: Int): Int
+
+    @Query("SELECT MIN(uid) FROM (SELECT uid FROM usage_hourly UNION SELECT uid FROM app_meta)")
+    abstract suspend fun lowestUid(): Int?
+
+    /** Retired ids start below -1000, clear of the platform's own negative ids (removed apps, tethering). */
+    @Transaction
+    open suspend fun retireHistory(uid: Int, before: Long, previous: AppMetaEntity) {
+        val retired = minOf(lowestUid() ?: 0, -1000) - 1
+        if (moveHourly(uid, before, retired) > 0) upsertAppMeta(listOf(previous.copy(uid = retired)))
+    }
+
     @Query("SELECT * FROM app_meta")
     abstract suspend fun appMeta(): List<AppMetaEntity>
 

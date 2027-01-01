@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -27,10 +28,14 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
@@ -104,11 +109,36 @@ class HomeLayoutTest {
         rule.onNode(hasText("Today") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
             .assertIsDisplayed()
 
-        state = state.copy(isToday = false, heroLabel = "Wednesday")
+        state = state.copy(isToday = false, heroLabel = UiText.raw("Wednesday"))
         rule.waitForIdle()
         rule.onNode(hasText("Wednesday") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
             .assertIsDisplayed()
         rule.onNodeWithText("Today").assertDoesNotExist()
+    }
+
+    @Test
+    fun the_selected_plan_chip_is_not_under_the_top_fade_at_rest() {
+        show(HomeUiState(planChips = listOf(
+            io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanChipUi(1L, "Main SIM", true),
+            io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanChipUi(2L, "Work SIM", false),
+        )))
+        rule.waitForIdle()
+        val scrim = rule.onNodeWithTag(SCREEN_SCAFFOLD_SCRIM).getUnclippedBoundsInRoot()
+        val chip = rule.onNodeWithText("Main SIM").getUnclippedBoundsInRoot()
+        assertTrue("chip top ${chip.top} is inside the fade that ends at ${scrim.bottom}", chip.top >= scrim.bottom)
+    }
+
+    @Test
+    fun the_last_home_item_ends_above_the_floating_bar() {
+        show(HomeUiState(hasPlan = true, network = io.github.khaledbahaaeldin.emberbyte.ui.design.model.NetworkKindUi.Wifi, wifiBytes = 5L))
+        rule.waitForIdle()
+        val list = rule.onNode(hasScrollAction())
+        repeat(6) { list.performTouchInput { swipeUp() } }
+        rule.waitForIdle()
+        val root = rule.onRoot().getUnclippedBoundsInRoot()
+        val lowest = list.onChildren().fetchSemanticsNodes().maxOf { it.boundsInRoot.bottom }
+        val barTop = with(androidx.compose.ui.unit.Density(rule.density.density)) { root.bottom.toPx() - (64.dp + 12.dp).toPx() }
+        assertTrue("last item bottom $lowest is under the bar that starts at $barTop", lowest <= barTop)
     }
 
     @Test
@@ -183,7 +213,7 @@ class HomeLayoutTest {
     @Test
     @Config(qualifiers = "w360dp-h3000dp")
     fun forecast_has_its_own_full_width_row_above_the_pair() {
-        val forecast = ForecastUi(
+        val forecast = ForecastText(
             headline = "Runs out Sat 22 Nov", detail = "At this pace", confidence = "Medium confidence",
             kind = ForecastKind.RunsOut,
         )
@@ -227,9 +257,9 @@ class HomeLayoutTest {
     fun hero_number_is_one_node_reading_used_and_left() {
         val state = HomeUiState(
             heroBytes = 1_380_000_000L,
-            heroDescription = "1.38 gigabytes used today, 12.4 gigabytes left",
+            heroDescription = UiText.raw("1.38 gigabytes used today, 12.4 gigabytes left"),
             hasPlan = true,
-            planLine = "12.4 GB left of 20 GB",
+            planLine = UiText.raw("12.4 GB left of 20 GB"),
         )
         show(state)
 
@@ -244,7 +274,7 @@ class HomeLayoutTest {
         val state = HomeUiState(
             hasPlan = false,
             heroBytes = 500_000_000L,
-            heroDescription = "500 megabytes used today",
+            heroDescription = UiText.raw("500 megabytes used today"),
         )
         show(state, onSetUpPlan = { setUpClicked = true })
 
@@ -261,7 +291,7 @@ class HomeLayoutTest {
     @Test
     @Config(qualifiers = "w360dp-h3000dp")
     fun setup_card_sits_under_the_hero_above_the_tiles() {
-        show(HomeUiState(hasPlan = false, heroBytes = 500_000_000L, heroDescription = "500 megabytes used today"))
+        show(HomeUiState(hasPlan = false, heroBytes = 500_000_000L, heroDescription = UiText.raw("500 megabytes used today")))
         val hero = rule.onNodeWithTag("hero_section").getBoundsInRoot()
         val card = rule.onNodeWithTag("plan_setup_card").getBoundsInRoot()
         val live = rule.onNodeWithTag("live_bento_tile").getBoundsInRoot()
@@ -282,7 +312,7 @@ class HomeLayoutTest {
                 )
             ),
             heroBytes = 1_380_000_000L,
-            heroDescription = "1.38 gigabytes used today, 12.4 gigabytes left",
+            heroDescription = UiText.raw("1.38 gigabytes used today, 12.4 gigabytes left"),
         )
         show(state)
 
@@ -301,7 +331,7 @@ class HomeLayoutTest {
             isEstimated = true,
             hasPlan = true,
             heroBytes = 1_000_000_000L,
-            heroDescription = "1.00 gigabytes used today",
+            heroDescription = UiText.raw("1.00 gigabytes used today"),
         )
         show(state)
 
@@ -312,7 +342,7 @@ class HomeLayoutTest {
     @Config(qualifiers = "w360dp-h3000dp")
     fun forecast_tile_shows_the_run_out_date_when_projected_over_the_cap() {
         val state = HomeUiState(
-            forecast = ForecastUi(
+            forecast = ForecastText(
                 headline = "Thu 24 Oct",
                 detail = "runs out (±1 day)",
                 confidence = "Medium confidence",
@@ -352,9 +382,9 @@ class HomeLayoutTest {
     fun font_scale_2_shrinks_the_hero_number_without_clipping() {
         val state = HomeUiState(
             heroBytes = 1_380_000_000L,
-            heroDescription = "1.38 gigabytes used today, 12.4 gigabytes left",
+            heroDescription = UiText.raw("1.38 gigabytes used today, 12.4 gigabytes left"),
             hasPlan = true,
-            planLine = "12.4 GB left of 20 GB",
+            planLine = UiText.raw("12.4 GB left of 20 GB"),
         )
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 2.0f)) {
@@ -389,9 +419,9 @@ class HomeLayoutTest {
     fun rtl_mirrors_and_keeps_the_number_with_its_unit() {
         val state = HomeUiState(
             heroBytes = 1_380_000_000L,
-            heroDescription = "1.38 gigabytes used today, 12.4 gigabytes left",
+            heroDescription = UiText.raw("1.38 gigabytes used today, 12.4 gigabytes left"),
             hasPlan = true,
-            planLine = "12.4 GB left of 20 GB",
+            planLine = UiText.raw("12.4 GB left of 20 GB"),
         )
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -422,7 +452,7 @@ class HomeLayoutTest {
     fun reduce_motion_does_not_animate_the_hero_number() {
         val state = HomeUiState(
             heroBytes = 1_380_000_000L,
-            heroDescription = "1.38 gigabytes used today",
+            heroDescription = UiText.raw("1.38 gigabytes used today"),
         )
         rule.setContent {
             CompositionLocalProvider(LocalReduceMotion provides true) {
@@ -448,7 +478,7 @@ class HomeLayoutTest {
         val state = HomeUiState(
             isLoading = true,
             heroBytes = 0L,
-            heroDescription = "",
+            heroDescription = UiText.raw(""),
         )
         show(state)
 
@@ -526,7 +556,7 @@ class HomeLayoutTest {
     @Test
     @Config(qualifiers = "w411dp-h800dp")
     fun home_forecast_exit_never_crushes_the_live_tile() {
-        val sampleForecast = ForecastUi(
+        val sampleForecast = ForecastText(
             headline = "3 days left",
             detail = "On pace to finish under",
             confidence = "High",
@@ -567,7 +597,7 @@ class HomeLayoutTest {
     @Test
     @Config(qualifiers = "w411dp-h800dp")
     fun home_bento_row_and_hero_snap_under_reduced_motion() {
-        val sampleForecast = ForecastUi(
+        val sampleForecast = ForecastText(
             headline = "3 days left",
             detail = "On pace to finish under",
             confidence = "High",
@@ -614,6 +644,8 @@ class HomeLayoutTest {
     }
 
     @Test
+    // Taller than the default screen: the 12 dp the scrim keeps clear moved this row past the default edge.
+    @Config(qualifiers = "w360dp-h900dp")
     fun home_loading_crossfade_snaps_under_reduced_motion() {
         var state by mutableStateOf(HomeUiState(isLoading = true))
         rule.mainClock.autoAdvance = false
@@ -638,7 +670,7 @@ class HomeLayoutTest {
         rule.onNodeWithTag("home_loading_indicator").assertIsDisplayed()
 
         // Snaps out of loading within 2 frames (32ms)
-        state = state.copy(isLoading = false, heroBytes = 1_000_000_000L, heroDescription = "1 GB used today")
+        state = state.copy(isLoading = false, heroBytes = 1_000_000_000L, heroDescription = UiText.raw("1 GB used today"))
         rule.waitForIdle()
         repeat(2) {
             rule.mainClock.advanceTimeByFrame()
@@ -651,7 +683,7 @@ class HomeLayoutTest {
     @Test
     @Config(qualifiers = "w360dp-h3000dp")
     fun font_scale_2_full_sections_no_clip() {
-        val sampleForecast = ForecastUi(
+        val sampleForecast = ForecastText(
             headline = "3 days left",
             detail = "On pace to finish under",
             confidence = "High",
@@ -660,7 +692,7 @@ class HomeLayoutTest {
         val state = HomeUiState(
             usage = sampleUsageCard(),
             heroBytes = 200_000_000_000L,
-            heroDescription = "200 gigabytes used today",
+            heroDescription = UiText.raw("200 gigabytes used today"),
             mobileBytes = 100_000_000_000L,
             wifiBytes = 100_000_000_000L,
             forecast = sampleForecast,

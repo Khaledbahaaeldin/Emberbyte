@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
 import io.github.khaledbahaaeldin.emberbyte.engine.model.PlanState
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanStatusKind
@@ -14,6 +16,8 @@ data class PlansSummary(
     val totalRemainingBytes: Long,
     val activeCount: Int,
     val nextRenewal: Instant?,
+    /** True when two active plans can count the same data, so the remaining figures must not be added up. */
+    val overlapping: Boolean = false,
 )
 
 data class PlansInsight(
@@ -38,6 +42,10 @@ data class LabelSlot(
     val xFraction: Float,
     val row: Int,
 )
+
+/** daysLeft counts today, so the day we are on is the cycle length minus daysLeft, plus one. */
+internal fun dayOfCycle(cycleLength: Int, daysLeft: Int): Int =
+    (cycleLength - daysLeft + 1).coerceIn(1, cycleLength)
 
 internal fun dailyAllowance(remainingBytes: Long, daysLeft: Int): Long? {
     if (daysLeft <= 0 || remainingBytes <= 0L) return null
@@ -69,6 +77,7 @@ internal fun summarize(states: List<PlanState>, now: Instant, zone: ZoneId): Pla
         totalRemainingBytes = totalRemaining,
         activeCount = active.size,
         nextRenewal = nextRenewal,
+        overlapping = active.indices.any { i -> (i + 1 until active.size).any { j -> scopesOverlap(active[i].plan, active[j].plan) } },
     )
 }
 
@@ -89,7 +98,8 @@ internal fun renewalEvents(states: List<PlanState>, now: Instant, zone: ZoneId):
     val events = mutableListOf(
         RenewalEvent(
             planId = null,
-            label = "Today",
+            // The timeline shows its own "Today" text for this event; only plan events carry a name.
+            label = "",
             date = today,
             daysFromToday = 0,
             isToday = true,
@@ -150,12 +160,13 @@ internal fun frontPlan(plans: List<PlanState>): PlanState? {
 internal fun pinOnly(id: Long, plans: List<Plan>): List<Pair<Long, Boolean>> =
     plans.map { it.id to (it.id == id) }
 
-internal fun withExtraCap(state: PlanState, extraBytes: Long): PlanStatusKind {
+internal fun withExtraCap(state: PlanState, extraBytes: Long, zone: ZoneId = ZoneId.systemDefault()): PlanStatusKind {
     if (state.isDormant) return PlanStatusKind.Upcoming
     val newCap = (state.effectiveCapBytes + extraBytes.coerceAtLeast(0L)).coerceAtLeast(0L)
     if (newCap <= 0L || state.usedBytes >= newCap) return PlanStatusKind.OverCap
-    val totalDays = Duration.between(state.window.start, state.window.end).toDays().toInt().coerceAtLeast(1)
-    val elapsedDays = (totalDays - state.daysLeft).coerceAtLeast(1)
+    val totalDays = java.time.temporal.ChronoUnit.DAYS.between(state.window.start.atZone(zone).toLocalDate(), state.window.end.atZone(zone).toLocalDate())
+        .toInt().coerceAtLeast(1)
+    val elapsedDays = dayOfCycle(totalDays, state.daysLeft)
     val projectedAtEnd = ((state.usedBytes.toDouble() / elapsedDays.toDouble()) * totalDays.toDouble()).toLong()
     return statusOf(
         used = state.usedBytes,
@@ -166,8 +177,5 @@ internal fun withExtraCap(state: PlanState, extraBytes: Long): PlanStatusKind {
     )
 }
 
-internal fun restoredNotice(count: Int): String? = when {
-    count <= 0 -> null
-    count == 1 -> "1 archived plan was restored. You can delete it if you do not need it."
-    else -> "$count archived plans were restored. You can delete the ones you do not need."
-}
+internal fun restoredNotice(count: Int): UiText? =
+    if (count <= 0) null else UiText.plural(R.plurals.plans_restored_notice, count, count)

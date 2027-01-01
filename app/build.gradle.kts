@@ -188,3 +188,7 @@ dependencies {
     debugImplementation(platform(libs.androidx.compose.bom))
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
+
+// Robolectric keeps one set of loaded ARSC assets per SDK level in the test JVM; with 1400+ tests the 512 MB default ran out
+// on the last classes (the sdk 29 and 30 widget tests).
+tasks.withType<Test>().configureEach { maxHeapSize = "2g" }

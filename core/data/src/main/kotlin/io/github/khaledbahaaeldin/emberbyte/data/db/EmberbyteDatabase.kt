@@ -20,7 +20,7 @@ import androidx.room.RoomDatabase
         BudgetStateEntity::class,
         SpikeNoticeEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class EmberbyteDatabase : RoomDatabase() {

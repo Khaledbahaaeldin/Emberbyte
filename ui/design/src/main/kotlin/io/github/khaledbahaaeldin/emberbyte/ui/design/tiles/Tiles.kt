@@ -16,6 +16,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.model.NetworkKindUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.number.MorphingNumber
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.Corner
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun SpeedTile(
@@ -28,20 +30,20 @@ fun SpeedTile(
 ) {
     val palette = LocalEmberbytePalette.current
     val networkLabel = when (network) {
-        NetworkKindUi.Wifi -> "Wi-Fi"
-        NetworkKindUi.Mobile -> "Mobile"
-        null -> "Offline"
+        NetworkKindUi.Wifi -> stringResource(R.string.design_wi_fi)
+        NetworkKindUi.Mobile -> stringResource(R.string.design_mobile)
+        null -> stringResource(R.string.design_offline)
     }
     val down = formatBytes(rxBps, units)
     val up = formatBytes(txBps, units)
     BentoTile(
-        title = "Live · $networkLabel",
+        title = stringResource(R.string.design_live_network, networkLabel),
         modifier = modifier.fillMaxHeight(),
         container = TileContainer.Standard,
         corner = corner,
     ) {
         if (network == null) {
-            Text("No connection", style = MaterialTheme.typography.headlineSmall, color = palette.text)
+            Text(stringResource(R.string.design_no_connection), style = MaterialTheme.typography.headlineSmall, color = palette.text)
         } else {
             ForceLtr {
                 MorphingNumber(
@@ -72,7 +74,7 @@ fun ForecastTile(
 ) {
     val palette = LocalEmberbytePalette.current
     BentoTile(
-        title = "Forecast",
+        title = stringResource(R.string.design_forecast),
         modifier = modifier.fillMaxHeight(),
         container = container,
         corner = corner,
@@ -94,7 +96,7 @@ fun EstimatedBadge(modifier: Modifier = Modifier) {
         contentColor = palette.onWarn,
     ) {
         Text(
-            "Estimated",
+            stringResource(R.string.design_estimated),
             style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )

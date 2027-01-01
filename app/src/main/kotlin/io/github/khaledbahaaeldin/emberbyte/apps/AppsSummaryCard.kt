@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
@@ -61,8 +63,13 @@ fun AppsSummaryCard(
     val (wifiWeight, mobileWeight) = splitWeights(wifi, mobile)
     val animatedWifi by animateFloatAsState(wifiWeight, if (reduce) snap() else motion.spatial(), label = "splitWifi")
     val animatedMobile by animateFloatAsState(mobileWeight, if (reduce) snap() else motion.spatial(), label = "splitMobile")
-    val description = "Apps used $periodLabel, apps only: ${plainBytes(total, units)}. " +
-        "Wi-Fi ${wifiText.value} ${wifiText.unit}, mobile ${mobileText.value} ${mobileText.unit}."
+    val description = stringResource(
+        R.string.apps_summary_description,
+        periodLabel,
+        plainBytes(total, units),
+        "${wifiText.value} ${wifiText.unit}",
+        "${mobileText.value} ${mobileText.unit}",
+    )
 
     Column(
         modifier = modifier
@@ -75,7 +82,7 @@ fun AppsSummaryCard(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = "Apps used $periodLabel (apps only)",
+            text = stringResource(R.string.apps_summary_title, periodLabel),
             style = EmberbyteType.grotesk(AppsType.SummaryLabel, 600),
             color = palette.muted,
             modifier = Modifier.testTag("apps_summary_label"),
@@ -87,7 +94,7 @@ fun AppsSummaryCard(
                 style = EmberbyteType.grotesk(AppsType.SummaryTotal, 700).copy(letterSpacing = (-0.02).em),
                 unitStyle = EmberbyteType.grotesk(AppsType.SummaryUnit, 600),
                 color = palette.text,
-                contentDescription = "Total ${plainBytes(total, units)}",
+                contentDescription = stringResource(R.string.apps_summary_total, plainBytes(total, units)),
                 modifier = Modifier.testTag("apps_summary_total"),
             )
         }
@@ -104,13 +111,13 @@ fun AppsSummaryCard(
         ForceLtr {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    "Wi-Fi ${wifiText.value} ${wifiText.unit}",
+                    stringResource(R.string.apps_summary_wifi, "${wifiText.value} ${wifiText.unit}"),
                     style = EmberbyteType.grotesk(AppsType.SummarySplit, 600),
                     color = palette.text,
                 )
                 Spacer(Modifier.width(0.dp))
                 Text(
-                    "Mobile ${mobileText.value} ${mobileText.unit}",
+                    stringResource(R.string.apps_summary_mobile, "${mobileText.value} ${mobileText.unit}"),
                     style = EmberbyteType.grotesk(AppsType.SummarySplit, 600),
                     color = palette.text,
                 )

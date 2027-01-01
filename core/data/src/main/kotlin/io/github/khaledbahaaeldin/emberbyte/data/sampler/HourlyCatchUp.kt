@@ -6,6 +6,7 @@ import io.github.khaledbahaaeldin.emberbyte.data.source.UsageAccess
 import io.github.khaledbahaaeldin.emberbyte.data.store.UsageStore
 import io.github.khaledbahaaeldin.emberbyte.engine.counter.CounterReading
 import io.github.khaledbahaaeldin.emberbyte.engine.model.NetworkKind
+import io.github.khaledbahaaeldin.emberbyte.engine.usage.AppMeta
 import io.github.khaledbahaaeldin.emberbyte.engine.usage.HourlyUsage
 import io.github.khaledbahaaeldin.emberbyte.engine.usage.SeriesBuilder
 import io.github.khaledbahaaeldin.emberbyte.engine.usage.dominantSubscriptionId
@@ -21,6 +22,9 @@ sealed interface CatchUpResult {
     data class Done(val hoursUpdated: Int) : CatchUpResult
     data object MissingUsageAccess : CatchUpResult
 }
+
+/** `android.os.Process.FIRST_APPLICATION_UID`: ids below it belong to the system and never change hands. */
+private const val FIRST_APP_UID = 10_000
 
 private val WINDOW: Duration = Duration.ofSeconds(SeriesBuilder.WINDOW_SECONDS)
 
@@ -54,7 +58,9 @@ class HourlyCatchUp(
             ?.let { if (it < floor) floor else it }
             ?: floor
 
-        val knownUids = store.appMeta().map { it.uid }.toHashSet()
+        val known = store.appMeta()
+        known.forEach { refreshName(it) }
+        val knownUids = known.map { it.uid }.toHashSet()
         var window = start
         var updated = 0
         while (window <= currentWindow) {
@@ -79,5 +85,21 @@ class HourlyCatchUp(
         }
         store.saveCheckpoint(CHECKPOINT_CATCHUP_HOURLY, CounterReading(currentWindow, 0L, 0L, "catchup"))
         return CatchUpResult.Done(updated)
+    }
+
+    /**
+     * A name is not fixed for the life of a uid: apps get renamed, and Android gives an uninstalled app's uid to a
+     * later install. On such a takeover the older rows keep the old name under a retired id.
+     */
+    private suspend fun refreshName(stored: AppMeta) {
+        if (stored.uid < FIRST_APP_UID) return
+        val current = appInfo.resolve(stored.uid) ?: return
+        if (current == stored) return
+        if (current.packageName != stored.packageName) {
+            // Null means the stored app still shares this uid with others: keep its name.
+            val takenOver = appInfo.takenOverAt(stored.uid, stored.packageName) ?: return
+            store.retireHistory(stored.uid, SeriesBuilder.windowStart(takenOver), stored)
+        }
+        store.upsertAppMeta(listOf(current))
     }
 }

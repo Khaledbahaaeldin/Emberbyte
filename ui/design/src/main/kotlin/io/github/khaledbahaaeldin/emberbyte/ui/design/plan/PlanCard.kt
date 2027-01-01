@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.plan
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,6 +31,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalett
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.EmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.accentText
 import io.github.khaledbahaaeldin.emberbyte.ui.design.tiles.EstimatedBadge
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -40,27 +43,34 @@ fun PlanCard(
     delayMillis: Int = 0,
 ) {
     val palette = LocalEmberbytePalette.current
-    val summary = buildString {
-        if (model.isDormant) {
-            append("${model.name}, ${model.startsAtText ?: "Starts next cycle"}")
-        } else {
-            append("${model.name}, ${model.percentText.removeSuffix("%")} percent used, ${model.remainingText}, ${model.daysLeftText}")
-            when (model.ringState) {
-                BudgetStateUi.Warning -> append(", nearly used up")
-                BudgetStateUi.Exceeded -> append(", over the cap")
-                BudgetStateUi.Ok -> Unit
-            }
-        }
-        if (model.enteredNote != null) {
-            append(", ${model.enteredNote}")
-        }
-        if (model.pinned) {
-            append(", pinned")
-        }
-        if (model.isEstimated) {
-            append(", estimated")
-        }
+    val separator = stringResource(R.string.design_list_separator)
+    val startsNextCycle = stringResource(R.string.design_starts_next_cycle)
+    val percentUsed = stringResource(R.string.design_percent_used, model.percentText.removeSuffix("%").removeSuffix("٪"))
+    val stateNote = when (model.ringState) {
+        BudgetStateUi.Warning -> stringResource(R.string.design_nearly_used_up)
+        BudgetStateUi.Exceeded -> stringResource(R.string.design_over_the_cap)
+        BudgetStateUi.Ok -> null
     }
+    val pinnedNote = stringResource(R.string.design_pinned_note)
+    val estimatedNote = stringResource(R.string.design_estimated_note)
+    val startsAtSummary = model.startsAtText?.asString() ?: startsNextCycle
+    val remainingSummary = model.remainingText.asString()
+    val daysLeftSummary = model.daysLeftText.asString()
+    val enteredSummary = model.enteredNote?.asString()
+    val summary = buildList {
+        add(model.name)
+        if (model.isDormant) {
+            add(startsAtSummary)
+        } else {
+            add(percentUsed)
+            add(remainingSummary)
+            add(daysLeftSummary)
+            stateNote?.let { add(it) }
+        }
+        enteredSummary?.let { add(it) }
+        if (model.pinned) add(pinnedNote)
+        if (model.isEstimated) add(estimatedNote)
+    }.joinToString(separator)
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = summary },
@@ -83,20 +93,21 @@ fun PlanCard(
                     if (model.pinned) {
                         Icon(
                             imageVector = Icons.Rounded.PushPin,
-                            contentDescription = "Pinned",
+                            contentDescription = stringResource(R.string.design_pinned),
                             tint = palette.primary,
                             modifier = Modifier.size(16.dp),
                         )
                     }
                 }
-                model.simLabel?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = palette.muted) }
+                model.simLabel?.let { Text(it.asString(), style = MaterialTheme.typography.labelMedium, color = palette.muted) }
                 if (!model.isDormant) {
-                    ForceLtr { Text(model.usedText, style = MaterialTheme.typography.bodyMedium, color = palette.text) }
+                    // A scoped plan with no per-app data yet has no honest figure, so it shows the scope line instead.
+                    if (!model.scopeNoData) ForceLtr { Text(model.usedText.asString(), style = MaterialTheme.typography.bodyMedium, color = palette.text) }
                     ForceLtr {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(model.remainingText, style = MaterialTheme.typography.bodyMedium, color = palette.text)
+                            Text(model.remainingText.asString(), style = MaterialTheme.typography.bodyMedium, color = palette.text)
                             Text("·", style = MaterialTheme.typography.bodyMedium, color = palette.muted)
-                            Text(model.daysLeftText, style = MaterialTheme.typography.bodyMedium, color = palette.text)
+                            Text(model.daysLeftText.asString(), style = MaterialTheme.typography.bodyMedium, color = palette.text)
                         }
                     }
                     model.forecastText?.let {
@@ -110,27 +121,28 @@ fun PlanCard(
                                 if (isExceeded) {
                                     Icon(
                                         imageVector = Icons.Rounded.Warning,
-                                        contentDescription = "Data used up",
+                                        contentDescription = stringResource(R.string.design_data_used_up),
                                         tint = palette.danger,
                                         modifier = Modifier.size(16.dp),
                                     )
                                 }
-                                Text(it, style = MaterialTheme.typography.bodyMedium, color = textColor)
+                                Text(it.asString(), style = MaterialTheme.typography.bodyMedium, color = textColor)
                             }
                         }
                     }
 
                 } else {
                     Text(
-                        text = model.startsAtText ?: "Starts next cycle",
+                        text = model.startsAtText?.asString() ?: startsNextCycle,
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.muted,
                     )
                 }
                 model.enteredNote?.let { note ->
-                    Text(note, style = MaterialTheme.typography.labelSmall, color = palette.muted)
+                    Text(note.asString(), style = MaterialTheme.typography.labelSmall, color = palette.muted)
                 }
                 if (model.isEstimated) EstimatedBadge()
+                ScopeLine(model)
                 if (model.chips.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         model.chips.forEach { AssistChip(onClick = {}, label = { Text(it, maxLines = 1) }) }

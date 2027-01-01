@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_back">رجوع</string>
+    <string name="common_no_data_left">لم تتبقَّ بيانات</string>
+    <string name="common_amount_left">متبقٍ ⁨%1$s⁩</string>
+    <string name="placeholder_loading">جارٍ تحميل Emberbyte</string>
+    <string name="common_spoken_amount">⁨%1$s %2$s⁩</string>
+    <string name="common_spoken_pair">⁨%1$s⁩، ⁨%2$s⁩</string>
+</resources>

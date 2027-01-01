@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.data.backup
 
+import io.github.khaledbahaaeldin.emberbyte.data.plan.ValidationCode
 import io.github.khaledbahaaeldin.emberbyte.data.export.ExportService
 import io.github.khaledbahaaeldin.emberbyte.data.plan.PlanValidation
 import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetPeriod
@@ -29,7 +30,7 @@ class DefaultBackupService(
 
     override suspend fun createBackup(out: OutputStream, passphrase: CharArray): Outcome<Unit> = try {
         if (passphrase.size < 8) {
-            Outcome.Failure(EmberbyteError.Invalid("passphrase", "Use at least 8 characters"))
+            Outcome.Failure(EmberbyteError.Invalid("passphrase", ValidationCode.PASSPHRASE_SHORT))
         } else {
             val compressed = ByteArrayOutputStream()
             GZIPOutputStream(compressed).use { gzip ->
@@ -45,7 +46,7 @@ class DefaultBackupService(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Outcome.Failure(EmberbyteError.Storage(e.message ?: "Backup failed"))
+        Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
     } finally {
         passphrase.fill('\u0000')
     }
@@ -59,7 +60,7 @@ class DefaultBackupService(
             if (read == -1) break
             total += read
             if (total > MAX_BACKUP_BYTES) {
-                return Outcome.Failure(EmberbyteError.Invalid("file", "The file is too large"))
+                return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.FILE_TOO_LARGE))
             }
             out.write(buffer, 0, read)
         }
@@ -70,43 +71,43 @@ class DefaultBackupService(
         val gzipStream = try {
             GZIPInputStream(ByteArrayInputStream(decompressed))
         } catch (_: ZipException) {
-            throw BackupFormatException("file", "The backup is damaged")
+            throw BackupFormatException("file", ValidationCode.BACKUP_DAMAGED)
         }
 
         gzipStream.use { stream ->
             val parsed = BackupParser.parse(stream)
 
             if (parsed.contractVersion > 2) {
-                return Outcome.Failure(EmberbyteError.Invalid("file", "This backup was made by a newer version of Emberbyte. Please update Emberbyte to restore it."))
+                return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_NEWER))
             }
 
             val planIds = HashSet<Long>()
             for (p in parsed.plans) {
                 if (!planIds.add(p.plan.id)) {
-                    return Outcome.Failure(EmberbyteError.Invalid("file", "Duplicate plan id: ${p.plan.id}"))
+                    return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_PLAN))
                 }
                 if (PlanValidation.plan(p.plan) != null) {
-                    return Outcome.Failure(EmberbyteError.Invalid("file", "The backup contains an invalid plan: ${p.plan.name}"))
+                    return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_PLAN))
                 }
                 for (rule in p.alertRules) {
                     if (rule.thresholdPercent !in 1..100) {
-                        return Outcome.Failure(EmberbyteError.Invalid("file", "The backup contains an invalid alert threshold: ${rule.thresholdPercent}"))
+                        return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_PLAN))
                     }
                 }
                 for (addOn in p.addOns) {
                     if (addOn.planId != p.plan.id) {
-                        return Outcome.Failure(EmberbyteError.Invalid("file", "The backup contains an invalid add-on: planId mismatch"))
+                        return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_PLAN))
                     }
                     if (PlanValidation.addOn(addOn) != null) {
-                        return Outcome.Failure(EmberbyteError.Invalid("file", "The backup contains an invalid plan: ${p.plan.name}"))
+                        return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_PLAN))
                     }
                 }
                 for (freeRule in p.freeRules) {
                     if (freeRule.planId != p.plan.id) {
-                        return Outcome.Failure(EmberbyteError.Invalid("file", "The backup contains an invalid free rule: planId mismatch"))
+                        return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_PLAN))
                     }
                     if (PlanValidation.freeRule(freeRule) != null) {
-                        return Outcome.Failure(EmberbyteError.Invalid("file", "The backup contains an invalid plan: ${p.plan.name}"))
+                        return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_PLAN))
                     }
                 }
             }
@@ -114,13 +115,13 @@ class DefaultBackupService(
             val budgetPackages = HashSet<String>()
             for (b in parsed.budgets) {
                 if (!budgetPackages.add(b.packageName)) {
-                    return Outcome.Failure(EmberbyteError.Invalid("file", "Duplicate budget for package: ${b.packageName}"))
+                    return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_BUDGET))
                 }
                 if (b.packageName.isBlank() || b.limitBytes !in 1L..1_000_000_000_000_000L || b.warnAtPercent !in 1..99) {
-                    return Outcome.Failure(EmberbyteError.Invalid("file", "The backup contains an invalid budget: ${b.packageName}"))
+                    return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_BUDGET))
                 }
                 if (b.period == BudgetPeriod.CYCLE && b.planId != null && b.planId !in planIds) {
-                    return Outcome.Failure(EmberbyteError.Invalid("file", "The backup contains a budget referencing missing plan: ${b.planId}"))
+                    return Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_BAD_BUDGET))
                 }
             }
 
@@ -174,13 +175,13 @@ class DefaultBackupService(
     } catch (e: CancellationException) {
         throw e
     } catch (e: OutOfMemoryError) {
-        Outcome.Failure(EmberbyteError.Invalid("file", "The file is too large for this device"))
+        Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.FILE_TOO_LARGE_FOR_DEVICE))
     } catch (e: BackupFormatException) {
-        Outcome.Failure(EmberbyteError.Invalid(e.field, e.message ?: "The backup is damaged"))
+        Outcome.Failure(EmberbyteError.Invalid(e.field, e.message ?: ValidationCode.BACKUP_DAMAGED))
     } catch (e: ZipException) {
-        Outcome.Failure(EmberbyteError.Invalid("file", "The backup is damaged"))
+        Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_DAMAGED))
     } catch (e: Exception) {
-        Outcome.Failure(EmberbyteError.Storage(e.message ?: "Restore failed"))
+        Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
     } finally {
         passphrase.fill('\u0000')
     }

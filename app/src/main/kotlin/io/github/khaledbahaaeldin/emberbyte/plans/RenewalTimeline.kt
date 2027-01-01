@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -116,14 +117,14 @@ fun RenewalTimelineCard(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(
-                                text = slot.event.label,
+                                text = if (slot.event.isToday) stringResource(R.string.plans_timeline_today) else slot.event.label,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = palette.text,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = dateFormatter.format(slot.event.date),
+                                text = localDigits(dateFormatter.format(slot.event.date)),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.muted,
                                 maxLines = 1,

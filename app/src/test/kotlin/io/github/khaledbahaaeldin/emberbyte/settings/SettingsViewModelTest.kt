@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
 import android.net.Uri
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
@@ -41,6 +42,29 @@ class SettingsViewModelTest {
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()
+
+    @Test fun a_failed_storage_refresh_shows_the_error_and_no_stale_total() = runTest(dispatcher) {
+        var fail = false
+        val stats = io.github.khaledbahaaeldin.emberbyte.data.StorageStats(
+            dbFileProvider = { java.io.File("does-not-exist.db") },
+            countsProvider = {
+                if (fail) error("DB unavailable") else io.github.khaledbahaaeldin.emberbyte.data.StorageCounts(5, 6, 7, 8)
+            },
+        )
+        val vm = SettingsViewModel(FakeSettingsRepository(Settings()), storageStats = stats)
+        val job = launch { vm.hubState.collect {} }
+        // The snapshot is read on Dispatchers.IO, so wait for the state instead of idling the test scheduler.
+        vm.hubState.first { it.storage != null }
+        assertEquals(5L, vm.hubState.value.storage?.hourlyRows)
+        assertEquals(false, vm.hubState.value.storageError)
+
+        fail = true
+        vm.refreshStorage()
+        vm.hubState.first { it.storageError }
+        assertEquals(true, vm.hubState.value.storageError)
+        assertEquals("the previous snapshot must not stay next to the error", null, vm.hubState.value.storage)
+        job.cancel()
+    }
 
     @Test fun ui_state_reflects_repository_and_updates() = runTest(dispatcher) {
         val repo = FakeSettingsRepository(Settings(amoledBlack = false))
@@ -113,7 +137,7 @@ class SettingsViewModelTest {
 
         val message = vm.toggleSwitch(HubSwitchId.Speed, isDark = true)
         advanceUntilIdle()
-        assertEquals("Turn on the live notification first", message)
+        assertEquals("Turn on the live notification first", message.enOrNull())
         assertTrue(repo.observe().first().notificationShowsSpeed)
         job.cancel()
     }

@@ -2,6 +2,11 @@
 
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.EmberbyteAnimatedVisibility
+import io.github.khaledbahaaeldin.emberbyte.home.rememberRetainedWhen
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import androidx.compose.ui.res.pluralStringResource
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,6 +30,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Description
@@ -43,6 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,10 +62,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.khaledbahaaeldin.emberbyte.common.plainBytes
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
 import io.github.khaledbahaaeldin.emberbyte.data.StorageSnapshot
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
@@ -91,6 +102,11 @@ fun DataBackupScreen(
     val hubState by settingsViewModel.hubState.collectAsStateWithLifecycle()
     val dataState by dataViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    // Re-read the storage numbers whenever an operation (a restore above all) finishes.
+    LaunchedEffect(dataState.busy) {
+        if (!dataState.busy) settingsViewModel.refreshStorage()
+    }
 
     var selectedRange by rememberSaveable { mutableStateOf(ExportRange.LAST_30_DAYS) }
     var sheetMode by remember { mutableStateOf<BackupSheetMode?>(null) }
@@ -134,6 +150,7 @@ fun DataBackupScreen(
     DataBackupContent(
         settings = hubState.settings,
         storage = hubState.storage,
+        storageError = hubState.storageError,
         dataState = dataState,
         isDark = isDark,
         clock = clock,
@@ -182,6 +199,7 @@ fun DataBackupScreen(
 internal fun DataBackupContent(
     settings: Settings,
     storage: StorageSnapshot?,
+    storageError: Boolean = false,
     dataState: DataUiState,
     isDark: Boolean,
     clock: Clock,
@@ -209,10 +227,17 @@ internal fun DataBackupContent(
             other = storage?.otherRows ?: 0L,
         ),
     )
-    val totalLabel = if (totalBytes > 0L) "about ${plainBytes(totalBytes, byteUnits)}" else "0 B"
-    val sinceLabel = storage?.oldestAt?.let {
-        "Recording since ${DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(it.atZone(clock.zone))}"
-    } ?: "Stored locally on this phone"
+    val totalLabel = if (totalBytes > 0L) stringResource(R.string.data_about_size, plainBytes(totalBytes, byteUnits)) else "0 B"
+    val sinceLabel = if (storageError) {
+        stringResource(R.string.data_storage_unreadable)
+    } else {
+        storage?.oldestAt?.let {
+            stringResource(R.string.data_recording_since, localDigits(DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(it.atZone(clock.zone))))
+        } ?: stringResource(R.string.data_stored_locally)
+    }
+    val lastBackupLabel = settings.lastBackupAt?.let {
+        stringResource(R.string.data_backup_last, localDigits(DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(clock.zone))))
+    } ?: stringResource(R.string.data_backup_protect)
 
     LazyColumn(
         modifier = modifier
@@ -224,7 +249,7 @@ internal fun DataBackupContent(
     ) {
         item(key = "banner") {
             SettingsPageBanner(
-                title = "Data and backup",
+                title = stringResource(R.string.data_title),
                 subtitle = totalLabel,
                 icon = Icons.Rounded.Save,
                 tint = palette.accent,
@@ -261,10 +286,10 @@ internal fun DataBackupContent(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        LegendDot("Hourly", plainBytes(breakdown.hourlyBytes, byteUnits), palette.primary)
-                        LegendDot("Daily", plainBytes(breakdown.dailyBytes, byteUnits), palette.accent)
-                        LegendDot("Plans", plainBytes(breakdown.plansBytes, byteUnits), palette.warn)
-                        LegendDot("Other", plainBytes(breakdown.otherBytes, byteUnits), palette.muted)
+                        LegendDot(stringResource(R.string.data_legend_hourly), plainBytes(breakdown.hourlyBytes, byteUnits), palette.primary)
+                        LegendDot(stringResource(R.string.data_legend_daily), plainBytes(breakdown.dailyBytes, byteUnits), palette.accent)
+                        LegendDot(stringResource(R.string.data_legend_plans), plainBytes(breakdown.plansBytes, byteUnits), palette.warn)
+                        LegendDot(stringResource(R.string.data_legend_other), plainBytes(breakdown.otherBytes, byteUnits), palette.muted)
                     }
                 }
             }
@@ -280,10 +305,10 @@ internal fun DataBackupContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     val ranges = listOf(
-                        ExportRange.LAST_7_DAYS to "7 days",
-                        ExportRange.LAST_30_DAYS to "30 days",
-                        ExportRange.LAST_90_DAYS to "90 days",
-                        ExportRange.ALL to "All time",
+                        ExportRange.LAST_7_DAYS to pluralStringResource(R.plurals.data_range_days, 7, 7),
+                        ExportRange.LAST_30_DAYS to pluralStringResource(R.plurals.data_range_days, 30, 30),
+                        ExportRange.LAST_90_DAYS to pluralStringResource(R.plurals.data_range_days, 90, 90),
+                        ExportRange.ALL to stringResource(R.string.data_range_all),
                     )
                     ranges.forEach { (range, label) ->
                         FilterChip(
@@ -296,16 +321,16 @@ internal fun DataBackupContent(
                 }
                 SettingsUniformRow(
                     icon = Icons.Rounded.TableChart,
-                    title = "Export CSV",
-                    subtitle = "Daily and per-app usage table",
+                    title = stringResource(R.string.data_export_csv),
+                    subtitle = stringResource(R.string.data_export_csv_sub),
                     highlighted = highlightKey == "export_csv",
                     onClick = onExportCsv,
                     modifier = Modifier.testTag("export_csv_row"),
                 )
                 SettingsUniformRow(
                     icon = Icons.Rounded.Description,
-                    title = "Export JSON",
-                    subtitle = "Full history and plans",
+                    title = stringResource(R.string.data_export_json),
+                    subtitle = stringResource(R.string.data_export_json_sub),
                     highlighted = highlightKey == "export_json",
                     onClick = onExportJson,
                     modifier = Modifier.testTag("export_json_row"),
@@ -320,18 +345,16 @@ internal fun DataBackupContent(
             ) {
                 SettingsUniformRow(
                     icon = Icons.Rounded.Backup,
-                    title = "Encrypted backup",
-                    subtitle = settings.lastBackupAt?.let {
-                        "Last backed up ${DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(clock.zone))}"
-                    } ?: "Protect with a passphrase",
+                    title = stringResource(R.string.data_backup_row),
+                    subtitle = lastBackupLabel,
                     highlighted = highlightKey == "encrypted_backup",
                     onClick = onOpenBackupSheet,
                     modifier = Modifier.testTag("encrypted_backup_row"),
                 )
                 SettingsUniformRow(
                     icon = Icons.Rounded.Restore,
-                    title = "Restore backup",
-                    subtitle = "Import an encrypted Emberbyte backup file",
+                    title = stringResource(R.string.data_restore_row),
+                    subtitle = stringResource(R.string.data_restore_sub),
                     highlighted = highlightKey == "restore_backup",
                     onClick = onPickRestoreFile,
                     modifier = Modifier.testTag("restore_backup_row"),
@@ -339,13 +362,13 @@ internal fun DataBackupContent(
             }
         }
 
-        val msg = dataState.message
-        if (msg != null) {
-            item(key = "status") {
+        item(key = "status") {
+            val (msg, isError) = rememberRetainedWhen(dataState.message to dataState.isError) { it.first != null }
+            EmberbyteAnimatedVisibility(visible = dataState.message != null) {
                 Text(
-                    text = msg,
+                    text = msg?.asString().orEmpty(),
                     style = EmberbyteType.heading(SettingsType.PulseBody),
-                    color = if (dataState.isError) palette.danger else palette.primary,
+                    color = if (isError) palette.danger else palette.primary,
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }
@@ -409,9 +432,18 @@ internal fun BackupPassphraseSheetBody(
 ) {
     val palette = LocalEmberbytePalette.current
     var passphrase by remember { mutableStateOf("") }
+    var confirmation by remember { mutableStateOf("") }
+    var showPassphrase by remember { mutableStateOf(false) }
     val chars = passphrase.toCharArray()
     val strength = passphraseStrength(chars)
-    val allowed = if (mode == BackupSheetMode.Backup) backupAllowed(chars) else passphrase.isNotEmpty()
+    val isBackup = mode == BackupSheetMode.Backup
+    val mismatch = isBackup && confirmation.isNotEmpty() && passphrase != confirmation
+    val allowed = if (isBackup) backupAllowed(chars) && passphrase == confirmation else passphrase.isNotEmpty()
+    val fieldKeyboard = KeyboardOptions(
+        keyboardType = if (showPassphrase) KeyboardType.Text else KeyboardType.Password,
+        autoCorrectEnabled = false,
+    )
+    val fieldTransformation = if (showPassphrase) VisualTransformation.None else PasswordVisualTransformation()
     val byteUnits = if (unitSystem == UnitSystem.BINARY) ByteUnits.BINARY else ByteUnits.DECIMAL
 
     Column(
@@ -421,7 +453,7 @@ internal fun BackupPassphraseSheetBody(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
-            text = if (mode == BackupSheetMode.Backup) "Encrypted backup" else "Restore backup",
+            text = stringResource(if (mode == BackupSheetMode.Backup) R.string.data_backup_row else R.string.data_restore_row),
             style = EmberbyteType.title(SettingsType.PulseHeadline),
             color = palette.text,
         )
@@ -437,19 +469,47 @@ internal fun BackupPassphraseSheetBody(
         OutlinedTextField(
             value = passphrase,
             onValueChange = { passphrase = it },
-            label = { Text("Passphrase") },
-            visualTransformation = PasswordVisualTransformation(),
+            label = { Text(stringResource(R.string.dialog_passphrase_label)) },
+            visualTransformation = fieldTransformation,
+            keyboardOptions = fieldKeyboard,
             singleLine = true,
+            trailingIcon = {
+                PassphraseVisibilityToggle(
+                    shown = showPassphrase,
+                    onToggle = { showPassphrase = !showPassphrase },
+                )
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("backup_passphrase_field"),
         )
+        if (isBackup) {
+            OutlinedTextField(
+                value = confirmation,
+                onValueChange = { confirmation = it },
+                label = { Text(stringResource(R.string.dialog_passphrase_repeat_label)) },
+                visualTransformation = fieldTransformation,
+                keyboardOptions = fieldKeyboard,
+                singleLine = true,
+                isError = mismatch,
+                supportingText = {
+                    if (mismatch) {
+                        Text(stringResource(R.string.dialog_passphrase_mismatch), color = palette.danger)
+                    } else {
+                        Text(stringResource(R.string.dialog_passphrase_short), color = palette.muted)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("backup_passphrase_confirm_field"),
+            )
+        }
         if (mode == BackupSheetMode.Backup) {
             val strengthLabel = when (strength) {
-                0 -> "Too short"
-                1 -> "Okay"
-                2, 3 -> "Good"
-                else -> "Strong"
+                0 -> stringResource(R.string.data_strength_too_short)
+                1 -> stringResource(R.string.data_strength_okay)
+                2, 3 -> stringResource(R.string.data_strength_good)
+                else -> stringResource(R.string.data_strength_strong)
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
@@ -494,7 +554,7 @@ internal fun BackupPassphraseSheetBody(
                 .testTag("backup_sheet_confirm"),
         ) {
             Text(
-                text = if (mode == BackupSheetMode.Backup) "Save backup" else "Restore",
+                text = stringResource(if (mode == BackupSheetMode.Backup) R.string.data_sheet_save else R.string.data_sheet_restore),
                 style = EmberbyteType.heading(SettingsType.RowTitle),
             )
         }

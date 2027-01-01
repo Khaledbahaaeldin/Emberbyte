@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Plans: cards, what-if, SIM names, editor messages and the plan flow (L1) -->
+
+    <!-- Plan card facts -->
+    <plurals name="plans_days_early">
+        <item quantity="one">%1$d day early</item>
+        <item quantity="other">%1$d days early</item>
+    </plurals>
+    <!-- %1$s an amount such as "1.20 GB" -->
+    <string name="plans_allowance_per_day">You can use %1$s a day</string>
+    <string name="plans_rollover_full">Full rollover</string>
+    <string name="plans_rollover_capped">Rollover up to %1$s</string>
+    <!-- used amount, plan cap -->
+    <string name="plans_used_of">%1$s of %2$s</string>
+    <string name="plans_renews_today">Renews today</string>
+    <plurals name="plans_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <!-- %1$s a date such as "5 Dec" -->
+    <string name="plans_starts_on">Starts %1$s</string>
+    <string name="plans_entered_note">Includes %1$s you entered</string>
+    <string name="plans_renews_on">Renews %1$s</string>
+    <!-- plan name, cap, amount left, status -->
+    <string name="plans_front_card_description">%1$s %2$s, %3$s of %2$s, %4$s</string>
+
+    <!-- SIM names: slot number, carrier name -->
+    <string name="plans_sim_none">Not tied to a SIM</string>
+    <string name="plans_sim_default">Default data SIM</string>
+    <string name="plans_sim_numbered">SIM %1$d · %2$s</string>
+    <string name="plans_sim_missing">SIM (not found)</string>
+
+    <!-- What-if -->
+    <string name="plans_whatif_lasts">Will last the cycle</string>
+    <string name="plans_whatif_lasts_lower">will last the cycle</string>
+    <!-- now sentence, extra GB, outcome sentence -->
+    <string name="plans_whatif_result">Now: %1$s. With +%2$d GB: %3$s.</string>
+    <!-- now sentence, extra GB, outcome sentence, daily allowance amount -->
+    <string name="plans_whatif_result_allowance">Now: %1$s. With +%2$d GB: %3$s, and you could use %4$s a day.</string>
+    <string name="plans_whatif_not_enough_data">Not enough data yet</string>
+
+    <!-- Summary line above the plans list: amount left, plan count, next renewal date -->
+    <plurals name="plans_summary_left_renewal">
+        <item quantity="one">%1$s left across %2$d plan. Next renewal %3$s.</item>
+        <item quantity="other">%1$s left across %2$d plans. Next renewal %3$s.</item>
+    </plurals>
+    <plurals name="plans_summary_left">
+        <item quantity="one">%1$s left across %2$d plan.</item>
+        <item quantity="other">%1$s left across %2$d plans.</item>
+    </plurals>
+    <plurals name="plans_restored_notice">
+        <item quantity="one">1 archived plan was restored. You can delete it if you do not need it.</item>
+        <item quantity="other">%1$d archived plans were restored. You can delete the ones you do not need.</item>
+    </plurals>
+    <string name="plans_timeline_today">Today</string>
+
+    <!-- Plan editor messages -->
+    <string name="plans_editor_error_positive">Enter a number greater than zero</string>
+    <string name="plans_editor_error_number">Enter a number</string>
+    <string name="plans_editor_save_failed">Could not save. Try again.</string>
+    <string name="plans_editor_delete_failed">Could not delete. Try again.</string>
+
+    <!-- Plan flow -->
+    <string name="plan_flow_day_of_month">%1$s of the month</string>
+    <string name="plan_flow_day_of_month_selected">%1$s of the month, selected</string>
+    <!-- amount, unit name -->
+    <string name="plan_flow_review_entered_used">%1$s %2$s already used</string>
+    <!-- the option text -->
+    <string name="plan_flow_option_selected">%1$s, selected</string>
+</resources>

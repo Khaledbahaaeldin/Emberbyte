@@ -20,6 +20,12 @@ class DeepLinkTargetTest {
     }
 
     @Test
+    fun parse_history() {
+        assertEquals(DeepLinkTarget.History, DeepLinkTarget.parse("emberbyte://history".toUri()))
+        assertNull(DeepLinkTarget.parse("emberbyte://history/3".toUri()))
+    }
+
+    @Test
     fun parse_settings() {
         assertEquals(DeepLinkTarget.Settings, DeepLinkTarget.parse("emberbyte://settings".toUri()))
     }

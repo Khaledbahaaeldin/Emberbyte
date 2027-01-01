@@ -1,6 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.common
 
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.engine.model.UsagePoint
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBarValue
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
@@ -11,9 +13,9 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /** "1.24 gigabytes" - for screen readers. */
-internal fun spokenBytes(bytes: Long, units: ByteUnits): String {
+internal fun spokenBytes(bytes: Long, units: ByteUnits): UiText {
     val f = formatBytes(bytes, units)
-    return "${f.value} ${spokenUnit(f.unit)}"
+    return UiText.res(R.string.common_spoken_amount, f.value, spokenUnit(f.unit))
 }
 
 /** "1.24 GB". */
@@ -27,9 +29,9 @@ internal fun weekdayBars(points: List<UsagePoint>, units: ByteUnits, zone: ZoneI
     points.map { point ->
         val day = point.start.atZone(zone).dayOfWeek
         BarUi(
-            label = day.getDisplayName(TextStyle.SHORT, locale),
+            label = UiText.raw(day.getDisplayName(TextStyle.SHORT, locale)),
             bytes = point.totalBytes,
-            description = "${day.getDisplayName(TextStyle.FULL, locale)}, ${spokenBytes(point.totalBytes, units)}",
+            description = UiText.res(R.string.common_spoken_pair, day.getDisplayName(TextStyle.FULL, locale), spokenBytes(point.totalBytes, units)),
             valueText = formatBarValue(point.totalBytes, units),
         )
     }

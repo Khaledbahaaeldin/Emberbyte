@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.forecast.ForecastEngine
 import io.github.khaledbahaaeldin.emberbyte.engine.model.DayUsage
@@ -30,7 +31,7 @@ internal fun previewFor(
     unitSystem: UnitSystem = UnitSystem.DECIMAL,
     locale: Locale = Locale.ENGLISH,
     previousCycleUnusedBytes: Long = 0L,
-    simLabel: String? = null,
+    simLabel: UiText? = null,
 ): PlanPreview? {
     val domain = form.toDomain(planId = 0L, zone = zone, system = unitSystem, archived = false)
     if (domain !is FormResult.Ok) return null

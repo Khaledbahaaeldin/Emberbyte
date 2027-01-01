@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,25 +54,30 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.usage.DayUsage
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import java.util.Locale
 import kotlin.math.roundToInt
 
 /** One sentence from the numbers (weekend lift, busiest hour, mobile share); hidden with under 14 days of data. */
-internal fun historySentence(rows: List<DayUsage>, hourTotals: LongArray, mobileShare: Float): String? {
+internal fun historySentence(rows: List<DayUsage>, hourTotals: LongArray, mobileShare: Float): UiText? {
     val lift = weekendLift(rows) ?: return null
     val peak = hourTotals.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0L }?.index ?: return null
     val part = when (peak) {
-        in 0..5 -> "night"
-        in 6..11 -> "morning"
-        in 12..17 -> "afternoon"
-        else -> "evening"
+        in 0..5 -> UiText.res(R.string.history_part_night)
+        in 6..11 -> UiText.res(R.string.history_part_morning)
+        in 12..17 -> UiText.res(R.string.history_part_afternoon)
+        else -> UiText.res(R.string.history_part_evening)
     }
     val weekend = when {
-        lift >= 0.03f -> "You use ${(lift * 100).roundToInt()}% more data on weekends."
-        lift <= -0.03f -> "You use ${(-lift * 100).roundToInt()}% less data on weekends."
-        else -> "You use about the same data on weekends and weekdays."
+        lift >= 0.03f -> UiText.res(R.string.history_weekend_more, (lift * 100).roundToInt())
+        lift <= -0.03f -> UiText.res(R.string.history_weekend_less, (-lift * 100).roundToInt())
+        else -> UiText.res(R.string.history_weekend_same)
     }
-    return "$weekend Most flows in the $part, around ${hourLabel(peak)}, and ${(mobileShare * 100).roundToInt()}% of it is mobile."
+    return UiText.res(R.string.history_sentence, weekend, part, hourLabel(peak), (mobileShare * 100).roundToInt())
 }
 
 /** The four tiles: daily average, Wi-Fi share, heaviest app and active days. */
@@ -89,15 +95,25 @@ internal fun HistoryTiles(state: HistoryUiState, modifier: Modifier = Modifier) 
     val wifiAmount = formatBytes(wifi, state.units)
     val totalAmount = formatBytes(total, state.units)
     val tiles = listOf(
-        HistoryTile("Daily average", "${avg.value} ${avg.unit}", "last ${windowDays.size} days", Corner.TopStart, "history_tile_average"),
-        HistoryTile("Wi-Fi share", "$wifiPercent%", "${wifiAmount.value} ${wifiAmount.unit} of ${totalAmount.value} ${totalAmount.unit}", Corner.TopEnd, "history_tile_wifi"),
         HistoryTile(
-            "Heaviest app",
-            heaviest?.label ?: "None",
-            heaviest?.let { "${it.percentOfAll}% of everything" } ?: "No app data",
+            stringResource(R.string.history_tile_daily_average), "${avg.value} ${avg.unit}",
+            pluralStringResource(R.plurals.history_tile_last_days, windowDays.size, windowDays.size), Corner.TopStart, "history_tile_average",
+        ),
+        HistoryTile(
+            stringResource(R.string.history_tile_wifi_share), localDigits("$wifiPercent%"),
+            stringResource(R.string.history_tile_wifi_of, "${wifiAmount.value} ${wifiAmount.unit}", "${totalAmount.value} ${totalAmount.unit}"),
+            Corner.TopEnd, "history_tile_wifi",
+        ),
+        HistoryTile(
+            stringResource(R.string.history_tile_heaviest_app),
+            heaviest?.label ?: stringResource(R.string.history_none),
+            heaviest?.let { stringResource(R.string.history_tile_heaviest_share, it.percentOfAll) } ?: stringResource(R.string.history_tile_no_app_data),
             Corner.BottomStart, "history_tile_heaviest", container = palette.primary.copy(alpha = 0.16f),
         ),
-        HistoryTile("Active days", "$active of ${windowDays.size}", "days with data", Corner.BottomEnd, "history_tile_active"),
+        HistoryTile(
+            stringResource(R.string.history_tile_active_days), stringResource(R.string.history_tile_active_value, active, windowDays.size),
+            stringResource(R.string.history_tile_days_with_data), Corner.BottomEnd, "history_tile_active",
+        ),
     )
     val wide = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -121,13 +137,14 @@ private data class HistoryTile(
 private fun TileCard(tile: HistoryTile, modifier: Modifier) {
     val palette = LocalEmberbytePalette.current
     val shape = remember(tile.corner) { mixedCorners(large = 28.dp, small = 10.dp, smallCorner = tile.corner) }
+    val tileDescription = stringResource(R.string.history_tile_description, tile.title, tile.value, tile.sub)
     Column(
         modifier = modifier
             .heightIn(min = 112.dp)
             .clip(shape)
             .background(tile.container ?: palette.surface2)
             .padding(16.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "${tile.title}: ${tile.value}. ${tile.sub}" }
+            .semantics(mergeDescendants = true) { contentDescription = tileDescription }
             .testTag(tile.tag),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -147,6 +164,7 @@ internal fun ActivityCalendar(
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val motion = io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion()
     val palette = LocalEmberbytePalette.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val byDate = remember(rows) { rows.associateBy { it.date } }
@@ -154,7 +172,7 @@ internal fun ActivityCalendar(
     val lastMonday = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val firstMonday = lastMonday.minusWeeks(12)
     DetailCard(modifier = modifier.testTag("history_calendar"), corner = Corner.BottomStart) {
-        Text("Activity calendar, last 13 weeks", style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
+        Text(stringResource(R.string.history_calendar_title), style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
         ForceLtr {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 (0 until 13).forEach { week ->
@@ -167,13 +185,19 @@ internal fun ActivityCalendar(
                                 val day = byDate[date]
                                 val total = day?.totalBytes ?: 0L
                                 val isSelected = selected == date
-                                val label = "${date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)} ${date.dayOfMonth} ${date.month.getDisplayName(TextStyle.FULL, locale)}, ${spokenBytes(total, units)}"
+                                val label = stringResource(
+                                    R.string.history_calendar_cell,
+                                    date.dayOfWeek.getDisplayName(TextStyle.FULL, locale),
+                                    date.dayOfMonth,
+                                    date.month.getDisplayName(TextStyle.FULL, locale),
+                                    spokenBytes(total, units).asString(),
+                                )
                                 val reduceCells = io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion.current
                                 val pop = remember { androidx.compose.animation.core.Animatable(if (reduceCells || !RevealGate.enabled) 1f else 0f) }
                                 androidx.compose.runtime.LaunchedEffect(Unit) {
                                     if (pop.value < 1f) {
                                         kotlinx.coroutines.delay(20L * (week + weekday))
-                                        pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 400f))
+                                        pop.animateTo(1f, motion.fastSpatial())
                                     }
                                 }
                                 Box(
@@ -200,11 +224,11 @@ internal fun ActivityCalendar(
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            Text("Less", style = MaterialTheme.typography.labelSmall, color = palette.muted)
+            Text(stringResource(R.string.history_calendar_less), style = MaterialTheme.typography.labelSmall, color = palette.muted)
             listOf(0f, 0.33f, 0.66f, 1f).forEach {
                 Box(Modifier.padding(horizontal = 2.dp).size(12.dp).clip(MaterialTheme.shapes.extraSmall).background(palette.primary.copy(alpha = calendarIntensity((it * 100).toLong(), 100))))
             }
-            Text("More", style = MaterialTheme.typography.labelSmall, color = palette.muted)
+            Text(stringResource(R.string.history_calendar_more), style = MaterialTheme.typography.labelSmall, color = palette.muted)
         }
     }
 }
@@ -212,6 +236,7 @@ internal fun ActivityCalendar(
 /** Seven bars Monday to Sunday (average over the data), weekends in the full colour. */
 @Composable
 internal fun WeekdayPattern(rows: List<DayUsage>, units: ByteUnits, modifier: Modifier = Modifier) {
+    val motion = io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion()
     val palette = LocalEmberbytePalette.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val averages = remember(rows) { weekdayAverages(rows) }
@@ -220,16 +245,21 @@ internal fun WeekdayPattern(rows: List<DayUsage>, units: ByteUnits, modifier: Mo
     val weekendAvg = averages.drop(5).average().toLong()
     val lift = weekendLift(rows)
     DetailCard(modifier = modifier.testTag("history_weekday_card"), corner = Corner.TopEnd) {
-        Text("Weekday pattern, average over the last 12 weeks", style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
+        Text(stringResource(R.string.history_weekday_title), style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
         ForceLtr {
             Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
                 averages.forEachIndexed { index, value ->
                     val weekend = index >= 5
                     val amount = formatBytes(value, units)
                     val day = DayOfWeek.of(index + 1)
+                    val dayDescription = stringResource(
+                        R.string.history_weekday_cell,
+                        day.getDisplayName(TextStyle.FULL, locale),
+                        "${amount.value} ${amount.unit}",
+                    )
                     Column(
                         Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {
-                            contentDescription = "${day.getDisplayName(TextStyle.FULL, locale)}, average ${amount.value} ${amount.unit}"
+                            contentDescription = dayDescription
                         }.testTag("history_weekday_$index"),
                         verticalArrangement = Arrangement.Bottom,
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -240,7 +270,7 @@ internal fun WeekdayPattern(rows: List<DayUsage>, units: ByteUnits, modifier: Mo
                         androidx.compose.runtime.LaunchedEffect(Unit) {
                             if (grow.value < 1f) {
                                 kotlinx.coroutines.delay(70L * index)
-                                grow.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 300f))
+                                grow.animateTo(1f, motion.spatial())
                             }
                         }
                         Box(
@@ -254,9 +284,15 @@ internal fun WeekdayPattern(rows: List<DayUsage>, units: ByteUnits, modifier: Mo
         }
         val wd = formatBytes(weekdayAvg, units)
         val we = formatBytes(weekendAvg, units)
-        val tail = lift?.let { " ${if (it >= 0) "${(it * 100).roundToInt()}% more" else "${(-it * 100).roundToInt()}% less"}." } ?: ""
+        val weekdayAmount = "${wd.value} ${wd.unit}"
+        val weekendAmount = "${we.value} ${we.unit}"
+        val weekdaySummary = when {
+            lift == null -> stringResource(R.string.history_weekday_summary, weekdayAmount, weekendAmount)
+            lift >= 0 -> stringResource(R.string.history_weekday_summary_more, weekdayAmount, weekendAmount, (lift * 100).roundToInt())
+            else -> stringResource(R.string.history_weekday_summary_less, weekdayAmount, weekendAmount, (-lift * 100).roundToInt())
+        }
         Text(
-            "Weekdays average ${wd.value} ${wd.unit}, weekends ${we.value} ${we.unit}.$tail",
+            weekdaySummary,
             style = EmberbyteType.grotesk(HistoryType.Label, 600),
             color = palette.text,
             modifier = Modifier.testTag("history_weekday_text"),
@@ -271,9 +307,9 @@ internal fun MobileShareChart(shares: List<Float>, modifier: Modifier = Modifier
     val first = shares.firstOrNull { it > 0f } ?: 0f
     val last = shares.lastOrNull() ?: 0f
     val summary = when {
-        kotlin.math.abs(last - first) < 0.02f -> "Mobile is ${(last * 100).roundToInt()}% of your usage now, about where it started."
-        last > first -> "Mobile is ${(last * 100).roundToInt()}% of your usage now, up from ${(first * 100).roundToInt()}% at the start."
-        else -> "Mobile is ${(last * 100).roundToInt()}% of your usage now, down from ${(first * 100).roundToInt()}% at the start."
+        kotlin.math.abs(last - first) < 0.02f -> stringResource(R.string.history_mobile_same, (last * 100).roundToInt())
+        last > first -> stringResource(R.string.history_mobile_up, (last * 100).roundToInt(), (first * 100).roundToInt())
+        else -> stringResource(R.string.history_mobile_down, (last * 100).roundToInt(), (first * 100).roundToInt())
     }
     val reduceMotion = io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion.current
     val progress = remember { androidx.compose.animation.core.Animatable(if (reduceMotion || !RevealGate.enabled) 1f else 0f) }
@@ -281,7 +317,7 @@ internal fun MobileShareChart(shares: List<Float>, modifier: Modifier = Modifier
         if (progress.value < 1f) progress.animateTo(1f, androidx.compose.animation.core.tween(1400))
     }
     DetailCard(modifier = modifier.testTag("history_mobile_card"), corner = Corner.BottomEnd) {
-        Text("Mobile share over time", style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
+        Text(stringResource(R.string.history_mobile_title), style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
         ForceLtr {
             Canvas(Modifier.fillMaxWidth().height(90.dp).testTag("history_mobile_line")) {
                 if (shares.size < 2) return@Canvas
@@ -315,17 +351,25 @@ internal fun HistoryRecords(rows: List<DayUsage>, hourTotals: LongArray, units: 
     val palette = LocalEmberbytePalette.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val r = remember(rows, hourTotals.toList()) { records(rows, hourTotals) }
-    fun dayText(d: DayUsage?) = d?.let { "${it.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${it.date.dayOfMonth} ${it.date.month.getDisplayName(TextStyle.SHORT, locale)}" } ?: "None"
+    val none = stringResource(R.string.history_none)
+    fun dayText(d: DayUsage?) = d?.let { localDigits("${it.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${it.date.dayOfMonth} ${it.date.month.getDisplayName(TextStyle.SHORT, locale)}") } ?: none
     fun amountText(d: DayUsage?) = d?.let { formatBytes(it.totalBytes, units).let { f -> "${f.value} ${f.unit}" } } ?: ""
     val tiles = listOf(
-        HistoryTile("Busiest day", amountText(r.busiest), dayText(r.busiest), Corner.TopStart, "history_record_busiest"),
-        HistoryTile("Lightest day", amountText(r.lightest), dayText(r.lightest), Corner.TopEnd, "history_record_lightest"),
-        HistoryTile("Longest run under average", "${r.longestRunUnderAverage} days", "in a row", Corner.BottomStart, "history_record_run"),
-        HistoryTile("Peak hour", r.peakHour?.let { hourLabel(it) } ?: "None", "busiest hour of the day", Corner.BottomEnd, "history_record_peak", container = palette.primary.copy(alpha = 0.16f)),
+        HistoryTile(stringResource(R.string.history_record_busiest), amountText(r.busiest), dayText(r.busiest), Corner.TopStart, "history_record_busiest"),
+        HistoryTile(stringResource(R.string.history_record_lightest), amountText(r.lightest), dayText(r.lightest), Corner.TopEnd, "history_record_lightest"),
+        HistoryTile(
+            stringResource(R.string.history_record_run_title),
+            pluralStringResource(R.plurals.history_record_run_value, r.longestRunUnderAverage, r.longestRunUnderAverage),
+            stringResource(R.string.history_record_run_sub), Corner.BottomStart, "history_record_run",
+        ),
+        HistoryTile(
+            stringResource(R.string.history_record_peak_title), r.peakHour?.let { hourLabel(it) } ?: none,
+            stringResource(R.string.history_record_peak_sub), Corner.BottomEnd, "history_record_peak", container = palette.primary.copy(alpha = 0.16f),
+        ),
     )
     val wide = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Records", style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
+        Text(stringResource(R.string.history_records_title), style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
         if (wide) tiles.forEach { TileCard(it, Modifier.fillMaxWidth()) }
         else tiles.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { TileCard(it, Modifier.weight(1f)) } }
@@ -339,15 +383,16 @@ internal fun HistoryTopApps(apps: List<AppShare>, units: ByteUnits, onOpenApp: (
     val palette = LocalEmberbytePalette.current
     val first = apps.firstOrNull()?.bytes ?: 0L
     DetailCard(modifier = modifier.testTag("history_top_apps"), corner = Corner.TopStart) {
-        Text("Top apps in this period", style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
+        Text(stringResource(R.string.history_top_apps_title), style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
         apps.forEach { app ->
             val amount = formatBytes(app.bytes, units)
             val changeText = when {
-                app.change == null -> "new"
-                kotlin.math.abs(app.change) < 0.03f -> "steady"
-                app.change > 0f -> "▲ ${(app.change * 100).roundToInt()}%"
-                else -> "▼ ${(-app.change * 100).roundToInt()}%"
+                app.change == null -> stringResource(R.string.history_change_new)
+                kotlin.math.abs(app.change) < 0.03f -> stringResource(R.string.history_change_steady)
+                app.change > 0f -> stringResource(R.string.history_change_up, (app.change * 100).roundToInt())
+                else -> stringResource(R.string.history_change_down, (-app.change * 100).roundToInt())
             }
+            val rowDescription = stringResource(R.string.history_top_app_description, app.label, plainBytes(app.bytes, units), app.percentOfAll, changeText)
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -357,7 +402,7 @@ internal fun HistoryTopApps(apps: List<AppShare>, units: ByteUnits, onOpenApp: (
                     .clickable { onOpenApp(app.packageName) }
                     .padding(horizontal = 14.dp, vertical = 8.dp)
                     .semantics(mergeDescendants = true) {
-                        contentDescription = "${app.label}, ${plainBytes(app.bytes, units)}, ${app.percentOfAll}% of all data, $changeText"
+                        contentDescription = rowDescription
                     }
                     .testTag("history_top_${app.packageName}"),
                 verticalAlignment = Alignment.CenterVertically,
@@ -365,7 +410,7 @@ internal fun HistoryTopApps(apps: List<AppShare>, units: ByteUnits, onOpenApp: (
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(app.label, style = EmberbyteType.grotesk(HistoryType.Label, 700), color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${app.percentOfAll}% of all data · $changeText", style = MaterialTheme.typography.labelSmall, color = palette.muted)
+                    Text(stringResource(R.string.history_top_app_share, app.percentOfAll, changeText), style = MaterialTheme.typography.labelSmall, color = palette.muted)
                 }
                 ForceLtr { Text("${amount.value} ${amount.unit}", style = EmberbyteType.grotesk(HistoryType.Label, 700), color = palette.text) }
             }
@@ -391,17 +436,17 @@ internal fun SelectedCard(state: HistoryUiState, modifier: Modifier = Modifier) 
         HistorySelection.Default -> state.points.lastOrNull()
     }
     val unitWord = when (granularity) {
-        io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity.WEEK -> "week"
-        io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity.MONTH -> "month"
-        else -> "day"
+        io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity.WEEK -> stringResource(R.string.history_unit_week)
+        io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity.MONTH -> stringResource(R.string.history_unit_month)
+        else -> stringResource(R.string.history_unit_day)
     }
     val title = when (selection) {
-        is HistorySelection.Day -> selection.date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
-        is HistorySelection.Bucket -> state.bars.getOrNull(selection.index)?.let { it.title ?: it.label } ?: "Selected"
+        is HistorySelection.Day -> localDigits(selection.date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", locale)))
+        is HistorySelection.Bucket -> state.bars.getOrNull(selection.index)?.let { (it.title ?: it.label).asString() } ?: stringResource(R.string.history_selected)
         HistorySelection.Default -> when (granularity) {
-            io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity.WEEK -> "This week so far"
-            io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity.MONTH -> "This month so far"
-            else -> "Today so far"
+            io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity.WEEK -> stringResource(R.string.history_selected_week_so_far)
+            io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity.MONTH -> stringResource(R.string.history_selected_month_so_far)
+            else -> stringResource(R.string.history_selected_today_so_far)
         }
     }
     val days = when {
@@ -417,9 +462,9 @@ internal fun SelectedCard(state: HistoryUiState, modifier: Modifier = Modifier) 
     val total = point?.totalBytes ?: 0L
     val versus = versusAverage(total, days, dailyAverage)
     val versusText = when (versus.kind) {
-        VersusAverage.Above -> "▲ ${versus.percent}% above your daily average"
-        VersusAverage.Below -> "▼ ${versus.percent}% below your daily average"
-        else -> "near your daily average"
+        VersusAverage.Above -> stringResource(R.string.history_versus_above, versus.percent)
+        VersusAverage.Below -> stringResource(R.string.history_versus_below, versus.percent)
+        else -> stringResource(R.string.history_versus_near)
     }
     DetailCard(modifier = modifier.testTag("history_selected_card"), corner = Corner.BottomStart) {
         Text(title, style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text, modifier = Modifier.testTag("history_selected_title"))
@@ -432,23 +477,25 @@ internal fun SelectedCard(state: HistoryUiState, modifier: Modifier = Modifier) 
                 modifier = Modifier.testTag("history_selected_total"),
             )
         }
-        if (dailyAverage > 0L) {
+        val hasData = total > 0L
+        if (hasData && dailyAverage > 0L) {
             Text(versusText, style = EmberbyteType.grotesk(HistoryType.Label, 600), color = palette.text, modifier = Modifier.testTag("history_selected_versus"))
         }
-        if (point != null) {
+        if (point != null && !hasData) {
+            Text(androidx.compose.ui.res.stringResource(io.github.khaledbahaaeldin.emberbyte.R.string.history_no_data), style = MaterialTheme.typography.labelMedium, color = palette.muted, modifier = Modifier.testTag("history_selected_nodata"))
+        }
+        if (point != null && hasData) {
             val wifi = formatBytes(point.wifiBytes, state.units)
             val mobile = formatBytes(point.mobileBytes, state.units)
-            val sum = (point.wifiBytes + point.mobileBytes).coerceAtLeast(1L)
+            val sum = point.wifiBytes + point.mobileBytes
             val wifiShare = point.wifiBytes.toFloat() / sum
-            ForceLtr {
-                Row(Modifier.fillMaxWidth().height(14.dp).testTag("history_selected_split"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    if (point.wifiBytes > 0L) Box(Modifier.weight(wifiShare.coerceAtLeast(0.047f)).height(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(palette.primary))
-                    if (point.mobileBytes > 0L) Box(Modifier.weight((1f - wifiShare).coerceAtLeast(0.047f)).height(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(palette.accent))
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("Wi-Fi ${wifi.value} ${wifi.unit} · ${(wifiShare * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = palette.text)
-                    Text("Mobile ${mobile.value} ${mobile.unit} · ${((1f - wifiShare) * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = palette.text)
-                }
+            Row(Modifier.fillMaxWidth().height(14.dp).testTag("history_selected_split"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (point.wifiBytes > 0L) Box(Modifier.weight(wifiShare.coerceAtLeast(0.047f)).height(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(palette.primary))
+                if (point.mobileBytes > 0L) Box(Modifier.weight((1f - wifiShare).coerceAtLeast(0.047f)).height(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(palette.accent))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(R.string.history_selected_wifi, "${wifi.value} ${wifi.unit}", (wifiShare * 100).roundToInt()), style = MaterialTheme.typography.labelMedium, color = palette.text)
+                Text(stringResource(R.string.history_selected_mobile, "${mobile.value} ${mobile.unit}", ((1f - wifiShare) * 100).roundToInt()), style = MaterialTheme.typography.labelMedium, color = palette.text)
             }
         }
         state.selectedApps.forEach { app ->
@@ -458,7 +505,7 @@ internal fun SelectedCard(state: HistoryUiState, modifier: Modifier = Modifier) 
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("${app.label} · ${app.percentOfAll}% of this $unitWord", style = MaterialTheme.typography.bodyMedium, color = palette.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.history_selected_app_share, app.label, app.percentOfAll, unitWord), style = MaterialTheme.typography.bodyMedium, color = palette.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 ForceLtr { Text("${amount.value} ${amount.unit}", style = EmberbyteType.grotesk(HistoryType.Label, 700), color = palette.text) }
             }
         }
@@ -476,7 +523,7 @@ internal fun CyclePaceChart(pace: PlanPace, modifier: Modifier = Modifier) {
     }
     val projectionColour = if (pace.willPass) palette.warn else palette.accent
     DetailCard(modifier = modifier.testTag("history_pace_card"), corner = Corner.TopStart) {
-        Text("This cycle vs your plan", style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
+        Text(stringResource(R.string.history_pace_title), style = EmberbyteType.grotesk(HistoryType.CardTitle, 700), color = palette.text)
         ForceLtr {
             Canvas(Modifier.fillMaxWidth().height(110.dp).testTag("history_pace_chart")) {
                 val maxY = maxOf(pace.allowanceBytes, pace.projectedEndBytes, pace.usedBytes).toFloat().coerceAtLeast(1f)
@@ -505,6 +552,6 @@ internal fun CyclePaceChart(pace: PlanPace, modifier: Modifier = Modifier) {
                 drawCircle(palette.primary, 5.dp.toPx(), Offset(x(pace.dayOfCycle), y(pace.usedBytes)))
             }
         }
-        Text(pace.text, style = EmberbyteType.grotesk(HistoryType.Label, 600), color = palette.text, modifier = Modifier.testTag("history_pace_text"))
+        Text(pace.text.asString(), style = EmberbyteType.grotesk(HistoryType.Label, 600), color = palette.text, modifier = Modifier.testTag("history_pace_text"))
     }
 }

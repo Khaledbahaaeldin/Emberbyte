@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Words for the validation codes that core:data returns (see ValidationCode) -->
+    <string name="validation_name_length">Enter a name of up to 40 characters</string>
+    <string name="validation_cap_positive">Enter a cap greater than zero</string>
+    <string name="validation_day_of_month_range">Choose a day from 1 to 31</string>
+    <string name="validation_every_days_range">Choose from 1 to 366 days</string>
+    <string name="validation_amount_positive">Enter an amount greater than zero</string>
+    <string name="validation_choose_app">Choose at least one app</string>
+    <string name="validation_choose_day">Choose at least one day</string>
+    <string name="validation_start_end_differ">Start and end must differ</string>
+    <string name="validation_choose_sim">Choose a SIM from the list</string>
+    <string name="validation_label_required">Enter a label</string>
+    <string name="validation_after_start">Must be after the start</string>
+    <string name="validation_threshold_range">Must be 1..100</string>
+    <string name="validation_already_set">Already set</string>
+    <string name="validation_package_required">Choose an app</string>
+    <string name="validation_limit_positive">Limit must be greater than zero</string>
+    <string name="validation_warn_percent_range">Warning percentage must be between 1 and 99</string>
+    <string name="validation_passphrase_short">Use at least 8 characters</string>
+    <string name="validation_wrong_passphrase">Wrong passphrase or damaged file</string>
+    <string name="validation_file_too_large">The file is too large</string>
+    <string name="validation_file_too_large_for_device">The file is too large for this device</string>
+    <string name="validation_needs_more_memory">This backup needs more memory than this device can give</string>
+    <string name="validation_not_a_backup">This is not an Emberbyte backup</string>
+    <string name="validation_unsupported_settings">The backup uses settings this version does not accept</string>
+    <string name="validation_backup_damaged">The backup is damaged</string>
+    <string name="validation_backup_newer">This backup was made by a newer version of Emberbyte. Please update Emberbyte to restore it.</string>
+    <string name="validation_backup_bad_plan">The backup contains an invalid plan</string>
+    <string name="validation_backup_bad_budget">The backup contains an invalid budget</string>
+</resources>

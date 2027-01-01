@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_restrict_in_settings">قيّده من إعدادات أندرويد</string>
+    <string name="restrict_hint_mobile_data">اضغط على «بيانات الجوال و Wi-Fi»</string>
+    <string name="plan_editor_advanced">متقدم</string>
+    <string name="plan_editor_advanced_summary">التطبيقات والساعات المحسوبة</string>
+    <string name="plan_editor_apps_counted">التطبيقات المحسوبة</string>
+    <string name="plan_editor_only_these_apps">هذه التطبيقات فقط</string>
+    <string name="plan_editor_all_except">الكل ما عدا</string>
+    <string name="plan_editor_add_an_app">أضف تطبيقًا</string>
+    <string name="plan_editor_counted_hours">احسب ساعات معينة فقط</string>
+    <string name="plan_editor_hours_from">من</string>
+    <string name="plan_editor_hours_to">إلى</string>
+    <string name="plan_scope_only">⁨%1$s⁩ فقط</string>
+    <string name="plan_scope_except">الكل ما عدا ⁨%1$s⁩</string>
+    <string name="plan_scope_hours">من ⁨%1$s⁩ إلى ⁨%2$s⁩</string>
+    <plurals name="plan_scope_and_others">
+        <item quantity="zero">⁨%1$s⁩ و⁨%2$d⁩ آخر</item>
+        <item quantity="one">⁨%1$s⁩ وواحد آخر</item>
+        <item quantity="two">⁨%1$s⁩ واثنان آخران</item>
+        <item quantity="few">⁨%1$s⁩ و⁨%2$d⁩ آخرين</item>
+        <item quantity="many">⁨%1$s⁩ و⁨%2$d⁩ آخر</item>
+        <item quantity="other">⁨%1$s⁩ و⁨%2$d⁩ آخر</item>
+    </plurals>
+    <plurals name="plan_overlap_hint">
+        <item quantity="zero">⁨%1$d⁩ باقة نشطة. الباقات التي تحسب البيانات نفسها لا تُجمع معًا.</item>
+        <item quantity="one">باقة واحدة نشطة. الباقات التي تحسب البيانات نفسها لا تُجمع معًا.</item>
+        <item quantity="two">باقتان نشطتان. الباقات التي تحسب البيانات نفسها لا تُجمع معًا.</item>
+        <item quantity="few">⁨%1$d⁩ باقات نشطة. الباقات التي تحسب البيانات نفسها لا تُجمع معًا.</item>
+        <item quantity="many">⁨%1$d⁩ باقة نشطة. الباقات التي تحسب البيانات نفسها لا تُجمع معًا.</item>
+        <item quantity="other">⁨%1$d⁩ باقة نشطة. الباقات التي تحسب البيانات نفسها لا تُجمع معًا.</item>
+    </plurals>
+    <string name="ordinal_st">⁨%1$d⁩</string>
+    <string name="ordinal_nd">⁨%1$d⁩</string>
+    <string name="ordinal_rd">⁨%1$d⁩</string>
+    <string name="ordinal_th">⁨%1$d⁩</string>
+</resources>

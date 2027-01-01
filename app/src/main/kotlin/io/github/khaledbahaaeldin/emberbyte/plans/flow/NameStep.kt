@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -147,7 +148,7 @@ internal fun NameStep(
 
         if (state.sims.size >= 2) {
             val r3 = reveal(3)
-            val simLabels = listOf(stringResource(R.string.plan_flow_sim_all)) + state.sims.map { it.label }
+            val simLabels = listOf(stringResource(R.string.plan_flow_sim_all)) + state.sims.map { it.label.asString() }
             val selectedIndex = if (state.subscriptionId == null) {
                 0
             } else {

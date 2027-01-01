@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.i18n.uiErrors
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -103,7 +105,7 @@ class PlanEditorAccessibilityTest {
             isNew = true,
             loading = false,
             form = baseForm.copy(name = "", capText = ""),
-            errors = mapOf(
+            errors = uiErrors(
                 "name" to "Enter a name for the plan",
                 "capBytes" to "Enter a cap greater than zero",
             ),

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.data.backup
 
+import io.github.khaledbahaaeldin.emberbyte.data.plan.ValidationCode
 import java.nio.ByteBuffer
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
@@ -32,7 +33,7 @@ object BackupCodec {
         val key = try {
             keyDerivation(passphrase, salt, params)
         } catch (_: OutOfMemoryError) {
-            throw BackupFormatException("file", "This backup needs more memory than this device can give")
+            throw BackupFormatException("file", ValidationCode.NEEDS_MORE_MEMORY)
         }
         try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -43,19 +44,19 @@ object BackupCodec {
     }
 
     fun open(sealed: ByteArray, passphrase: CharArray): ByteArray {
-        if (sealed.size < HEADER + 16) throw BackupFormatException("file", "This is not an Emberbyte backup")
-        if (String(sealed, 0, 8, Charsets.US_ASCII) != MAGIC) throw BackupFormatException("file", "This is not an Emberbyte backup")
+        if (sealed.size < HEADER + 16) throw BackupFormatException("file", ValidationCode.NOT_A_BACKUP)
+        if (String(sealed, 0, 8, Charsets.US_ASCII) != MAGIC) throw BackupFormatException("file", ValidationCode.NOT_A_BACKUP)
         val buffer = ByteBuffer.wrap(sealed, 8, HEADER - 8)
         val salt = ByteArray(SALT).also(buffer::get)
         val params = Params(buffer.int, buffer.int, buffer.int)
         if (params.memoryKiB !in (8 * params.parallelism)..MAX_MEMORY_KIB || params.iterations !in 1..MAX_ITERATIONS || params.parallelism !in 1..MAX_PARALLELISM) {
-            throw BackupFormatException("file", "The backup uses settings this version does not accept")
+            throw BackupFormatException("file", ValidationCode.UNSUPPORTED_SETTINGS)
         }
         val nonce = ByteArray(NONCE).also(buffer::get)
         val key = try {
             keyDerivation(passphrase, salt, params)
         } catch (_: OutOfMemoryError) {
-            throw BackupFormatException("file", "This backup needs more memory than this device can give")
+            throw BackupFormatException("file", ValidationCode.NEEDS_MORE_MEMORY)
         }
         try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -63,9 +64,9 @@ object BackupCodec {
             cipher.updateAAD(sealed, 0, HEADER)
             return cipher.doFinal(sealed, HEADER, sealed.size - HEADER)
         } catch (_: AEADBadTagException) {
-            throw BackupFormatException("passphrase", "Wrong passphrase or damaged file")
+            throw BackupFormatException("passphrase", ValidationCode.WRONG_PASSPHRASE)
         } catch (_: GeneralSecurityException) {
-            throw BackupFormatException("passphrase", "Wrong passphrase or damaged file")
+            throw BackupFormatException("passphrase", ValidationCode.WRONG_PASSPHRASE)
         } finally { key.fill(0) }
     }
 

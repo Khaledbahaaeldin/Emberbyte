@@ -7,6 +7,9 @@ import io.github.khaledbahaaeldin.emberbyte.data.db.EmberbyteDatabase
 import io.github.khaledbahaaeldin.emberbyte.data.export.StreamingExportService
 import io.github.khaledbahaaeldin.emberbyte.data.plan.RoomPlanStore
 import io.github.khaledbahaaeldin.emberbyte.data.store.RoomUsageStore
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FirstCycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Outcome
@@ -16,6 +19,7 @@ import io.github.khaledbahaaeldin.emberbyte.engine.usage.AppMeta
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.time.Clock
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneOffset
@@ -23,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -60,6 +65,33 @@ class BackupRoundTripTest {
                 AppMeta(uid = 10001, packageName = packageName, label = packageName)
         }
         return DefaultBackupService(export, restore, resolver, fast)
+    }
+
+    @Test
+    fun scope_and_counted_hours_roundtrip_through_a_backup_at_contract_version_2() = runBlocking {
+        val cycle = Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC)
+        val plain = Plan(1, "Plain", null, 10_000_000_000L, cycle, Rollover.None)
+        val day = Plan(2, "Day", null, 7_500_000_000L, cycle, Rollover.None,
+            scope = AppScope(AppScopeMode.EXCEPT, setOf("com.video")),
+            countedHours = CountedHours(setOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY), LocalTime.of(5, 0), LocalTime.of(0, 0)))
+        val video = Plan(3, "Video", null, 5_000_000_000L, cycle, Rollover.None, scope = AppScope(AppScopeMode.ONLY, setOf("com.video", "com.shorts")))
+        val storeA = RoomPlanStore(dbA)
+        listOf(plain, day, video).forEach { storeA.savePlanWithChildren(it, emptyList(), emptyList(), emptySet()) }
+
+        val out = ByteArrayOutputStream()
+        assertTrue(service(dbA).createBackup(out, "passphrase123".toCharArray()) is Outcome.Success)
+        val json = org.json.JSONObject(java.util.zip.GZIPInputStream(ByteArrayInputStream(BackupCodec.open(out.toByteArray(), "passphrase123".toCharArray()))).bufferedReader().readText())
+        assertEquals(2, json.getInt("contractVersion"))
+        val written = json.getJSONArray("plans")
+        // A plan that counts everything is written exactly as 1.0.3 wrote it, with neither new key.
+        assertFalse(written.getJSONObject(0).has("scope"))
+        assertFalse(written.getJSONObject(0).has("countedHours"))
+
+        assertTrue(service(dbB).restoreBackup(ByteArrayInputStream(out.toByteArray()), "passphrase123".toCharArray()) is Outcome.Success)
+        val restored = RoomPlanStore(dbB).observePlans().first().associateBy { it.id }
+        assertEquals(plain, restored[1])
+        assertEquals(day, restored[2])
+        assertEquals(video, restored[3])
     }
 
     @Test

@@ -43,6 +43,7 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion
 fun PlansInsightCard(
     insight: PlansInsight,
     onOpenWorstPlan: (Long) -> Unit,
+    units: ByteUnits,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalEmberbytePalette.current
@@ -108,7 +109,7 @@ fun PlansInsightCard(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         insight.dailyAllowanceBytes?.let { bytes ->
-                            val formatted = plainBytes(bytes, ByteUnits.DECIMAL)
+                            val formatted = plainBytes(bytes, units)
                             Text(
                                 text = stringResource(R.string.plan_insight_keep_to, formatted),
                                 style = MaterialTheme.typography.labelLarge,

@@ -106,7 +106,7 @@ class RoomPlanRepository(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Outcome.Failure(EmberbyteError.Storage(e.message ?: "Storage error"))
+        Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
     }
 
     override suspend fun upsertPlan(plan: Plan): Outcome<Long> {
@@ -212,7 +212,7 @@ class RoomPlanRepository(
             return Outcome.Failure(EmberbyteError.Invalid(field, reason))
         }
         if (alertThresholds.any { it !in 1..100 }) {
-            return Outcome.Failure(EmberbyteError.Invalid("thresholdPercent", "Must be 1..100"))
+            return Outcome.Failure(EmberbyteError.Invalid("thresholdPercent", ValidationCode.THRESHOLD_RANGE))
         }
         if (plan.id != 0L && plans.plan(plan.id) == null) {
             return Outcome.Failure(EmberbyteError.NotFound)

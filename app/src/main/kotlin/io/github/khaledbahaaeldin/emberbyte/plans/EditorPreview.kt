@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.plan.ScopeLine
 import io.github.khaledbahaaeldin.emberbyte.ui.design.progress.WavyRing
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.Corner
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.mixedCorners
@@ -57,23 +59,26 @@ internal fun EditorPreviewCard(
                 if (preview.isEstimated) {
                     EstimatedBadge()
                 }
+                if (!preview.scopeNoData) {
+                    Text(
+                        text = preview.usedText.asString(),
+                        style = EmberbyteType.heading(PlanFlowType.CardTitle),
+                        color = palette.text,
+                    )
+                }
                 Text(
-                    text = preview.usedText,
-                    style = EmberbyteType.heading(PlanFlowType.CardTitle),
-                    color = palette.text,
-                )
-                Text(
-                    text = preview.startsAtText ?: preview.daysLeftText,
+                    text = (preview.startsAtText ?: preview.daysLeftText).asString(),
                     style = EmberbyteType.heading(PlanFlowType.Caption),
                     color = palette.primary,
                 )
                 preview.forecastText?.let { sentence ->
                     Text(
-                        text = sentence,
+                        text = sentence.asString(),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = PlanFlowType.Caption),
                         color = palette.muted,
                     )
                 }
+                ScopeLine(preview)
             }
         }
     }

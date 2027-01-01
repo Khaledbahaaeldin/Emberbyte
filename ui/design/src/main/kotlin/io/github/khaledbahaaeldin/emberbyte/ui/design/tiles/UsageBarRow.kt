@@ -66,11 +66,14 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BarUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.ComponentType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.EmberbytePalette
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun UsageBarRow(
@@ -102,12 +105,12 @@ fun UsageBarRow(
         if (points.isNotEmpty()) {
             if (points.size == 7) {
                 val highest = points.maxByOrNull { it.bytes }
-                if (highest != null) "Daily usage, last 7 days, highest ${highest.description}"
-                else "Daily usage, last 7 days"
+                if (highest != null) stringResource(R.string.design_daily_usage_last_7_days_highest, highest.description.asString())
+                else stringResource(R.string.design_daily_usage_last_7_days_plain)
             } else {
-                "Daily usage, last ${points.size} periods"
+                stringResource(R.string.design_daily_usage_last_periods, points.size)
             }
-        } else "Daily usage"
+        } else stringResource(R.string.design_daily_usage)
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -119,7 +122,7 @@ fun UsageBarRow(
                 EmberbyteFilterChip(
                     selected = showAllValues,
                     onClick = { showAllValues = !showAllValues },
-                    label = { Text(if (showAllValues) "Hide values" else "Show values") },
+                    label = { Text(if (showAllValues) stringResource(R.string.design_hide_values) else stringResource(R.string.design_show_values)) },
                 )
             }
         }
@@ -153,6 +156,7 @@ fun UsageBarRow(
             ) {
                 points.forEachIndexed { index, bar ->
                     val isSelected = index == selectedIndex
+                    val barDescription = bar.description.asString()
                     val isToday = todayIndex != null && index == todayIndex
                     val shouldShowValue = showValues && bar.valueText.isNotEmpty() && (
                         !isCrowded || showAllValues || isSelected || index == highestIndex || index == currentPeriodIndex
@@ -173,7 +177,7 @@ fun UsageBarRow(
                                 .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                 .clickable(role = Role.Tab) { onSelect(index) }
                                 .semantics {
-                                    contentDescription = bar.description
+                                    contentDescription = barDescription
                                     selected = isSelected
                                 }
                         } else {
@@ -182,7 +186,7 @@ fun UsageBarRow(
                                 .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                 .clickable(role = Role.Tab) { onSelect(index) }
                                 .semantics {
-                                    contentDescription = bar.description
+                                    contentDescription = barDescription
                                     selected = isSelected
                                 }
                         },
@@ -216,96 +220,6 @@ fun UsageBarRow(
                                 colors = listOf(Color.Transparent, palette.background)
                             )
                         )
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun UsageBarRow(
-    label: String,
-    bytes: Long,
-    fraction: Float,
-    color: Color,
-    valueText: String,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalEmberbytePalette.current
-    val clampedFraction = fraction.coerceIn(0f, 1f)
-    val percent = kotlin.math.round(clampedFraction * 100f).toInt()
-    val formattedBytes = formatBytes(bytes, ByteUnits.DECIMAL)
-    val displayVal = if (formattedBytes.value.contains(".") && formattedBytes.value.endsWith("0")) {
-        formattedBytes.value.trimEnd('0').removeSuffix(".")
-    } else {
-        formattedBytes.value
-    }
-    val spokenBytes = "$displayVal ${spokenUnit(formattedBytes.unit)}"
-    val rowDescription = "$label, $spokenBytes, $percent percent of the total"
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .semantics(mergeDescendants = true) {
-                this.contentDescription = rowDescription
-                this.progressBarRangeInfo = ProgressBarRangeInfo(
-                    current = clampedFraction,
-                    range = 0f..1f,
-                    steps = 0,
-                )
-            }
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            // Flat rounded bar with stub
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(CircleShape)
-                    .background(palette.track),
-            ) {
-                val totalWidth = maxWidth
-                val fillWidth = (totalWidth * clampedFraction).coerceIn(8.dp, totalWidth)
-                Box(
-                    modifier = Modifier
-                        .testTag("usage_bar_row_stub")
-                        .width(fillWidth)
-                        .height(6.dp)
-                        .clip(CircleShape)
-                        .background(color),
-                )
-            }
-        }
-
-        // Value bubble in surface2 with EmberbyteType.value and ForceLtr
-        Box(
-            modifier = Modifier
-                .testTag("usage_bar_row_bubble")
-                .clip(CircleShape)
-                .background(palette.surface2)
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            ForceLtr {
-                Text(
-                    text = valueText,
-                    style = EmberbyteType.value(ComponentType.RowValue),
-                    color = palette.text,
-                    maxLines = 1,
                 )
             }
         }
@@ -475,7 +389,7 @@ private fun UsageBarColumn(
             contentAlignment = Alignment.Center,
         ) {
             ForceLtr {
-                val labelText = if (isCrowded && bar.shortLabel != null) bar.shortLabel else bar.label
+                val labelText = (if (isCrowded && bar.shortLabel != null) bar.shortLabel else bar.label).asString()
                 Text(
                     labelText,
                     style = MaterialTheme.typography.labelSmall,

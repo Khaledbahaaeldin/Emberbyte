@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -181,7 +182,7 @@ class HistoryScreenTest {
         val state = HistoryUiState(
             loaded = true,
             totalBytes = 1_000_000_000L,
-            comparisonText = "12% more than last week",
+            comparisonText = UiText.raw("12% more than last week"),
             trendDirection = TrendDirection.UP,
         )
         rule.setContent {
@@ -206,7 +207,7 @@ class HistoryScreenTest {
         val state = HistoryUiState(
             loaded = true,
             totalBytes = 1_000_000_000L,
-            comparisonText = "12% more than last week",
+            comparisonText = UiText.raw("12% more than last week"),
             trendDirection = TrendDirection.UP,
         )
         rule.setContent {
@@ -266,7 +267,7 @@ class HistoryScreenTest {
         val state = HistoryUiState(
             loaded = true,
             totalBytes = 640_000_000L,
-            comparisonText = "12% more than last week",
+            comparisonText = UiText.raw("12% more than last week"),
         )
         rule.setContent {
             EmberbyteTheme(EmberbyteThemeSpec.Default) {
@@ -286,7 +287,7 @@ class HistoryScreenTest {
         val state = HistoryUiState(
             loaded = true,
             totalBytes = 640_000_000L,
-            comparisonText = "12% more than last week",
+            comparisonText = UiText.raw("12% more than last week"),
         )
         rule.setContent {
             EmberbyteTheme(EmberbyteThemeSpec.Default) {
@@ -313,7 +314,7 @@ class HistoryScreenTest {
         )
         val state = base.copy(
             bars = base.bars.mapIndexed { idx, bar ->
-                if (idx == 0) bar.copy(title = "Wednesday, 30 September") else bar
+                if (idx == 0) bar.copy(title = UiText.raw("Wednesday, 30 September")) else bar
             },
         )
         rule.setContent {

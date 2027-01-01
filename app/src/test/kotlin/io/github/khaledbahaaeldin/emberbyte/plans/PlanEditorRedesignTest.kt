@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,8 +72,8 @@ class PlanEditorRedesignTest {
         whatIf = WhatIfUi(
             amountText = "500",
             unit = CapUnit.MB,
-            currentText = "Won't run out this cycle",
-            whatIfText = "runs out Sat 22 Nov",
+            currentText = UiText.raw("Won't run out this cycle"),
+            whatIfText = UiText.raw("runs out Sat 22 Nov"),
             error = null,
         ),
         form = PlanEditorForm(
@@ -343,7 +345,7 @@ class PlanEditorRedesignTest {
             confidence = Confidence.HIGH,
             historyDays = 14,
         )
-        val sentence = whatIfSentence(forecast, remainingBytes = 2_000_000_000L, now = now, zone = ZoneOffset.UTC, locale = Locale.ENGLISH)
+        val sentence = whatIfSentence(forecast, remainingBytes = 2_000_000_000L, now = now, zone = ZoneOffset.UTC, locale = Locale.ENGLISH).en()
         assertEquals("runs out Sat 21 Nov", sentence)
     }
 

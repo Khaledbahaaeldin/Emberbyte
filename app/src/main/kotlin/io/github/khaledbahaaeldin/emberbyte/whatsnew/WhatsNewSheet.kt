@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.whatsnew
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -111,7 +112,7 @@ internal fun WhatsNewSheetContent(
     val palette = LocalEmberbytePalette.current
     val locale: Locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
     val formattedDate = remember(entry.date, locale) {
-        DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(entry.date)
+        localDigits(DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(entry.date))
     }
     val titleFocusRequester = remember { FocusRequester() }
 
@@ -347,7 +348,7 @@ private fun OlderVersionCard(
     val palette = LocalEmberbytePalette.current
     var expanded by rememberSaveable(entry.versionCode) { mutableStateOf(false) }
     val dateText = remember(entry.date, locale) {
-        DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(entry.date)
+        localDigits(DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(entry.date))
     }
 
     Surface(

@@ -61,7 +61,7 @@ internal fun formatHeroValue(value: String): AnnotatedString {
     return buildAnnotatedString {
         append(value)
         addStyle(SpanStyle(letterSpacing = 0.04.em), 0, value.length)
-        val dotIndex = value.indexOf('.')
+        val dotIndex = value.indexOfFirst(::isDecimalPoint)
         if (dotIndex != -1 && dotIndex < value.lastIndex) {
             addStyle(SpanStyle(letterSpacing = 0.08.em), dotIndex, dotIndex + 1)
         }
@@ -244,7 +244,7 @@ fun HeroNumber(
                                     },
                                     label = "heroDigit",
                                 ) { digit ->
-                                    val letterSpacing = if (digit == '.') 0.08.em else 0.04.em
+                                    val letterSpacing = if (isDecimalPoint(digit)) 0.08.em else 0.04.em
                                     Text(
                                         text = digit.toString(),
                                         modifier = Modifier
@@ -257,7 +257,7 @@ fun HeroNumber(
                                     )
                                 }
                             } else {
-                                val letterSpacing = if (char == '.') 0.08.em else 0.04.em
+                                val letterSpacing = if (isDecimalPoint(char)) 0.08.em else 0.04.em
                                 Text(
                                     text = char.toString(),
                                     modifier = Modifier
@@ -335,7 +335,7 @@ private fun BloomDigit(
     // The slot keeps the width of the final weight, so a heavier digit never pushes its neighbours around.
     val finalWidthDp = remember(char, size, density) {
         val style = EmberbyteType.heroAxes(size, spec.endWght).copy(
-            letterSpacing = if (char == '.') 0.08.em else 0.04.em,
+            letterSpacing = if (isDecimalPoint(char)) 0.08.em else 0.04.em,
         )
         with(density) { textMeasurer.measure(char.toString(), style, maxLines = 1).size.width.toDp() }
     }
@@ -362,7 +362,7 @@ private fun BloomDigit(
             },
             label = "heroBloomDigit",
         ) { digit ->
-            val letterSpacing = if (digit == '.') 0.08.em else 0.04.em
+            val letterSpacing = if (isDecimalPoint(digit)) 0.08.em else 0.04.em
             Text(
                 text = digit.toString(),
                 modifier = Modifier

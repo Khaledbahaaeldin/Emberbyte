@@ -42,6 +42,9 @@ class RoomUsageStore(db: EmberbyteDatabase) : UsageStore {
     override suspend fun upsertAppMeta(meta: List<AppMeta>) =
         dao.upsertAppMeta(meta.map { AppMetaEntity(it.uid, it.packageName, it.label, System.currentTimeMillis()) })
 
+    override suspend fun retireHistory(uid: Int, before: Instant, previous: AppMeta) =
+        dao.retireHistory(uid, before.ms(), AppMetaEntity(uid, previous.packageName, previous.label, System.currentTimeMillis()))
+
     override suspend fun insertGap(gap: CoverageGap) =
         dao.insertGap(CoverageGapEntity(fromAt = gap.from.ms(), toAt = gap.to.ms(), reason = gap.reason.name))
 

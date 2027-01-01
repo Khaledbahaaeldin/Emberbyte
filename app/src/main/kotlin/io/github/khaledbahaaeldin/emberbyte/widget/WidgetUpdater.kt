@@ -2,6 +2,7 @@ package io.github.khaledbahaaeldin.emberbyte.widget
 
 import android.content.Context
 import androidx.annotation.VisibleForTesting
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.updateAll
 
 object WidgetUpdater {
@@ -25,11 +26,13 @@ object WidgetUpdater {
         return true
     }
 
+    /** Every widget this app can have placed, the legacy Hero included. A provider missing here never refreshes. */
+    internal fun widgets(): List<GlanceAppWidget> = listOf(
+        TodayWidget(), PlanWidget(), HeroWidget(), BentoWidget(), DashboardWidget(),
+        AllowanceWidget(), DataBarWidget(), WeekWidget(), TopAppsWidget(), PlansWidget(),
+    )
+
     suspend fun updateAll(context: Context) {
-        TodayWidget().updateAll(context)
-        PlanWidget().updateAll(context)
-        HeroWidget().updateAll(context)
-        BentoWidget().updateAll(context)
-        DashboardWidget().updateAll(context)
+        for (widget in widgets()) widget.updateAll(context)
     }
 }

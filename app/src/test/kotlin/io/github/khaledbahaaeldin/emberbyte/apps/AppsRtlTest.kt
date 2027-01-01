@@ -38,4 +38,20 @@ class AppsRtlTest {
         // In RTL the first period (Today) is on the right and the last (Cycle) on the left.
         assertTrue("Today (${today.left}) must be right of Cycle (${cycle.left})", today.left > cycle.left)
     }
+
+    @Test
+    fun the_wifi_and_mobile_split_bar_fills_from_the_right_in_rtl() {
+        val state = AppDetailUiState(packageName = "a", loaded = true, wifiBytes = 3_000_000_000L, mobileBytes = 1_000_000_000L)
+        rule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                EmberbyteTheme(EmberbyteThemeSpec.Default) {
+                    io.github.khaledbahaaeldin.emberbyte.apps.detail.NetworkImpactCard(state)
+                }
+            }
+        }
+        val wifi = rule.onNodeWithTag("detail_split_wifi", useUnmergedTree = true).getBoundsInRoot()
+        val mobile = rule.onNodeWithTag("detail_split_mobile", useUnmergedTree = true).getBoundsInRoot()
+        assertTrue("Wi-Fi (${wifi.left}) must be right of mobile (${mobile.left})", wifi.left > mobile.left)
+    }
+
 }

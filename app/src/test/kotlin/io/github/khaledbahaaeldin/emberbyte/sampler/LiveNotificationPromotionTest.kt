@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
 import android.app.Application
 import android.app.Notification
 import android.content.Context
@@ -268,17 +269,17 @@ class LiveNotificationPromotionTest {
         val okPlan = samplePlanState(remainingBytes = 8_000_000_000L, fractionUsed = 0.20f)
         val okProgress = liveProgressOf(okPlan, units, todayBytes)
         assertNotNull(okProgress)
-        assertEquals("1.4 GB", okProgress?.chip)
+        assertEquals("1.4 GB", okProgress?.chip.enOrNull())
 
         val warnPlan = samplePlanState(remainingBytes = 1_200_000_000L, fractionUsed = 0.88f)
         val warnProgress = liveProgressOf(warnPlan, units, todayBytes)
         assertNotNull(warnProgress)
-        assertEquals("!1.2 GB", warnProgress?.chip)
+        assertEquals("!1.2 GB", warnProgress?.chip.enOrNull())
 
         val exceededPlan = samplePlanState(remainingBytes = 0L, fractionUsed = 1.0f)
         val exceededProgress = liveProgressOf(exceededPlan, units, todayBytes)
         assertNotNull(exceededProgress)
-        assertEquals("Over", exceededProgress?.chip)
+        assertEquals("Over", exceededProgress?.chip.enOrNull())
     }
 
     private fun samplePlanState(

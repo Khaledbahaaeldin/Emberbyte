@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.sampler
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import android.app.Application
 import android.app.Notification
 import android.os.Build
@@ -32,30 +34,30 @@ import org.robolectric.annotation.Config
 class LiveNotificationTest {
     @Test fun text_shows_today_and_speed() {
         val text = liveNotificationText(1_240_000_000L, 4_200_000L, ByteUnits.DECIMAL, showSpeed = true)
-        assertEquals("1.24 GB today", text.title)
-        assertEquals("↓ 4.20 MB/s", text.text)
+        assertEquals("1.24 GB today", text.title.enOrNull())
+        assertEquals("↓ 4.20 MB/s", text.text.enOrNull())
     }
 
     @Test fun text_without_speed_has_no_body() {
         val text = liveNotificationText(512L, 9_999L, ByteUnits.DECIMAL, showSpeed = false)
-        assertEquals("512 B today", text.title)
+        assertEquals("512 B today", text.title.enOrNull())
         assertNull(text.text)
     }
 
     @Test fun zero_usage_reads_naturally() {
         val text = liveNotificationText(0L, 0L, ByteUnits.DECIMAL, showSpeed = true)
-        assertEquals("0 B today", text.title)
-        assertEquals("↓ 0 B/s", text.text)
+        assertEquals("0 B today", text.title.enOrNull())
+        assertEquals("↓ 0 B/s", text.text.enOrNull())
     }
 
     @Test fun binary_units_are_respected() {
-        assertEquals("1.00 MiB today", liveNotificationText(1_048_576L, 0L, ByteUnits.BINARY, showSpeed = false).title)
+        assertEquals("1.00 MiB today", liveNotificationText(1_048_576L, 0L, ByteUnits.BINARY, showSpeed = false).title.enOrNull())
     }
 
     @Test fun offline_says_no_connection_instead_of_a_stale_speed() {
         val text = liveNotificationText(1_000_000L, 195L, ByteUnits.DECIMAL, showSpeed = true, offline = true)
-        assertEquals("1.00 MB today", text.title)
-        assertEquals("No connection", text.text)
+        assertEquals("1.00 MB today", text.title.enOrNull())
+        assertEquals("No connection", text.text.enOrNull())
     }
 
     @Test fun the_built_notification_is_ongoing_on_the_live_channel() {
@@ -70,29 +72,29 @@ class LiveNotificationTest {
 
     @Test fun remaining_data_comes_first_and_the_speed_follows() {
         val t = liveNotificationText(1_240_000_000L, 4_200_000L, ByteUnits.DECIMAL, showSpeed = true, remainingBytes = 3_800_000_000L)
-        assertEquals("1.24 GB today", t.title)
-        assertEquals("3.80 GB left · ↓ 4.20 MB/s", t.text)
+        assertEquals("1.24 GB today", t.title.enOrNull())
+        assertEquals("3.80 GB left · ↓ 4.20 MB/s", t.text.enOrNull())
     }
 
     @Test fun remaining_data_alone_when_the_speed_is_hidden() {
         val t = liveNotificationText(1_000_000L, 0, ByteUnits.DECIMAL, showSpeed = false, remainingBytes = 3_800_000_000L)
-        assertEquals("3.80 GB left", t.text)
+        assertEquals("3.80 GB left", t.text.enOrNull())
     }
 
     @Test fun offline_keeps_the_remaining_data() {
         val t = liveNotificationText(0, 0, ByteUnits.DECIMAL, showSpeed = true, offline = true, remainingBytes = 3_800_000_000L)
-        assertEquals("3.80 GB left · No connection", t.text)
+        assertEquals("3.80 GB left · No connection", t.text.enOrNull())
     }
 
     @Test fun no_plan_keeps_the_old_text() {
         val t = liveNotificationText(1_000_000L, 4_200_000L, ByteUnits.DECIMAL, showSpeed = true)
-        assertEquals("↓ 4.20 MB/s", t.text)
+        assertEquals("↓ 4.20 MB/s", t.text.enOrNull())
         assertNull(liveNotificationText(1_000_000L, 0, ByteUnits.DECIMAL, showSpeed = false).text)
     }
 
     @Test fun nothing_left_says_so() {
         val t = liveNotificationText(1, 0, ByteUnits.DECIMAL, showSpeed = false, remainingBytes = 0L)
-        assertEquals("No data left", t.text)
+        assertEquals("No data left", t.text.enOrNull())
     }
 
     @Test fun text_with_progress_carries_progress_and_null_is_identical_to_existing() {
@@ -106,8 +108,8 @@ class LiveNotificationTest {
             progress = progress,
         )
         assertEquals(progress, withProgress.progress)
-        assertEquals("1.24 GB today", withProgress.title)
-        assertEquals("3.80 GB left · ↓ 4.20 MB/s", withProgress.text)
+        assertEquals("1.24 GB today", withProgress.title.enOrNull())
+        assertEquals("3.80 GB left · ↓ 4.20 MB/s", withProgress.text.enOrNull())
 
         val withoutProgress = liveNotificationText(
             todayBytes = 1_240_000_000L,
@@ -378,7 +380,7 @@ class LiveNotificationTest {
         val normal = samplePlanState(remainingBytes = 3_200_000_000L, fractionUsed = 0.63f)
         val normalProgress = liveProgressOf(normal, ByteUnits.DECIMAL, today)
         assertEquals(0.63f, normalProgress?.fractionUsed)
-        assertEquals("1.4 GB", normalProgress?.chip)
+        assertEquals("1.4 GB", normalProgress?.chip.enOrNull())
 
         // Fraction clamped between 0 and 1
         val underflow = samplePlanState(remainingBytes = 3_200_000_000L, fractionUsed = -0.2f)
@@ -395,18 +397,18 @@ class LiveNotificationTest {
         val exhaustedZero = samplePlanState(remainingBytes = 0L, fractionUsed = 1.0f)
         val exhaustedProgress = liveProgressOf(exhaustedZero, ByteUnits.DECIMAL, today)
         assertEquals(1f, exhaustedProgress?.fractionUsed)
-        assertEquals("Over", exhaustedProgress?.chip)
+        assertEquals("Over", exhaustedProgress?.chip.enOrNull())
 
         val exhaustedNegative = samplePlanState(remainingBytes = -500_000L, fractionUsed = 1.1f)
         val negativeProgress = liveProgressOf(exhaustedNegative, ByteUnits.DECIMAL, today)
         assertEquals(1f, negativeProgress?.fractionUsed)
-        assertEquals("Over", negativeProgress?.chip)
+        assertEquals("Over", negativeProgress?.chip.enOrNull())
 
         // Estimated / approximate plan still shows progress
         val estimated = samplePlanState(remainingBytes = 3_200_000_000L, fractionUsed = 0.63f, isApproximate = true)
         val estimatedProgress = liveProgressOf(estimated, ByteUnits.DECIMAL, today)
         assertEquals(0.63f, estimatedProgress?.fractionUsed)
-        assertEquals("1.4 GB", estimatedProgress?.chip)
+        assertEquals("1.4 GB", estimatedProgress?.chip.enOrNull())
     }
 
     @Test
@@ -534,7 +536,7 @@ class LiveNotificationTest {
             progress = liveProgressOf(okPlan, ByteUnits.DECIMAL, 1_240_000_000L),
             state = liveNotificationStateOf(okPlan),
         )
-        assertEquals("3.80 GB left · ↓ 4.20 MB/s", okText.text)
+        assertEquals("3.80 GB left · ↓ 4.20 MB/s", okText.text.enOrNull())
 
         val exceededPlan = samplePlanState(remainingBytes = 0L, fractionUsed = 1.0f)
         val exceededText = liveNotificationText(
@@ -546,7 +548,7 @@ class LiveNotificationTest {
             progress = liveProgressOf(exceededPlan, ByteUnits.DECIMAL, 1_240_000_000L),
             state = liveNotificationStateOf(exceededPlan),
         )
-        assertEquals("No data left", exceededText.text)
+        assertEquals("No data left", exceededText.text.enOrNull())
     }
 
     @Test

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- History screen (L1). Sentences carry their numbers and names as numbered placeholders so a translation can reorder them. -->
+
+    <string name="history_title">History</string>
+    <string name="history_empty_title">No history yet</string>
+    <string name="history_empty_body">Usage data will appear here once recorded.</string>
+    <string name="history_usage_access_notice">Without usage access only the last 7 days are available; older bars stay empty.</string>
+
+    <!-- Period selector -->
+    <string name="history_period_day">Day</string>
+    <string name="history_period_week">Week</string>
+    <string name="history_period_month">Month</string>
+
+    <!-- Hero total spoken description: %1$s is a spoken amount such as "1.24 gigabytes" -->
+    <string name="history_hero_this_week">%1$s this week</string>
+    <string name="history_hero_this_month">%1$s this month</string>
+    <string name="history_hero_total">%1$s total</string>
+    <!-- %1$s spoken amount, %2$s the selected bar's date -->
+    <string name="history_hero_selected">%1$s, %2$s</string>
+
+    <!-- Date ranges: %1$d and %2$d are days, %3$s a month name -->
+    <string name="history_range_same_month">%1$d to %2$d %3$s</string>
+    <!-- start day, start month, end day, end month -->
+    <string name="history_range_same_year">%1$d %2$s to %3$d %4$s</string>
+    <!-- start day, start month, start year, end day, end month, end year -->
+    <string name="history_range_cross_year">%1$d %2$s %3$d to %4$d %5$s %6$d</string>
+    <!-- first month, last month, year -->
+    <string name="history_months_same_year">%1$s to %2$s %3$d</string>
+    <!-- first month, first year, last month, last year -->
+    <string name="history_months_cross_year">%1$s %2$d to %3$s %4$d</string>
+    <string name="history_week_of">Week of %1$d %2$s</string>
+    <!-- Spoken bar description: %1$s the bar's date, %2$s the spoken amount -->
+    <string name="history_bar_description">%1$s, %2$s</string>
+
+    <!-- Chart summaries read by a screen reader; %1$s is the description of the highest bar -->
+    <string name="history_chart_daily">Daily usage, last 14 days</string>
+    <string name="history_chart_daily_highest">Daily usage, last 14 days, highest %1$s</string>
+    <string name="history_chart_weekly">Weekly usage, last 12 weeks</string>
+    <string name="history_chart_weekly_highest">Weekly usage, last 12 weeks, highest %1$s</string>
+    <string name="history_chart_monthly">Monthly usage, last 12 months</string>
+    <string name="history_chart_monthly_highest">Monthly usage, last 12 months, highest %1$s</string>
+
+    <!-- Comparison pill: %1$d percent, %2$s the phrase naming the period compared with -->
+    <string name="history_cmp_same">About the same as %1$s</string>
+    <string name="history_cmp_up">▲ %1$d%% more than %2$s</string>
+    <string name="history_cmp_down">▼ %1$d%% less than %2$s</string>
+    <string name="history_cmp_plain_more">%1$d%% more than %2$s</string>
+    <string name="history_cmp_plain_less">%1$d%% less than %2$s</string>
+    <string name="history_cmp_last_week">last week</string>
+    <string name="history_cmp_last_month">last month</string>
+    <string name="history_phrase_prev_7_days">the 7 days before</string>
+    <string name="history_phrase_same_days_last_week">the same days last week</string>
+    <string name="history_phrase_same_days_last_month">the same days last month</string>
+    <string name="history_trend_up">Increased usage</string>
+    <string name="history_trend_down">Decreased usage</string>
+    <string name="history_trend_flat">Steady usage</string>
+    <string name="history_trend_none">No comparison available</string>
+
+    <!-- One sentence under the chart: %1$s the weekend sentence, %2$s part of the day, %3$s hour such as "3 PM", %4$d mobile percent -->
+    <string name="history_sentence">%1$s Most flows in the %2$s, around %3$s, and %4$d%% of it is mobile.</string>
+    <string name="history_weekend_more">You use %1$d%% more data on weekends.</string>
+    <string name="history_weekend_less">You use %1$d%% less data on weekends.</string>
+    <string name="history_weekend_same">You use about the same data on weekends and weekdays.</string>
+    <string name="history_part_night">night</string>
+    <string name="history_part_morning">morning</string>
+    <string name="history_part_afternoon">afternoon</string>
+    <string name="history_part_evening">evening</string>
+
+    <!-- Four tiles under the chart -->
+    <string name="history_none">None</string>
+    <string name="history_tile_daily_average">Daily average</string>
+    <plurals name="history_tile_last_days">
+        <item quantity="one">last %1$d days</item>
+        <item quantity="other">last %1$d days</item>
+    </plurals>
+    <string name="history_tile_wifi_share">Wi-Fi share</string>
+    <!-- %1$s the Wi-Fi amount, %2$s the total amount -->
+    <string name="history_tile_wifi_of">%1$s of %2$s</string>
+    <string name="history_tile_heaviest_app">Heaviest app</string>
+    <string name="history_tile_heaviest_share">%1$d%% of everything</string>
+    <string name="history_tile_no_app_data">No app data</string>
+    <string name="history_tile_active_days">Active days</string>
+    <!-- %1$d active days of %2$d -->
+    <string name="history_tile_active_value">%1$d of %2$d</string>
+    <string name="history_tile_days_with_data">days with data</string>
+    <!-- Spoken tile: title, value, sub line -->
+    <string name="history_tile_description">%1$s: %2$s. %3$s</string>
+
+    <!-- Activity calendar -->
+    <string name="history_calendar_title">Activity calendar, last 13 weeks</string>
+    <!-- weekday name, day of month, month name, spoken amount -->
+    <string name="history_calendar_cell">%1$s %2$d %3$s, %4$s</string>
+    <string name="history_calendar_less">Less</string>
+    <string name="history_calendar_more">More</string>
+
+    <!-- Weekday pattern -->
+    <string name="history_weekday_title">Weekday pattern, average over the last 12 weeks</string>
+    <string name="history_weekday_cell">%1$s, average %2$s</string>
+    <!-- %1$s weekday average, %2$s weekend average, %3$d percent -->
+    <string name="history_weekday_summary">Weekdays average %1$s, weekends %2$s.</string>
+    <string name="history_weekday_summary_more">Weekdays average %1$s, weekends %2$s. %3$d%% more.</string>
+    <string name="history_weekday_summary_less">Weekdays average %1$s, weekends %2$s. %3$d%% less.</string>
+
+    <!-- Mobile share over time: %1$d the percent now, %2$d the percent at the start -->
+    <string name="history_mobile_title">Mobile share over time</string>
+    <string name="history_mobile_same">Mobile is %1$d%% of your usage now, about where it started.</string>
+    <string name="history_mobile_up">Mobile is %1$d%% of your usage now, up from %2$d%% at the start.</string>
+    <string name="history_mobile_down">Mobile is %1$d%% of your usage now, down from %2$d%% at the start.</string>
+
+    <!-- Records -->
+    <string name="history_records_title">Records</string>
+    <string name="history_record_busiest">Busiest day</string>
+    <string name="history_record_lightest">Lightest day</string>
+    <string name="history_record_run_title">Longest run under average</string>
+    <plurals name="history_record_run_value">
+        <item quantity="one">%1$d days</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="history_record_run_sub">in a row</string>
+    <string name="history_record_peak_title">Peak hour</string>
+    <string name="history_record_peak_sub">busiest hour of the day</string>
+
+    <!-- Top apps in the period -->
+    <string name="history_top_apps_title">Top apps in this period</string>
+    <string name="history_change_new">new</string>
+    <string name="history_change_steady">steady</string>
+    <string name="history_change_up">▲ %1$d%%</string>
+    <string name="history_change_down">▼ %1$d%%</string>
+    <!-- app name, amount, percent of all data, change text -->
+    <string name="history_top_app_description">%1$s, %2$s, %3$d%% of all data, %4$s</string>
+    <!-- percent of all data, change text -->
+    <string name="history_top_app_share">%1$d%% of all data · %2$s</string>
+
+    <!-- Selected day, week or month card -->
+    <string name="history_selected">Selected</string>
+    <string name="history_selected_week_so_far">This week so far</string>
+    <string name="history_selected_month_so_far">This month so far</string>
+    <string name="history_selected_today_so_far">Today so far</string>
+    <string name="history_versus_above">▲ %1$d%% above your daily average</string>
+    <string name="history_versus_below">▼ %1$d%% below your daily average</string>
+    <string name="history_versus_near">near your daily average</string>
+    <string name="history_selected_wifi">Wi-Fi %1$s · %2$d%%</string>
+    <string name="history_selected_mobile">Mobile %1$s · %2$d%%</string>
+    <string name="history_unit_day">day</string>
+    <string name="history_unit_week">week</string>
+    <string name="history_unit_month">month</string>
+    <!-- app name, percent, the unit word (day, week or month) -->
+    <string name="history_selected_app_share">%1$s · %2$d%% of this %3$s</string>
+
+    <!-- Cycle against the plan -->
+    <string name="history_pace_title">This cycle vs your plan</string>
+    <string name="history_pace_where_halfway">halfway through the cycle</string>
+    <plurals name="history_pace_where_days">
+        <item quantity="one">%1$d days into the cycle</item>
+        <item quantity="other">%1$d days into the cycle</item>
+    </plurals>
+    <!-- used, allowance, percent used, where in the cycle, projected end, day the plan is passed -->
+    <string name="history_pace_pass">You have used %1$s of %2$s (%3$d%%) %4$s. At this pace you will finish at %5$s and will pass the plan around day %6$d.</string>
+    <string name="history_pace_under">You have used %1$s of %2$s (%3$d%%) %4$s. At this pace you will finish at %5$s, under the plan.</string>
+
+    <!-- Time of the day pattern -->
+    <string name="history_hours_title">When you use data, by hour</string>
+</resources>

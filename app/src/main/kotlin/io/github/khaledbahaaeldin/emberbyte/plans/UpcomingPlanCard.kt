@@ -2,6 +2,7 @@
 
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.plan.ScopeLine
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 
 @Composable
@@ -49,7 +51,7 @@ fun UpcomingPlanCard(
     val palette = LocalEmberbytePalette.current
     var menuOpen by remember { mutableStateOf(false) }
     val borderColor = palette.text.copy(alpha = 0.35f)
-    val startLabel = model.startsAtText ?: ""
+    val startLabel = model.startsAtText?.asString() ?: ""
     val desc = "${model.name}, ${model.capText}, $startLabel"
 
     Surface(
@@ -86,7 +88,7 @@ fun UpcomingPlanCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = startLabel.removePrefix("Starts ").ifBlank { "—" },
+                        text = model.startsAtDateText.orEmpty().ifBlank { "—" },
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = palette.text,
                     )
@@ -106,6 +108,7 @@ fun UpcomingPlanCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.muted,
                 )
+                ScopeLine(model)
             }
             Box {
                 IconButton(

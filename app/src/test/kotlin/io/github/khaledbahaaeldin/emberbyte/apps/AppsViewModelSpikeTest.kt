@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.data.fake.FakePermissionRepository
 import io.github.khaledbahaaeldin.emberbyte.data.fake.FakeSettingsRepository
 import io.github.khaledbahaaeldin.emberbyte.data.fake.FakeUsageRepository
@@ -28,6 +33,8 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class AppsViewModelSpikeTest {
     private val clock = Clock.fixed(Instant.parse("2026-10-05T12:00:00Z"), ZoneOffset.UTC)
     private val dispatcher = StandardTestDispatcher()
@@ -94,7 +101,7 @@ class AppsViewModelSpikeTest {
         assertNotNull(spike)
         assertEquals(2L, spike?.id)
         assertEquals("com.video", spike?.packageName)
-        assertEquals("Video App used a lot of data", spike?.title)
+        assertEquals("Video App used a lot of data", spike?.title.enOrNull())
         job.cancel()
     }
 
@@ -138,7 +145,7 @@ class AppsViewModelSpikeTest {
         assertNotNull(currentSpike)
         assertEquals(1L, currentSpike?.id)
         assertEquals("com.music", currentSpike?.packageName)
-        assertEquals("Music App used a lot of data", currentSpike?.title)
+        assertEquals("Music App used a lot of data", currentSpike?.title.enOrNull())
 
         vm.onEvent(AppsEvent.DismissSpike(1L))
         advanceUntilIdle()

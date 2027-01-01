@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -112,7 +113,7 @@ internal fun HomeHeroSection(
         HeroNumber(
             value = formatted.value,
             unit = formatted.unit,
-            contentDescription = state.heroDescription,
+            contentDescription = state.heroDescription.asString(),
             color = palette.primary,
             entrance = HeroEntrance.WeightBloom,
             badgeSpinDegPerSec = homeBadgeSpinDegPerSec(state),
@@ -126,7 +127,7 @@ internal fun HomeHeroSection(
             )
         }
 
-        val lineText = state.planLine ?: state.subtitle
+        val lineText = (state.planLine ?: state.subtitle)?.asString()
         val lastLineText = rememberRetainedWhen(lineText) { it != null }
         EmberbyteCrossfade(
             targetState = when {
@@ -162,7 +163,7 @@ internal fun HomeHeroSection(
 
         EmberbyteAnimatedVisibility(visible = state.isEstimated) {
             NoticeLine(
-                text = "Data usage is estimated",
+                text = stringResource(R.string.home_estimated),
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
@@ -177,7 +178,7 @@ internal fun HomeForecastRow(
 ) {
     val lastForecast = rememberRetainedWhen(state.forecast) { it != null }
     EmberbyteAnimatedVisibility(visible = state.forecast != null, modifier = modifier.fillMaxWidth()) {
-        (state.forecast ?: lastForecast)?.let { ForecastTile(it, Modifier.fillMaxWidth()) }
+        (state.forecast ?: lastForecast)?.let { ForecastTile(it.toUi(), Modifier.fillMaxWidth()) }
     }
 }
 
@@ -195,9 +196,9 @@ internal fun HomeBentoPair(
     val fontScale = LocalDensity.current.fontScale
     val playEntrance = rememberPlayHomeEntrance()
     val networkLabel = when (state.network) {
-        NetworkKindUi.Wifi -> "Wi-Fi"
-        NetworkKindUi.Mobile -> "Mobile"
-        null -> "Offline"
+        NetworkKindUi.Wifi -> stringResource(R.string.home_network_wifi)
+        NetworkKindUi.Mobile -> stringResource(R.string.home_network_mobile)
+        null -> stringResource(R.string.home_network_offline)
     }
     val live: @Composable (Modifier) -> Unit = { tileModifier ->
         LiveBentoTile(
@@ -252,7 +253,7 @@ internal fun HomeTopAppsSection(
     val palette = LocalEmberbytePalette.current
 
     BentoTile(
-        title = "Top apps today",
+        title = stringResource(R.string.home_top_apps_title),
         modifier = modifier.fillMaxWidth(),
         container = TileContainer.Standard,
         trailing = {
@@ -261,7 +262,7 @@ internal fun HomeTopAppsSection(
                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
             ) {
                 Text(
-                    text = "See all",
+                    text = stringResource(R.string.home_see_all),
                     color = palette.linkText,
                     style = MaterialTheme.typography.labelLarge,
                 )
@@ -278,14 +279,14 @@ internal fun HomeTopAppsSection(
             when (displayMode) {
                 TopAppsStateKind.Locked -> {
                     Text(
-                        text = "Allow usage access to see which apps use your data.",
+                        text = stringResource(R.string.home_top_apps_locked),
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.muted,
                     )
                 }
                 TopAppsStateKind.Empty -> {
                     Text(
-                        text = "No per-app data yet. It appears within about 5 minutes once usage access is allowed.",
+                        text = stringResource(R.string.home_top_apps_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.muted,
                     )
@@ -327,21 +328,21 @@ internal fun HomeHistorySection(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         BentoTile(
-            title = "History",
+            title = stringResource(R.string.home_history_title),
             modifier = Modifier.fillMaxWidth(),
             container = TileContainer.Standard,
             onClick = onOpenHistory,
         ) {
             Text(
-                text = "Daily, weekly and monthly usage",
+                text = stringResource(R.string.home_history_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
 
         val weekSummary = run {
             val highest = state.week.maxByOrNull { it.bytes }
-            if (highest != null) "Daily usage, last 7 days, highest ${highest.description}"
-            else "Daily usage, last 7 days"
+            if (highest != null) stringResource(R.string.home_week_summary_highest, highest.description.asString())
+            else stringResource(R.string.home_week_summary)
         }
         UsageBarRow(
             points = state.week,

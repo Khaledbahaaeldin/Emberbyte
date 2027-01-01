@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.data.plan.ValidationCode
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
 import android.net.Uri
 import io.github.khaledbahaaeldin.emberbyte.data.backup.BackupService
 import io.github.khaledbahaaeldin.emberbyte.data.backup.RestoreSummary
@@ -71,7 +73,7 @@ class DataViewModelTest {
 
         assertEquals(Instant.parse("2026-10-01T00:00:00Z"), export.lastCsvRange?.from)
         assertEquals(Instant.parse("2026-10-08T13:00:00Z"), export.lastCsvRange?.to)
-        assertEquals("Usage exported", vm.uiState.value.message)
+        assertEquals("Usage exported", vm.uiState.value.message.enOrNull())
         assertFalse(vm.uiState.value.isError)
         assertFalse(vm.uiState.value.busy)
     }
@@ -86,7 +88,7 @@ class DataViewModelTest {
         val expectedStart = clock.instant().minus(UsageRetention.HOURLY).truncatedTo(ChronoUnit.DAYS)
         assertEquals(expectedStart, export.lastCsvRange?.from)
         assertEquals(clock.instant().plusSeconds(7200), export.lastCsvRange?.to)
-        assertEquals("Usage exported", vm.uiState.value.message)
+        assertEquals("Usage exported", vm.uiState.value.message.enOrNull())
         assertFalse(vm.uiState.value.isError)
     }
 
@@ -105,7 +107,7 @@ class DataViewModelTest {
         advanceUntilIdle()
 
         assertFalse(vm.uiState.value.busy)
-        assertEquals("Usage exported", vm.uiState.value.message)
+        assertEquals("Usage exported", vm.uiState.value.message.enOrNull())
     }
 
     @Test
@@ -116,7 +118,7 @@ class DataViewModelTest {
         advanceUntilIdle()
 
         assertTrue(export.exportJsonCalled)
-        assertEquals("Everything exported as JSON", vm.uiState.value.message)
+        assertEquals("Everything exported as JSON", vm.uiState.value.message.enOrNull())
         assertFalse(vm.uiState.value.isError)
         assertFalse(vm.uiState.value.busy)
     }
@@ -130,7 +132,7 @@ class DataViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.isError)
-        assertEquals("Export failed: disk full", vm.uiState.value.message)
+        assertEquals("Export failed: disk full", vm.uiState.value.message.enOrNull())
         assertFalse(vm.uiState.value.busy)
     }
 
@@ -143,21 +145,21 @@ class DataViewModelTest {
         advanceUntilIdle()
 
         assertTrue(backup.createBackupCalled)
-        assertEquals("Backup saved", vm.uiState.value.message)
+        assertEquals("Backup saved", vm.uiState.value.message.enOrNull())
         assertFalse(vm.uiState.value.isError)
         assertFalse(vm.uiState.value.busy)
     }
 
     @Test
     fun create_backup_invalid_passphrase_sets_reason_as_message() = runTest(dispatcher) {
-        backup.createBackupOutcome = Outcome.Failure(EmberbyteError.Invalid("passphrase", "Use at least 8 characters"))
+        backup.createBackupOutcome = Outcome.Failure(EmberbyteError.Invalid("passphrase", ValidationCode.PASSPHRASE_SHORT))
         val vm = createViewModel()
         val uri = Uri.parse("content://fake/backup")
         vm.createBackup(uri, "short".toCharArray())
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.isError)
-        assertEquals("Use at least 8 characters", vm.uiState.value.message)
+        assertEquals("Use at least 8 characters", vm.uiState.value.message.enOrNull())
     }
 
     @Test
@@ -174,7 +176,7 @@ class DataViewModelTest {
         assertFalse(vm.uiState.value.isError)
         assertEquals(
             "Restored 2 plans, 1 budget and 3,120 usage rows (14 skipped because the app is not installed)",
-            vm.uiState.value.message,
+            vm.uiState.value.message.enOrNull(),
         )
     }
 
@@ -189,7 +191,7 @@ class DataViewModelTest {
         advanceUntilIdle()
 
         assertFalse(vm.uiState.value.isError)
-        assertEquals("Restored 1 plan, 2 budgets and 1 usage row", vm.uiState.value.message)
+        assertEquals("Restored 1 plan, 2 budgets and 1 usage row", vm.uiState.value.message.enOrNull())
     }
 
     @Test
@@ -201,19 +203,19 @@ class DataViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.isError)
-        assertEquals("Wrong passphrase or damaged file", vm.uiState.value.message)
+        assertEquals("Wrong passphrase or damaged file", vm.uiState.value.message.enOrNull())
     }
 
     @Test
     fun restore_backup_invalid_file_sets_reason_as_message() = runTest(dispatcher) {
-        backup.restoreBackupOutcome = Outcome.Failure(EmberbyteError.Invalid("file", "The backup is damaged"))
+        backup.restoreBackupOutcome = Outcome.Failure(EmberbyteError.Invalid("file", ValidationCode.BACKUP_DAMAGED))
         val vm = createViewModel()
         val uri = Uri.parse("content://fake/backup")
         vm.restoreBackup(uri, "passphrase123".toCharArray())
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.isError)
-        assertEquals("The backup is damaged", vm.uiState.value.message)
+        assertEquals("The backup is damaged", vm.uiState.value.message.enOrNull())
     }
 
     @Test
@@ -226,7 +228,7 @@ class DataViewModelTest {
 
         assertNull(export.lastCsvRange)
         assertTrue(vm.uiState.value.isError)
-        assertEquals("Could not open the file", vm.uiState.value.message)
+        assertEquals("Could not open the file", vm.uiState.value.message.enOrNull())
         assertFalse(vm.uiState.value.busy)
     }
 
@@ -238,10 +240,10 @@ class DataViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.isError)
-        assertEquals("Export failed: disk full", vm.uiState.value.message)
+        assertEquals("Export failed: disk full", vm.uiState.value.message.enOrNull())
 
         vm.clearMessage()
-        assertNull(vm.uiState.value.message)
+        assertNull(vm.uiState.value.message.enOrNull())
         assertFalse(vm.uiState.value.isError)
     }
 

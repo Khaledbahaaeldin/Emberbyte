@@ -1,5 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.westernDigits
+import androidx.compose.foundation.lazy.LazyListState
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -77,10 +81,10 @@ internal fun PlanEditorContent(
     onBack: () -> Unit,
     onPrompt: (String) -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val palette = LocalEmberbytePalette.current
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val backRequester = remember { FocusRequester() }
 
@@ -125,7 +129,13 @@ internal fun PlanEditorContent(
                     onBack = handleBack,
                     onJumpToDelete = {
                         scope.launch {
-                            listState.animateScrollToItem(9)
+                            listState.animateScrollToItem(
+                                dangerZoneIndex(
+                                    hasPreview = state.preview != null,
+                                    hasThisCycle = showsThisCycle(state),
+                                    hasWhatIf = state.whatIf != null,
+                                ),
+                            )
                         }
                     },
                     backFocusRequester = backRequester,
@@ -173,7 +183,7 @@ internal fun PlanEditorContent(
                     item(key = "plan") {
                         PlanSection(
                             name = state.form.name,
-                            nameError = state.errors["name"],
+                            nameError = state.errors["name"]?.asString(),
                             subscriptionId = state.form.subscriptionId,
                             sims = state.sims,
                             needsPhonePermission = state.needsPhonePermission,
@@ -188,7 +198,7 @@ internal fun PlanEditorContent(
                             capText = state.form.capText,
                             capUnit = state.form.capUnit,
                             unitSystem = state.unitSystem,
-                            capError = state.errors["capBytes"],
+                            capError = state.errors["capBytes"]?.asString(),
                             onSetCap = { onEvent(PlanEditorEvent.SetCap(it)) },
                             onSetCapUnit = { onEvent(PlanEditorEvent.SetCapUnit(it)) },
                         )
@@ -205,8 +215,8 @@ internal fun PlanEditorContent(
                             rolloverCapText = state.form.rolloverCapText,
                             rolloverCapUnit = state.form.rolloverCapUnit,
                             unitSystem = state.unitSystem,
-                            daysError = state.errors["cycle.days"] ?: state.errors["everyDays"],
-                            rolloverError = state.errors["rollover.maxBytes"],
+                            daysError = (state.errors["cycle.days"] ?: state.errors["everyDays"])?.asString(),
+                            rolloverError = state.errors["rollover.maxBytes"]?.asString(),
                             onSetCycleKind = { onEvent(PlanEditorEvent.SetCycleKind(it)) },
                             onSetDayOfMonth = { onEvent(PlanEditorEvent.SetDayOfMonth(it)) },
                             onSetEveryDays = { onEvent(PlanEditorEvent.SetEveryDays(it)) },
@@ -219,19 +229,15 @@ internal fun PlanEditorContent(
                         )
                     }
 
-                    val showFirstCycle = state.isNew ||
-                        state.form.firstCycle != FirstCycle.PhoneRecord ||
-                        state.form.firstCycleChoice != FirstCycleChoice.PhoneRecord ||
-                        (state.preview?.isEstimated == true)
-                    if (showFirstCycle) {
+                    if (showsThisCycle(state)) {
                         item(key = "this_cycle") {
                             ThisCycleSection(
-                                countedSoFarText = state.preview?.usedText?.substringBefore(" of ") ?: "0 GB",
+                                countedSoFarText = state.preview?.usedAmountText ?: "0 GB",
                                 firstCycleChoice = state.form.firstCycleChoice,
                                 enteredAmount = state.form.enteredAmount,
                                 enteredUnit = state.form.enteredUnit,
                                 unitSystem = state.unitSystem,
-                                enteredError = state.errors["enteredAmount"],
+                                enteredError = state.errors["enteredAmount"]?.asString(),
                                 onSelectChoice = { onEvent(PlanEditorEvent.SetFirstCycleChoice(it)) },
                                 onSetEnteredAmount = { onEvent(PlanEditorEvent.SetEnteredAmount(it)) },
                                 onSetEnteredUnit = { onEvent(PlanEditorEvent.SetEnteredUnit(it)) },
@@ -241,17 +247,17 @@ internal fun PlanEditorContent(
 
                     if (state.whatIf != null) {
                         item(key = "what_if") {
-                            val capVal = state.form.capText.trim().replace(',', '.').toDoubleOrNull()?.toInt()?.coerceAtLeast(1) ?: 10
-                            val extraVal = state.whatIf.amountText.trim().replace(',', '.').toDoubleOrNull()?.toInt()?.coerceAtLeast(0) ?: 0
+                            val capVal = state.form.capText.let(::westernDigits).trim().replace(',', '.').toDoubleOrNull()?.toInt()?.coerceAtLeast(1) ?: 10
+                            val extraVal = state.whatIf.amountText.let(::westernDigits).trim().replace(',', '.').toDoubleOrNull()?.toInt()?.coerceAtLeast(0) ?: 0
                             WhatIfCard(
                                 capGb = capVal,
                                 extraGb = extraVal,
-                                nowText = stringResource(R.string.plan_editor_what_if_now, state.whatIf.currentText.orEmpty()),
-                                withExtraText = stringResource(R.string.plan_editor_what_if_with, extraVal, state.whatIf.whatIfText.orEmpty()),
+                                nowText = stringResource(R.string.plan_editor_what_if_now, state.whatIf.currentText.asString()),
+                                withExtraText = stringResource(R.string.plan_editor_what_if_with, extraVal, state.whatIf.whatIfText?.asString().orEmpty()),
                                 unitSystem = state.unitSystem,
                                 onChangeExtraGb = { gb ->
                                     onEvent(PlanEditorEvent.SetWhatIfUnit(CapUnit.GB))
-                                    onEvent(PlanEditorEvent.SetWhatIfAmount(gb.toString()))
+                                    onEvent(PlanEditorEvent.SetWhatIfAmount(localDigits(gb.toString())))
                                 },
                             )
                         }
@@ -270,6 +276,18 @@ internal fun PlanEditorContent(
                             onAddFreeRule = { onEvent(PlanEditorEvent.AddFreeRule) },
                             onUpdateFreeRule = { idx, draft -> onEvent(PlanEditorEvent.UpdateFreeRule(idx, draft)) },
                             onRemoveFreeRule = { idx -> onEvent(PlanEditorEvent.RemoveFreeRule(idx)) },
+                        )
+                    }
+
+                    item(key = "scope") {
+                        ScopeSection(
+                            scope = state.form.scope,
+                            countedHours = state.form.countedHours,
+                            availableApps = state.availableApps,
+                            errors = state.errors,
+                            // Open for a plan that is already scoped; a plain plan keeps it folded away.
+                            initiallyExpanded = state.form.scope.mode != io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode.ALL || state.form.countedHours != null,
+                            onEvent = onEvent,
                         )
                     }
 
@@ -303,6 +321,9 @@ internal fun PlanEditorContent(
                             key != "everyDays" &&
                             key != "rollover.maxBytes" &&
                             key != "enteredAmount" &&
+                            key != "scope.packages" &&
+                            key != "countedHours.days" &&
+                            key != "countedHours.time" &&
                             !(key.startsWith("addOn.") && key.endsWith(".bytes"))
                     }
                     if (extraErrors.isNotEmpty()) {
@@ -310,7 +331,7 @@ internal fun PlanEditorContent(
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 extraErrors.values.forEach { msg ->
                                     Text(
-                                        text = msg,
+                                        text = msg.asString(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = palette.danger,
                                     )

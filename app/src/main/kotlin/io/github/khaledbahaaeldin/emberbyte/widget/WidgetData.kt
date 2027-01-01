@@ -1,6 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.widget
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import android.content.Context
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.AppGraph
 import io.github.khaledbahaaeldin.emberbyte.data.PlanRepository
 import io.github.khaledbahaaeldin.emberbyte.data.SettingsRepository
@@ -8,6 +10,7 @@ import io.github.khaledbahaaeldin.emberbyte.data.UsageRepository
 import io.github.khaledbahaaeldin.emberbyte.data.UnitSystem
 import io.github.khaledbahaaeldin.emberbyte.engine.model.*
 import io.github.khaledbahaaeldin.emberbyte.engine.plan.PlanUrgency
+import io.github.khaledbahaaeldin.emberbyte.plans.dailyAllowance
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -34,12 +37,38 @@ data class WidgetData(
     val zone: ZoneId = ZoneId.systemDefault(),
     val locale: Locale = Locale.getDefault(),
     val dormantText: String? = null,
+    /** Every plan, most urgent first, dormant ones last ([PlanUrgency.order]). */
+    val allPlans: List<PlanState> = emptyList(),
+    /** What the Plans screen shows as "per day" for the front plan, or null when it shows nothing. */
+    val dailyAllowanceBytes: Long? = null,
+    /** Forecast of the front plan, null when there is not enough history. */
+    val forecast: Forecast? = null,
+    /** Exactly seven dated days, oldest first, today last, zero-filled. */
+    val week: List<WeekDay> = emptyList(),
+    /** When usage was last sampled; null when unknown. Drives the "Updated HH:mm" state. */
+    val lastSampleAt: Instant? = null,
 ) {
     companion object {
         suspend fun load(
             usage: UsageRepository, plans: PlanRepository, settings: SettingsRepository, clock: Clock,
             locale: Locale = Locale.getDefault(), speedTimeoutMillis: Long = 500L,
         ): WidgetSnapshot = WidgetDataLegacy.load(usage, plans, settings, clock, locale, speedTimeoutMillis)
+    }
+}
+
+/** One bar of the week chart. */
+data class WeekDay(val date: java.time.LocalDate, val bytes: Long)
+
+/** Builds exactly seven days ending on [today], filling days without a sample with zero. */
+internal fun weekDays(points: List<UsagePoint>, today: java.time.LocalDate, zone: ZoneId): List<WeekDay> {
+    val byDate = HashMap<java.time.LocalDate, Long>()
+    for (p in points) {
+        val d = p.start.atZone(zone).toLocalDate()
+        byDate[d] = (byDate[d] ?: 0L) + p.totalBytes
+    }
+    return (6 downTo 0).map { back ->
+        val d = today.minusDays(back.toLong())
+        WeekDay(d, byDate[d] ?: 0L)
     }
 }
 
@@ -52,6 +81,7 @@ data class WidgetData(
 suspend fun loadWidgetData(
     graph: AppGraph,
     now: Instant,
+    context: Context,
     permissionOverride: Boolean? = null,
     speedTimeoutMillis: Long = 500L,
 ): WidgetData {
@@ -70,7 +100,8 @@ suspend fun loadWidgetData(
             permissionGranted = false,
             estimated = false,
             now = now,
-            zone = zone
+            zone = zone,
+            week = weekDays(emptyList(), now.atZone(zone).toLocalDate(), zone),
         )
     }
 
@@ -93,9 +124,14 @@ suspend fun loadWidgetData(
     val weekStart = todayDate.minusDays(6).atStartOfDay(zone).toInstant()
     val dailyPoints = graph.usage.observeSeries(DateRange(weekStart, todayEnd), Granularity.DAY).firstOrNull() ?: emptyList()
     val dailyBytes: List<Long> = dailyPoints.map { it.totalBytes }
+    val week = weekDays(dailyPoints, todayDate, zone)
+    val ordered = PlanUrgency.order(activeStates, now)
+    val allowance = frontPlan?.let { dailyAllowance(it.remainingBytes, it.daysLeft) }
+    val forecast = frontPlan?.let { graph.plans.observeForecast(it.plan.id).firstOrNull() }
+    val lastSampleAt = graph.usage.observeCoverage().firstOrNull()?.lastSampleAt
 
     val estimated = frontPlan?.isApproximate ?: false
-    val dormantText = if (frontPlan == null) resolveDormantText(graph, now) else null
+    val dormantText = if (frontPlan == null) resolveDormantText(graph, now, context) else null
     val settings = graph.settings.observe().firstOrNull()
     val units = settings?.unitSystem ?: UnitSystem.DECIMAL
 
@@ -112,21 +148,26 @@ suspend fun loadWidgetData(
         now = now,
         zone = zone,
         locale = Locale.getDefault(),
-        dormantText = dormantText
+        dormantText = dormantText,
+        allPlans = ordered,
+        dailyAllowanceBytes = allowance,
+        forecast = forecast,
+        week = week,
+        lastSampleAt = lastSampleAt,
     )
 }
 
 /**
  * Returns formatted "Starts <date>" text when all plans are dormant, or null.
  */
-suspend fun resolveDormantText(graph: AppGraph, now: Instant): String? {
+suspend fun resolveDormantText(graph: AppGraph, now: Instant, context: Context): String? {
     val activeStates = graph.plans.observeActivePlanStates().firstOrNull() ?: emptyList()
     val dormantOnly = activeStates.filter { it.isDormant }
     if (dormantOnly.isEmpty()) return null
 
-    val earliest = dormantOnly.mapNotNull { it.startsAt }.minOrNull() ?: return "Starts next cycle"
+    val earliest = dormantOnly.mapNotNull { it.startsAt }.minOrNull() ?: return context.getString(R.string.w_starts_next_cycle)
     val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-    return "Starts ${formatter.format(earliest.atZone(graph.clock.zone))}"
+    return context.getString(R.string.w_starts_on, localDigits(formatter.format(earliest.atZone(graph.clock.zone))))
 }
 
 // -------------------------------------------------------------------------

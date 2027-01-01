@@ -47,11 +47,13 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
+internal fun isDecimalPoint(char: Char): Boolean = char == '.' || char == '٫'
+
 internal fun digitSlotKey(text: String, index: Int): Int {
-    val dotIndex = text.indexOf('.')
+    val dotIndex = text.indexOfFirst(::isDecimalPoint)
     val char = text[index]
     return when {
-        char == '.' -> 0
+        isDecimalPoint(char) -> 0
         dotIndex >= 0 -> if (index < dotIndex) -(dotIndex - index) else (index - dotIndex)
         else -> -(text.length - index)
     }
@@ -258,9 +260,12 @@ fun MorphingNumber(
             if (unit.isNotEmpty()) {
                 Text(
                     text = if (unit.startsWith(" ") || unit.startsWith("/")) unit else " $unit",
-                    modifier = Modifier.clearAndSetSemantics { },
+                    modifier = Modifier.testTag("morphing_unit").clearAndSetSemantics { },
                     style = unitStyle ?: style,
                     color = color,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
         }

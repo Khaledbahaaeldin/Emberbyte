@@ -45,6 +45,17 @@ class InMemoryUsageStore : UsageStore {
 
     override suspend fun upsertAppMeta(meta: List<AppMeta>) = this.meta.update { map -> map + meta.associateBy { it.uid } }
 
+    override suspend fun retireHistory(uid: Int, before: Instant, previous: AppMeta) {
+        val moving = hours.value.filterKeys { it.uid == uid && it.hourStart < before }
+        if (moving.isEmpty()) return
+        val lowest = (hours.value.keys.map { it.uid } + meta.value.keys).minOrNull() ?: 0
+        val retired = minOf(lowest, -1000) - 1
+        hours.update { map ->
+            map - moving.keys + moving.map { (key, row) -> key.copy(uid = retired) to row.copy(uid = retired) }
+        }
+        meta.update { it + (retired to previous.copy(uid = retired)) }
+    }
+
     override suspend fun insertGap(gap: CoverageGap) = gapList.update { it + gap }
 
     override suspend fun saveCheckpoint(source: String, reading: CounterReading) =

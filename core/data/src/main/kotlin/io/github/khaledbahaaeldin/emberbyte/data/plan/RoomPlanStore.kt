@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.data.plan
 
+import android.util.Log
+import org.json.JSONObject
 import io.github.khaledbahaaeldin.emberbyte.data.PlanSnapshot
 import io.github.khaledbahaaeldin.emberbyte.data.db.*
 import io.github.khaledbahaaeldin.emberbyte.engine.model.*
@@ -51,7 +53,20 @@ internal fun Plan.toEntity(): PlanEntity {
         firstCycleAt = at,
         firstCycleStart = start,
         pinned = pinned,
+        scopeMode = scope.mode.name,
+        scopePackages = PlanJson.packagesToJson(scope.packages),
+        hoursJson = countedHours?.let { PlanJson.hoursToJson(it).toString() },
     )
+}
+
+private const val TAG = "RoomPlanStore"
+
+/** Reads one stored column; when it cannot be read, says which plan and column on the log (no user-visible change) and lets the plan be skipped. */
+private fun <T> PlanEntity.unreadableAs(column: String, read: () -> T): T = try {
+    read()
+} catch (e: Exception) {
+    Log.w(TAG, "Plan $id skipped: unreadable $column", e)
+    throw e
 }
 
 internal fun PlanEntity.toDomainOrNull(): Plan? = runCatching {
@@ -82,6 +97,10 @@ internal fun PlanEntity.toDomainOrNull(): Plan? = runCatching {
         archived = archived,
         firstCycle = fc,
         pinned = pinned,
+        // An unreadable scope or hours value skips the plan like any other unreadable column (the row stays in the database);
+        // quietly turning it into "count everything" would show a wrong number as if it were right.
+        scope = unreadableAs("scopeMode/scopePackages") { AppScope(AppScopeMode.valueOf(scopeMode), PlanJson.packagesFromJson(scopePackages)) },
+        countedHours = unreadableAs("hoursJson") { hoursJson?.let { PlanJson.hoursFromJson(JSONObject(it)) } },
     )
 }.getOrNull()
 internal fun AddOn.toEntity() = AddOnEntity(id, planId, label, bytes, validFrom.toEpochMilli(), validUntil.toEpochMilli())

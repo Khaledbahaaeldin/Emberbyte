@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,7 +54,7 @@ fun DateField(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val locale: Locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
-    val dateFormatted = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(date)
+    val dateFormatted = localDigits(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(date))
 
     OutlinedButton(
         onClick = { open = true },
@@ -111,9 +112,9 @@ fun TimeField(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
-    val timeFormatted = DateFormat.getTimeFormat(context).format(
+    val timeFormatted = localDigits(DateFormat.getTimeFormat(context).format(
         Date.from(time.atDate(LocalDate.now()).atZone(ZoneId.systemDefault()).toInstant()),
-    )
+    ))
 
     OutlinedButton(
         onClick = { open = true },

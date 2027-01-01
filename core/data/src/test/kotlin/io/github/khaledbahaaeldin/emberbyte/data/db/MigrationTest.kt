@@ -51,7 +51,7 @@ class MigrationTest {
         val name = "migration-test.db"
         context.deleteDatabase(name)
         createVersion1(name)
-        val room = Room.databaseBuilder(context, EmberbyteDatabase::class.java, name).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
+        val room = Room.databaseBuilder(context, EmberbyteDatabase::class.java, name).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
         assertEquals(1, room.usageDao().minuteRows(0L, Long.MAX_VALUE).size)
         val id = room.planDao().putPlan(PlanEntity(name = "Main", subscriptionId = null, capBytes = 1, cycleJson = "{}", rolloverJson = "{}", archived = false))
         assertEquals(1L, id)
@@ -66,7 +66,7 @@ class MigrationTest {
         context.deleteDatabase(name)
         createVersion1(name)
         val room = Room.databaseBuilder(context, EmberbyteDatabase::class.java, name)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build()
         assertEquals(1, room.usageDao().minuteRows(0L, Long.MAX_VALUE).size)
         val planId = room.planDao().putPlan(PlanEntity(name = "Main", subscriptionId = null, capBytes = 1, cycleJson = "{}", rolloverJson = "{}", archived = false))
@@ -113,7 +113,7 @@ class MigrationTest {
         context.deleteDatabase(name)
         createVersion3(name)
         val room = Room.databaseBuilder(context, EmberbyteDatabase::class.java, name)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build()
         val plan1 = room.planDao().plan(1)!!
         assertEquals("Main", plan1.name)
@@ -151,7 +151,7 @@ class MigrationTest {
         context.deleteDatabase(name)
         createVersion3(name)
         val room = Room.databaseBuilder(context, EmberbyteDatabase::class.java, name)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build()
         assertEquals(1, room.usageDao().minuteRows(0L, Long.MAX_VALUE).size)
         assertEquals(1, room.usageDao().hourlyRows(0L, Long.MAX_VALUE).size)
@@ -160,14 +160,14 @@ class MigrationTest {
         context.deleteDatabase(name)
     }
 
-    @Test fun schema_4_validates_after_migration(): Unit = runBlocking {
+    @Test fun the_latest_schema_validates_after_migration(): Unit = runBlocking {
         val name = "migration-3-4-schema.db"
         context.deleteDatabase(name)
         createVersion3(name)
         val room = Room.databaseBuilder(context, EmberbyteDatabase::class.java, name)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build()
-        assertEquals(4, room.openHelper.writableDatabase.version)
+        assertEquals(5, room.openHelper.writableDatabase.version)
         room.close()
         context.deleteDatabase(name)
     }

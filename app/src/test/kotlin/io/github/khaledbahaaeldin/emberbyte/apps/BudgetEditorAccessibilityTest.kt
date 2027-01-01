@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -43,7 +44,7 @@ class BudgetEditorAccessibilityTest {
             period = BudgetPeriod.DAILY,
             planId = null,
             warnAtPercent = 80,
-            errors = mapOf("limitBytes" to "Enter a number greater than zero"),
+            errors = mapOf("limitBytes" to UiText.raw("Enter a number greater than zero")),
             saving = false,
             isEdit = false,
         )

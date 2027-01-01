@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.westernDigits
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -186,13 +188,13 @@ internal fun AmountStep(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
             deltas.forEach { delta ->
-                val label = if (delta > 0) "+$delta" else "$delta"
+                val label = localDigits(if (delta > 0) "+$delta" else "$delta")
                 FilterChip(
                     selected = false,
                     onClick = {
-                        val current = state.capText.trim().replace(',', '.').toBigDecimalOrNull() ?: BigDecimal.ZERO
+                        val current = state.capText.let(::westernDigits).trim().replace(',', '.').toBigDecimalOrNull() ?: BigDecimal.ZERO
                         val next = (current + BigDecimal.valueOf(delta.toLong())).max(BigDecimal.ONE)
-                        val formatted = next.stripTrailingZeros().toPlainString().replace('.', decimalSeparator)
+                        val formatted = localDigits(next.stripTrailingZeros().toPlainString().replace('.', decimalSeparator))
                         onSetCap(formatted)
                     },
                     label = { Text(label) },

@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CycleWindow
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Plan
@@ -16,6 +21,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class PlansStatsTest {
     private val zone = ZoneOffset.UTC
     private val now = Instant.parse("2026-11-15T12:00:00Z")
@@ -157,11 +164,23 @@ class PlansStatsTest {
     }
 
     @Test
+    fun what_if_extra_cap_counts_calendar_days_across_a_spring_forward_cycle() {
+        // Cairo cycle 1 Apr to 1 May 2026 is 29 days 23 hours long but 30 calendar days. On the 20th (daysLeft 11)
+        // 1.98 GB of a 3 GB cap is used: pace over 30 days projects 2.97 GB (on track), over 29 days it would be 3.02 GB.
+        val zone = java.time.ZoneId.of("Africa/Cairo")
+        val start = java.time.LocalDate.of(2026, 4, 1).atStartOfDay(zone).toInstant()
+        val end = java.time.LocalDate.of(2026, 5, 1).atStartOfDay(zone).toInstant()
+        val base = sampleState(id = 1L, capBytes = 3_000_000_000L, usedBytes = 1_980_000_000L, daysLeft = 11)
+        val s = base.copy(window = CycleWindow(start, end))
+        assertEquals(PlanStatusKind.OnTrack, withExtraCap(s, extraBytes = 0L, zone = zone))
+    }
+
+    @Test
     fun restored_notice_is_null_for_zero_and_plural_aware() {
         assertNull(restoredNotice(0))
         assertNull(restoredNotice(-1))
-        val single = restoredNotice(1)!!
-        val plural = restoredNotice(3)!!
+        val single = restoredNotice(1)!!.en()
+        val plural = restoredNotice(3)!!.en()
         assertTrue(single.contains("1 archived plan"))
         assertTrue(plural.contains("3 archived plans"))
     }

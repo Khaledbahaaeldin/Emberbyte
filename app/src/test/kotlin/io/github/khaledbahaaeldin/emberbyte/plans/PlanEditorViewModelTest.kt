@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import androidx.lifecycle.SavedStateHandle
 import io.github.khaledbahaaeldin.emberbyte.data.PermissionState
 import io.github.khaledbahaaeldin.emberbyte.data.PlanRepository
@@ -53,6 +55,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
+import java.time.DayOfWeek
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -164,6 +170,85 @@ class PlanEditorViewModelTest {
         vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
         assertEquals("New", plans.observePlans().first().single().name)
         assertEquals(listOf(50), alerts.observeRules(id).first().map { it.thresholdPercent })       // 90 removed, 50 added
+        job.cancel()
+    }
+
+    @Test fun renaming_a_scoped_plan_keeps_its_scope_and_counted_hours() = runTest(dispatcher) {
+        val scope = AppScope(AppScopeMode.EXCEPT, setOf("com.video"))
+        val hours = CountedHours(setOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY), LocalTime.of(5, 0), LocalTime.MIDNIGHT)
+        val stored = Plan(0, "Day data", null, 7_500_000_000L, Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC), Rollover.None, scope = scope, countedHours = hours)
+        val id = (plans.upsertPlan(stored) as Outcome.Success).value
+        val vm = vm(id); val job = started(vm)
+        vm.onEvent(PlanEditorEvent.SetName("Daytime")); vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        val saved = plans.observePlans().first().single()
+        assertEquals("Daytime", saved.name)
+        assertEquals(scope, saved.scope)
+        assertEquals(hours, saved.countedHours)
+        job.cancel()
+    }
+
+    @Test fun a_scoped_plan_survives_a_restored_editor_too() = runTest(dispatcher) {
+        val scope = AppScope(AppScopeMode.ONLY, setOf("com.video"))
+        val id = (plans.upsertPlan(Plan(0, "Video", null, 5_000_000_000L, Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC), Rollover.None, scope = scope)) as Outcome.Success).value
+        val handle = SavedStateHandle()
+        val vm1 = vm(id, handle); val job1 = started(vm1)
+        vm1.onEvent(PlanEditorEvent.SetName("Edited"))     // the unsaved form is now stored in the handle
+        job1.cancel()
+        val vm2 = vm(id, handle); val job2 = started(vm2)
+        vm2.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        assertEquals(scope, plans.observePlans().first().single().scope)
+        job2.cancel()
+    }
+
+    @Test fun choosing_apps_and_hours_in_the_editor_creates_a_scoped_plan() = runTest(dispatcher) {
+        val vm = vm(); val job = started(vm)
+        vm.fill()
+        vm.onEvent(PlanEditorEvent.SetScopeMode(AppScopeMode.ONLY))
+        vm.onEvent(PlanEditorEvent.ToggleScopePackage("com.video"))
+        vm.onEvent(PlanEditorEvent.ToggleScopePackage("com.music"))
+        vm.onEvent(PlanEditorEvent.ToggleScopePackage("com.music"))   // tapped twice: off again
+        vm.onEvent(PlanEditorEvent.SetCountedHoursEnabled(true))
+        vm.onEvent(PlanEditorEvent.ToggleCountedDay(DayOfWeek.SUNDAY))
+        vm.onEvent(PlanEditorEvent.SetCountedStart(LocalTime.of(6, 30)))
+        vm.onEvent(PlanEditorEvent.SetCountedEnd(LocalTime.of(23, 0)))
+        assertTrue(vm.uiState.value.isDirty)
+        vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        val saved = plans.observePlans().first().single()
+        assertEquals(AppScope(AppScopeMode.ONLY, setOf("com.video")), saved.scope)
+        assertEquals(CountedHours(DayOfWeek.entries.toSet() - DayOfWeek.SUNDAY, LocalTime.of(6, 30), LocalTime.of(23, 0)), saved.countedHours)
+        job.cancel()
+    }
+
+    @Test fun switching_back_to_all_apps_and_hours_off_clears_them() = runTest(dispatcher) {
+        val stored = Plan(0, "Video", null, 5_000_000_000L, Cycle.MonthlyOnDay(1, LocalTime.MIDNIGHT, ZoneOffset.UTC), Rollover.None,
+            scope = AppScope(AppScopeMode.EXCEPT, setOf("com.video")),
+            countedHours = CountedHours(setOf(DayOfWeek.MONDAY), LocalTime.of(5, 0), LocalTime.MIDNIGHT))
+        val id = (plans.upsertPlan(stored) as Outcome.Success).value
+        val vm = vm(id); val job = started(vm)
+        vm.onEvent(PlanEditorEvent.SetScopeMode(AppScopeMode.ALL))
+        vm.onEvent(PlanEditorEvent.SetCountedHoursEnabled(false))
+        vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        val saved = plans.observePlans().first().single()
+        assertEquals(AppScope(), saved.scope)
+        assertNull(saved.countedHours)
+        job.cancel()
+    }
+
+    @Test fun an_only_plan_with_no_app_and_hours_with_no_day_are_refused_with_field_errors() = runTest(dispatcher) {
+        val vm = vm(); val job = started(vm)
+        vm.fill()
+        vm.onEvent(PlanEditorEvent.SetScopeMode(AppScopeMode.EXCEPT))
+        vm.onEvent(PlanEditorEvent.SetCountedHoursEnabled(true))
+        DayOfWeek.entries.forEach { vm.onEvent(PlanEditorEvent.ToggleCountedDay(it)) }
+        vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        assertTrue(plans.observePlans().first().isEmpty())
+        assertTrue("scope.packages" in vm.uiState.value.errors)
+        assertTrue("countedHours.days" in vm.uiState.value.errors)
+        vm.onEvent(PlanEditorEvent.ToggleCountedDay(DayOfWeek.MONDAY))
+        vm.onEvent(PlanEditorEvent.SetCountedStart(LocalTime.of(8, 0)))
+        vm.onEvent(PlanEditorEvent.SetCountedEnd(LocalTime.of(8, 0)))
+        vm.onEvent(PlanEditorEvent.Save); advanceUntilIdle()
+        assertTrue("countedHours.time" in vm.uiState.value.errors)
         job.cancel()
     }
 
@@ -299,7 +384,7 @@ class PlanEditorViewModelTest {
         val vm = vm(); val job = started(vm)
         assertNull(vm.uiState.value.preview)
         vm.fill(); advanceUntilIdle()
-        assertEquals("1.00 GB of 10.0 GB", vm.uiState.value.preview!!.usedText)
+        assertEquals("1.00 GB of 10.0 GB", vm.uiState.value.preview!!.usedText.en())
         vm.onEvent(PlanEditorEvent.SetCap("abc")); advanceUntilIdle()
         assertNull(vm.uiState.value.preview)
         job.cancel()
@@ -308,14 +393,14 @@ class PlanEditorViewModelTest {
     @Test fun the_sim_options_list_the_choices_and_follow_the_permission() = runTest(dispatcher) {
         val vm = vm(); val job = started(vm)
         assertEquals(listOf(null, 5, 8), vm.uiState.value.sims.map { it.subscriptionId })
-        assertEquals("Not tied to a SIM", vm.uiState.value.sims.first().label)
-        assertEquals("SIM 1 · Alpha", vm.uiState.value.sims[1].label)
+        assertEquals("Not tied to a SIM", vm.uiState.value.sims.first().label.en())
+        assertEquals("SIM 1 · Alpha", vm.uiState.value.sims[1].label.en())
         assertFalse(vm.uiState.value.needsPhonePermission)
         sims.sims = emptyList()
         permissions.set(PermissionState(usageAccess = true, notifications = true, phoneState = false)); advanceUntilIdle()
         assertTrue(vm.uiState.value.needsPhonePermission)
         assertEquals(listOf(null, 5), vm.uiState.value.sims.map { it.subscriptionId })     // "Not tied" and the default data SIM, which needs no permission
-        assertEquals("Default data SIM", vm.uiState.value.sims[1].label)
+        assertEquals("Default data SIM", vm.uiState.value.sims[1].label.en())
         job.cancel()
     }
 
@@ -473,7 +558,7 @@ class PlanEditorViewModelTest {
 
         val whatIf = vm.uiState.value.whatIf!!
         assertEquals("abc", whatIf.amountText)
-        assertEquals("Enter a number", whatIf.error)
+        assertEquals("Enter a number", whatIf.error.enOrNull())
         assertNull(whatIf.whatIfText)
         job.cancel()
     }

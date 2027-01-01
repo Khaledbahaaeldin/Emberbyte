@@ -1,5 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.westernDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.khaledbahaaeldin.emberbyte.data.PlanRepository
@@ -63,7 +67,7 @@ internal fun filterDecimalInput(
     for (ch in incoming) {
         when {
             ch.isDigit() -> Unit
-            ch == '.' || ch == ',' || ch == localeSeparator -> {
+            ch == '.' || ch == ',' || ch == '٫' || ch == localeSeparator -> {
                 separatorCount += 1
                 if (separatorCount > 1) return null
             }
@@ -91,7 +95,7 @@ internal fun validatePositiveAmount(
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return positiveError
     val normalized = trimmed.replace(',', '.')
-    val parsed = normalized.toBigDecimalOrNull() ?: return positiveError
+    val parsed = westernDigits(normalized).toBigDecimalOrNull() ?: return positiveError
     if (parsed.signum() <= 0) return positiveError
     val bytes = bytesOf(normalized, unit, unitSystem) ?: return maxError
     return if (bytes in 1L..MAX_PLAN_CAP_BYTES) null else maxError
@@ -107,9 +111,9 @@ data class PlanFlowState(
     val capUnit: CapUnit = CapUnit.GB,
     val cycleKind: CycleKind = CycleKind.Monthly,
     val dayOfMonth: Int = 1,
-    val dayOfMonthText: String = dayOfMonth.toString(),
+    val dayOfMonthText: String = localDigits(dayOfMonth.toString()),
     val everyDays: Int = 30,
-    val everyDaysText: String = everyDays.toString(),
+    val everyDaysText: String = localDigits(everyDays.toString()),
     val anchor: LocalDate = LocalDate.now(),
     val renewalTime: LocalTime = LocalTime.MIDNIGHT,
     val firstCycleChoice: FirstCycleChoice = FirstCycleChoice.PhoneRecord,
@@ -147,11 +151,11 @@ data class PlanFlowState(
         3 -> when (cycleKind) {
             CycleKind.Monthly -> {
                 val parsed = dayOfMonthText.toLongOrNull()
-                if (dayOfMonth in 1..31 && (dayOfMonthText == dayOfMonth.toString() || parsed in 1L..31L)) null else PlanFlowError.DayRange
+                if (dayOfMonth in 1..31 && (westernDigits(dayOfMonthText) == dayOfMonth.toString() || parsed in 1L..31L)) null else PlanFlowError.DayRange
             }
             CycleKind.EveryNDays -> {
                 val parsed = everyDaysText.toLongOrNull()
-                if (everyDays in 1..365 && (everyDaysText == everyDays.toString() || parsed in 1L..365L)) null else PlanFlowError.DaysRange
+                if (everyDays in 1..365 && (westernDigits(everyDaysText) == everyDays.toString() || parsed in 1L..365L)) null else PlanFlowError.DaysRange
             }
         }
         4 -> if (!isMidCycleApplicable) {
@@ -205,7 +209,7 @@ class PlanFlowViewModel(
         PlanFlowState(
             anchor = LocalDate.now(clock),
             dayOfMonth = 1,
-            dayOfMonthText = "1",
+            dayOfMonthText = localDigits("1"),
         ),
     )
     val uiState: StateFlow<PlanFlowState> = _uiState.asStateFlow()
@@ -215,12 +219,12 @@ class PlanFlowViewModel(
             val system = settings.observe().first().unitSystem
             val active = sims.activeSims().sortedBy { it.slotIndex }
             val defaultId = sims.defaultDataSubscriptionId()
-            val simList = mutableListOf(SimOptionUi(null, "Not tied to a SIM"))
+            val simList = mutableListOf(SimOptionUi(null, UiText.res(R.string.plans_sim_none)))
             if (defaultId >= 0 && active.none { it.subscriptionId == defaultId }) {
-                simList.add(SimOptionUi(defaultId, "Default data SIM"))
+                simList.add(SimOptionUi(defaultId, UiText.res(R.string.plans_sim_default)))
             }
             active.forEach { sim ->
-                simList.add(SimOptionUi(sim.subscriptionId, "SIM ${sim.slotIndex + 1} · ${sim.displayName}"))
+                simList.add(SimOptionUi(sim.subscriptionId, UiText.res(R.string.plans_sim_numbered, sim.slotIndex + 1, sim.displayName)))
             }
             _uiState.update { it.copy(unitSystem = system, sims = simList) }
             recomputeCycleDates(updateStepStructure = true)
@@ -257,9 +261,9 @@ class PlanFlowViewModel(
         val cycleEndLocalDate = window.end.atZone(zone).toLocalDate()
         val daysLeft = ChronoUnit.DAYS.between(todayLocalDate, cycleEndLocalDate).coerceAtLeast(0L).toInt()
 
-        val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
-        val startFormatted = window.start.atZone(zone).format(formatter)
-        val nextFormatted = window.end.atZone(zone).format(formatter)
+        val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+        val startFormatted = localDigits(window.start.atZone(zone).format(formatter))
+        val nextFormatted = localDigits(window.end.atZone(zone).format(formatter))
 
         _uiState.update { current ->
             val midCycle = if (updateStepStructure) todayLocalDate != cycleStartLocalDate else current.isMidCycleApplicable
@@ -350,7 +354,7 @@ class PlanFlowViewModel(
                 _uiState.update {
                     it.copy(
                         dayOfMonth = event.day,
-                        dayOfMonthText = if (event.day > 0) event.day.toString() else "",
+                        dayOfMonthText = if (event.day > 0) localDigits(event.day.toString()) else "",
                         fieldError = if (valid) null else PlanFlowError.DayRange,
                     )
                 }
@@ -384,7 +388,7 @@ class PlanFlowViewModel(
                 _uiState.update {
                     it.copy(
                         everyDays = event.days,
-                        everyDaysText = if (event.days > 0) event.days.toString() else "",
+                        everyDaysText = if (event.days > 0) localDigits(event.days.toString()) else "",
                         fieldError = if (valid) null else PlanFlowError.DaysRange,
                     )
                 }

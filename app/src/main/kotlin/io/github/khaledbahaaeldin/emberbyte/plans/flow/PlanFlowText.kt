@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.khaledbahaaeldin.emberbyte.R
@@ -12,7 +13,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * Translatable versions of [cycleSummaryLine] and [nextResetDescription]. The sentences come from
+ * The cycle summary and next-reset sentences. They come from
  * string resources; the dates and weekday names come from the locale. (The "1st, 2nd" suffix of
  * [ordinalDay] is English only for now.)
  */
@@ -38,6 +39,6 @@ internal fun nextResetText(cycle: Cycle, now: Instant, zone: ZoneId, locale: Loc
     val nextDate = CycleCalculator.windowAt(cycle, now).end.atZone(zone).toLocalDate()
     return stringResource(
         R.string.plan_flow_next_reset,
-        DateTimeFormatter.ofPattern("EEE d MMMM", locale).format(nextDate),
+        localDigits(DateTimeFormatter.ofPattern("EEE d MMMM", locale).format(nextDate)),
     )
 }

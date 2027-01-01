@@ -241,4 +241,20 @@ class PlanFlowViewModelTest {
         val created = vm.uiState.value.createdPlanId?.let { id -> repo.observePlans().first().firstOrNull { it.id == id } }
         assertNotNull(created)
     }
+
+    @Test
+    fun cycle_dates_are_written_in_the_phones_language() = runTest(dispatcher) {
+        val before = java.util.Locale.getDefault()
+        java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar"))
+        try {
+            val (vm, _) = createViewModel()
+            advanceUntilIdle()
+            vm.onEvent(PlanFlowEvent.SetDayOfMonth(1))
+            val start = vm.uiState.value.currentCycleStartText
+            org.junit.Assert.assertTrue("still English: '$start'", start.isNotEmpty() && start.none { it in 'a'..'z' || it in 'A'..'Z' })
+        } finally {
+            java.util.Locale.setDefault(before)
+        }
+    }
+
 }

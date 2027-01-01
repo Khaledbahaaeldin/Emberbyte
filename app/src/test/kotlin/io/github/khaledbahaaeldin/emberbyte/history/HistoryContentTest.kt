@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -170,7 +171,7 @@ class HistoryContentTest {
             totalBytes = 1_480_000_000L,
             averageBytes = 210_000_000L,
             units = io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits.DECIMAL,
-            rangeLabel = "28 Sep to 5 Oct 2026",
+            rangeLabel = UiText.raw("28 Sep to 5 Oct 2026"),
         )
         rule.setContent {
             EmberbyteTheme(EmberbyteThemeSpec.Default) {

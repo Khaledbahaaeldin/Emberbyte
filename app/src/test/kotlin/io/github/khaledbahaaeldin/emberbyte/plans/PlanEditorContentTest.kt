@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.i18n.uiErrors
 import androidx.activity.addCallback
 
 import androidx.compose.foundation.layout.Box
@@ -98,7 +100,7 @@ class PlanEditorContentTest {
     }
 
     @Test fun errors_are_shown_under_their_fields() {
-        show(state.copy(errors = mapOf("name" to "Enter a name of up to 40 characters", "capBytes" to "Enter a number greater than zero")))
+        show(state.copy(errors = uiErrors("name" to "Enter a name of up to 40 characters", "capBytes" to "Enter a number greater than zero")))
         rule.onNodeWithText("Enter a name of up to 40 characters").assertIsDisplayed()
         scrollToText("Enter a number greater than zero")
         rule.onNodeWithText("Enter a number greater than zero").assertIsDisplayed()
@@ -237,7 +239,7 @@ class PlanEditorContentTest {
             "rollover.maxBytes",
             "form",
         )
-        show(state.copy(form = formWithAllSections, errors = keys.associateWith { "Problem $it" }))
+        show(state.copy(form = formWithAllSections, errors = keys.associateWith { UiText.raw("Problem $it") }))
         for (key in keys) {
             scrollToText("Problem $key")
             rule.onNodeWithText("Problem $key").assertIsDisplayed()
@@ -247,14 +249,14 @@ class PlanEditorContentTest {
     @Test fun cycle_days_error_is_shown_under_every_n_days() {
         show(state.copy(
             form = state.form.copy(cycleKind = CycleKind.EveryNDays, everyDays = 10),
-            errors = mapOf("cycle.days" to "Problem cycle.days"),
+            errors = uiErrors("cycle.days" to "Problem cycle.days"),
         ))
         scrollToText("Problem cycle.days")
         rule.onNodeWithText("Problem cycle.days").assertIsDisplayed()
     }
 
     @Test fun unknown_error_key_is_shown_above_save() {
-        show(state.copy(errors = mapOf("unknown.key" to "Problem unknown.key")))
+        show(state.copy(errors = uiErrors("unknown.key" to "Problem unknown.key")))
         scrollToText("Problem unknown.key")
         rule.onNodeWithText("Problem unknown.key").assertIsDisplayed()
     }
@@ -327,8 +329,8 @@ class PlanEditorContentTest {
         val whatIf = WhatIfUi(
             amountText = "5",
             unit = CapUnit.GB,
-            currentText = "runs out Mon (±1 day)",
-            whatIfText = "runs out Sun (±1 day)",
+            currentText = UiText.raw("runs out Mon (±1 day)"),
+            whatIfText = UiText.raw("runs out Sun (±1 day)"),
             error = null,
         )
         show(state.copy(isNew = false, planId = 1, whatIf = whatIf))
@@ -348,9 +350,9 @@ class PlanEditorContentTest {
         val whatIf = WhatIfUi(
             amountText = "0",
             unit = CapUnit.GB,
-            currentText = "runs out Mon (±1 day)",
+            currentText = UiText.raw("runs out Mon (±1 day)"),
             whatIfText = null,
-            error = "Enter a number",
+            error = UiText.raw("Enter a number"),
         )
         show(state.copy(isNew = false, planId = 1, whatIf = whatIf))
         scrollToText("What if")

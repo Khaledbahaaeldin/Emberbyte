@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.usage
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.FadeThrough
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.snap
@@ -53,6 +54,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalReduceMotion
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.UsageType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.palette.liveTile
 import io.github.khaledbahaaeldin.emberbyte.ui.design.tiles.AppIcon
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 /** Test-only readout of a row's share fill (0..1). */
 internal val RowShareFillKey = SemanticsPropertyKey<Float>("RowShareFill")
@@ -88,6 +91,8 @@ internal fun AppUsageRowItem(
     val wifi = formatBytes(ranked.row.wifiBytes, units)
     val mobile = formatBytes(ranked.row.mobileBytes, units)
     val tile = palette.liveTile()
+    val expandedLabel = stringResource(R.string.design_expanded)
+    val collapsedLabel = stringResource(R.string.design_collapsed)
 
     Column(
         modifier = modifier
@@ -97,7 +102,7 @@ internal fun AppUsageRowItem(
             .background(palette.text.copy(alpha = 0.07f))
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onToggle)
             .semantics(mergeDescendants = true) {
-                stateDescription = if (expanded) "Expanded" else "Collapsed"
+                stateDescription = if (expanded) expandedLabel else collapsedLabel
                 set(RowShareFillKey, fill.value)
             }
             .testTag("usage_row_${ranked.row.packageName}"),
@@ -142,9 +147,9 @@ internal fun AppUsageRowItem(
                         )
                         Text(
                             text = if (featured) {
-                                "Wi-Fi ${wifi.value} ${wifi.unit} · Mobile ${mobile.value} ${mobile.unit}"
+                                stringResource(R.string.design_wifi_and_mobile_amounts, wifi.value, wifi.unit, mobile.value, mobile.unit)
                             } else {
-                                "${ranked.percentOfDay}% of $dayWord"
+                                stringResource(R.string.design_percent_of_day, ranked.percentOfDay, dayWord)
                             },
                             style = EmberbyteType.grotesk(if (featured) UsageType.FeaturedSub else UsageType.RowSub, 500),
                             color = palette.muted,
@@ -163,12 +168,14 @@ internal fun AppUsageRowItem(
                             contentDescription = "${ranked.row.label}, ${amount.value} ${amount.unit}",
                         )
                         if (featured) {
-                            Text(
-                                text = "${ranked.percentOfDay}% of $dayWord",
-                                style = EmberbyteType.grotesk(UsageType.RowSub, 500),
-                                color = palette.muted,
-                                maxLines = 1,
-                            )
+                            FadeThrough(stringResource(R.string.design_percent_of_day, ranked.percentOfDay, dayWord)) { line ->
+                                Text(
+                                    text = line,
+                                    style = EmberbyteType.grotesk(UsageType.RowSub, 500),
+                                    color = palette.muted,
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
                 }
@@ -184,10 +191,10 @@ internal fun AppUsageRowItem(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text("Wi-Fi ${wifi.value} ${wifi.unit}", style = EmberbyteType.grotesk(UsageType.FeaturedSub, 500), color = palette.text)
-                    Text("Mobile ${mobile.value} ${mobile.unit}", style = EmberbyteType.grotesk(UsageType.FeaturedSub, 500), color = palette.text)
+                    Text(stringResource(R.string.design_wifi_amount, wifi.value, wifi.unit), style = EmberbyteType.grotesk(UsageType.FeaturedSub, 500), color = palette.text)
+                    Text(stringResource(R.string.design_mobile_amount, mobile.value, mobile.unit), style = EmberbyteType.grotesk(UsageType.FeaturedSub, 500), color = palette.text)
                     TextButton(onClick = onOpenApp, modifier = Modifier.heightIn(min = 48.dp).testTag("usage_row_details")) {
-                        Text("App details", style = EmberbyteType.grotesk(UsageType.Button, 700), color = palette.primary)
+                        Text(stringResource(R.string.design_app_details), style = EmberbyteType.grotesk(UsageType.Button, 700), color = palette.primary)
                     }
                 }
             }

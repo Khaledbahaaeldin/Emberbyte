@@ -1,6 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.data.plan
 
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
+import io.github.khaledbahaaeldin.emberbyte.engine.model.CountedHours
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.EmberbyteError
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FreeRule
@@ -20,6 +23,24 @@ class PlanValidationTest {
     private fun field(p: Plan) = PlanValidation.plan(p)?.field
 
     @Test fun a_good_plan_passes() = assertNull(PlanValidation.plan(ok))
+
+    // Rule chosen: ONLY and EXCEPT both need at least one app (an EXCEPT with no apps would be ALL in disguise).
+    @Test fun only_and_except_need_at_least_one_app() {
+        assertEquals("scope.packages", field(ok.copy(scope = AppScope(AppScopeMode.ONLY, emptySet()))))
+        assertEquals("scope.packages", field(ok.copy(scope = AppScope(AppScopeMode.EXCEPT, emptySet()))))
+        assertNull(PlanValidation.plan(ok.copy(scope = AppScope(AppScopeMode.ONLY, setOf("com.video")))))
+        assertNull(PlanValidation.plan(ok.copy(scope = AppScope(AppScopeMode.EXCEPT, setOf("com.video")))))
+        assertNull(PlanValidation.plan(ok.copy(scope = AppScope(AppScopeMode.ALL, emptySet()))))
+    }
+
+    @Test fun counted_hours_need_a_day_and_different_start_and_end() {
+        val day = setOf(DayOfWeek.MONDAY)
+        assertEquals("countedHours.days", field(ok.copy(countedHours = CountedHours(emptySet(), LocalTime.of(5, 0), LocalTime.of(0, 0)))))
+        assertEquals("countedHours.time", field(ok.copy(countedHours = CountedHours(day, LocalTime.of(5, 0), LocalTime.of(5, 0)))))
+        assertNull(PlanValidation.plan(ok.copy(countedHours = CountedHours(day, LocalTime.of(5, 0), LocalTime.of(0, 0)))))   // 05:00 to midnight
+        assertNull(PlanValidation.plan(ok.copy(countedHours = CountedHours(day, LocalTime.of(0, 0), LocalTime.of(5, 0)))))
+        assertNull(PlanValidation.plan(ok.copy(countedHours = CountedHours(day, LocalTime.of(22, 0), LocalTime.of(6, 0)))))   // crosses midnight
+    }
 
     @Test fun each_bad_field_is_named() {
         assertEquals("name", field(ok.copy(name = "  ")))
@@ -70,5 +91,29 @@ class PlanValidationTest {
         )
         val first = PlanValidation.plan(badPlan)
         assertEquals("name", first?.field)
+    }
+
+    @Test fun reasons_are_stable_codes_the_app_can_map_to_resources() {
+        val all = PlanValidation.planAll(
+            Plan(
+                id = 0, name = "", subscriptionId = -1, capBytes = 0L,
+                cycle = Cycle.MonthlyOnDay(0, LocalTime.MIDNIGHT, ZoneOffset.UTC),
+                rollover = Rollover.Capped(0L),
+            ),
+        )
+        assertEquals(ValidationCode.NAME_LENGTH, all["name"])
+        assertEquals(ValidationCode.CAP_POSITIVE, all["capBytes"])
+        assertEquals(ValidationCode.DAY_OF_MONTH_RANGE, all["cycle.dayOfMonth"])
+        assertEquals(ValidationCode.AMOUNT_POSITIVE, all["rollover.maxBytes"])
+        assertEquals(ValidationCode.CHOOSE_SIM, all["subscriptionId"])
+        val from = Instant.parse("2026-10-05T00:00:00Z")
+        val addOn = AddOn(0, 1, "Boost", 1, from, from.plusSeconds(60))
+        val rule = FreeRule(0, 1, "Night", setOf(DayOfWeek.MONDAY), LocalTime.of(0, 0), LocalTime.of(6, 0), null)
+        val scoped = PlanValidation.planAll(ok.copy(scope = AppScope(AppScopeMode.ONLY, emptySet())))
+        assertEquals(ValidationCode.CHOOSE_APP, scoped["scope.packages"])
+        assertEquals(ValidationCode.LABEL_REQUIRED, PlanValidation.freeRule(rule.copy(label = ""))?.reason)
+        assertEquals(ValidationCode.CHOOSE_DAY, PlanValidation.freeRule(rule.copy(days = emptySet()))?.reason)
+        assertEquals(ValidationCode.START_END_DIFFER, PlanValidation.freeRule(rule.copy(end = LocalTime.of(0, 0)))?.reason)
+        assertEquals(ValidationCode.AFTER_START, PlanValidation.addOn(addOn.copy(validUntil = from))?.reason)
     }
 }

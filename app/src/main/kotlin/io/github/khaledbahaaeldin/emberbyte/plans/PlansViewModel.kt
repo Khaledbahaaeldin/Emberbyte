@@ -1,5 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.home.forecastToText
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.khaledbahaaeldin.emberbyte.common.forecastSentence
@@ -41,15 +44,16 @@ class PlansViewModel(
     private val clock: Clock = SystemZoneClock(),
     private val locale: Locale = Locale.getDefault(),
     private val session: PlansSessionCoordinator = PlansSessionCoordinator(),
+    private val labelOf: (String) -> String = { it },
 ) : ViewModel() {
 
     private val localPendingDelete = MutableStateFlow<PlanSnapshot?>(null)
     private val expandedDetails = MutableStateFlow(false)
     private val whatIfExtraGb = MutableStateFlow(0)
-    private val whatIfSentence = MutableStateFlow<String?>(null)
+    private val whatIfSentence = MutableStateFlow<UiText?>(null)
 
     private data class Entry(val plan: Plan, val state: PlanState?, val forecast: Forecast?, val addOns: List<AddOn>)
-    private data class LocalControls(val expanded: Boolean, val extraGb: Int, val whatIfText: String?, val pendingDelete: PlanSnapshot?, val restoredCount: Int)
+    private data class LocalControls(val expanded: Boolean, val extraGb: Int, val whatIfText: UiText?, val pendingDelete: PlanSnapshot?, val restoredCount: Int)
 
     private val entries: Flow<List<Entry>> = plans.observePlans().flatMapLatest { list ->
         if (list.isEmpty()) flowOf(emptyList())
@@ -97,15 +101,15 @@ class PlansViewModel(
 
         val frontCard = frontState?.let { st ->
             val e = entriesById[st.plan.id]
-            planCardUi(st, e?.forecast, e?.addOns.orEmpty(), simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale)
+            planCardUi(st, e?.forecast, e?.addOns.orEmpty(), simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale, labelOf = labelOf)
         }
         val tileCards = orderedActive.filter { it.plan.id != frontState?.plan?.id }.mapNotNull { st ->
             val e = entriesById[st.plan.id] ?: return@mapNotNull null
-            planCardUi(st, e.forecast, e.addOns, simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale)
+            planCardUi(st, e.forecast, e.addOns, simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale, labelOf = labelOf)
         }
         val upcomingCards = upcomingStates.mapNotNull { st ->
             val e = entriesById[st.plan.id] ?: return@mapNotNull null
-            planCardUi(st, e.forecast, e.addOns, simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale)
+            planCardUi(st, e.forecast, e.addOns, simLabel(st.plan.subscriptionId, installed), units, now, clock.zone, locale, labelOf = labelOf)
         }
 
         val summary = summarize(states, now, clock.zone)
@@ -152,6 +156,7 @@ class PlansViewModel(
             whatIfSentence = ctrl.whatIfText,
             expandedDetails = ctrl.expanded,
             loaded = true,
+            units = units,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlansUiState())
 
@@ -204,25 +209,28 @@ class PlansViewModel(
                     val now = clock.instant()
                     val units = currentUnitSystem.toByteUnits()
                     val nowText = currentFrontForecast?.let {
-                        forecastSentence(forecastToUi(it, now, clock.zone, locale, state.remainingBytes))
-                    } ?: "Will last the cycle"
+                        forecastToText(it, now, clock.zone, locale, state.remainingBytes).sentence
+                    } ?: UiText.res(R.string.plans_whatif_lasts)
                     val outcome = plans.forecastWithExtraCap(targetId, extraBytes)
                     val newForecast = (outcome as? Outcome.Success)?.value
                     val nextText = newForecast?.let {
-                        forecastSentence(forecastToUi(it, now, clock.zone, locale, state.remainingBytes + extraBytes))
-                    } ?: "will last the cycle"
+                        forecastToText(it, now, clock.zone, locale, state.remainingBytes + extraBytes).sentence
+                    } ?: UiText.res(R.string.plans_whatif_lasts_lower)
                     val allowance = dailyAllowance(state.remainingBytes + extraBytes, state.daysLeft)
-                        ?.let { ", and you could use ${plainBytes(it, units)} a day" }.orEmpty()
-                    whatIfSentence.value = "Now: $nowText. With +${event.extraGb} GB: $nextText$allowance."
+                    whatIfSentence.value = if (allowance != null) {
+                        UiText.res(R.string.plans_whatif_result_allowance, nowText, event.extraGb, nextText, plainBytes(allowance, units))
+                    } else {
+                        UiText.res(R.string.plans_whatif_result, nowText, event.extraGb, nextText)
+                    }
                 }
             }
         }
     }
 
-    private fun simLabel(subscriptionId: Int?, installed: List<SimInfo>): String? = when {
+    private fun simLabel(subscriptionId: Int?, installed: List<SimInfo>): UiText? = when {
         subscriptionId == null -> null
         else -> installed.firstOrNull { it.subscriptionId == subscriptionId }
-            ?.let { "SIM ${it.slotIndex + 1} · ${it.displayName}" }
-            ?: if (subscriptionId == sims.defaultDataSubscriptionId()) "Default data SIM" else "SIM (not found)"
+            ?.let { UiText.res(R.string.plans_sim_numbered, it.slotIndex + 1, it.displayName) }
+            ?: if (subscriptionId == sims.defaultDataSubscriptionId()) UiText.res(R.string.plans_sim_default) else UiText.res(R.string.plans_sim_missing)
     }
 }

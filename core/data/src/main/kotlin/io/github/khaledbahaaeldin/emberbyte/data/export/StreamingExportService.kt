@@ -5,6 +5,7 @@ import io.github.khaledbahaaeldin.emberbyte.data.budget.BudgetStore
 import io.github.khaledbahaaeldin.emberbyte.data.plan.PlanStore
 import io.github.khaledbahaaeldin.emberbyte.data.store.UsageRetention
 import io.github.khaledbahaaeldin.emberbyte.data.store.UsageStore
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CONTRACT_VERSION
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.DateRange
@@ -64,7 +65,7 @@ class StreamingExportService(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Outcome.Failure(EmberbyteError.Storage(e.message ?: "Export failed"))
+        Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
     }
 
     override suspend fun exportJson(out: OutputStream): Outcome<Unit> = try {
@@ -152,6 +153,30 @@ class StreamingExportService(
 
             // pinned
             writer.name("pinned").value(plan.pinned)
+
+            // scope and countedHours: only written when the plan restricts something, so a plan that counts everything keeps the 1.0.x shape
+            if (plan.scope.mode != AppScopeMode.ALL) {
+                writer.name("scope")
+                writer.beginObject()
+                writer.name("mode").value(plan.scope.mode.name)
+                writer.name("packages")
+                writer.beginArray()
+                for (pkg in plan.scope.packages.sorted()) writer.value(pkg)
+                writer.endArray()
+                writer.endObject()
+            }
+            val hours = plan.countedHours
+            if (hours != null) {
+                writer.name("countedHours")
+                writer.beginObject()
+                writer.name("days")
+                writer.beginArray()
+                for (day in hours.days.sorted()) writer.value(day.name)
+                writer.endArray()
+                writer.name("start").value(hours.start.format(timeFormatter))
+                writer.name("end").value(hours.end.format(timeFormatter))
+                writer.endObject()
+            }
 
             // addOns
             writer.name("addOns")
@@ -264,6 +289,6 @@ class StreamingExportService(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Outcome.Failure(EmberbyteError.Storage(e.message ?: "Export failed"))
+        Outcome.Failure(EmberbyteError.Storage(e.message.orEmpty()))
     }
 }

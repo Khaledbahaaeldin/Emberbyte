@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.apps.detail
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -70,7 +75,7 @@ import kotlin.math.roundToInt
 
 internal fun UsagePoint.dayTitle(zone: java.time.ZoneId, locale: Locale): String {
     val d = start.atZone(zone)
-    return "${d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.SHORT, locale)}"
+    return localDigits("${d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.SHORT, locale)}")
 }
 
 /** Back, icon, title and package on one left edge, with pills for rank, share and network. */
@@ -83,6 +88,7 @@ internal fun DetailHeader(
     collapseProgress: () -> Float = { 0f },
 ) {
     val palette = LocalEmberbytePalette.current
+    val backDescription = stringResource(R.string.apps_detail_back)
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         IconButton(
             onClick = onBack,
@@ -90,7 +96,7 @@ internal fun DetailHeader(
                 .size(48.dp)
                 .clip(CircleShape)
                 .background(palette.primary.copy(alpha = 0.16f))
-                .semantics { contentDescription = "Back" }
+                .semantics { contentDescription = backDescription }
                 .testTag("detail_back"),
         ) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = palette.text)
@@ -102,7 +108,7 @@ internal fun DetailHeader(
             val titleIn = remember { Animatable(if (reduce) 1f else 0f) }
             LaunchedEffect(reduce) {
                 if (!reduce) {
-                    launch { entrance.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 180f)) }
+                    launch { entrance.animateTo(1f, motion.spatial()) }
                     kotlinx.coroutines.delay(200)
                     titleIn.animateTo(1f, motion.effects())
                 }
@@ -171,14 +177,15 @@ internal fun DetailHeader(
 }
 
 /** "#2 of 47 apps", "34% of all app data", "Mostly Wi-Fi" or "Uses mobile"; nothing for an app that is not ranked. */
+@Composable
 internal fun detailPills(state: AppDetailUiState): List<String> = buildList {
     if (state.rank > 0) {
-        add("#${state.rank} of ${state.appCount} apps")
-        add("${(state.shareOfAll * 100).roundToInt()}% of all app data")
+        add(pluralStringResource(R.plurals.apps_detail_pill_rank, state.appCount, state.rank, state.appCount))
+        add(stringResource(R.string.apps_detail_pill_share, (state.shareOfAll * 100).roundToInt()))
     }
     if (state.totalBytes > 0L) {
         val mobileShare = state.mobileBytes.toFloat() / state.totalBytes.toFloat()
-        add(if (mobileShare > 0.20f) "Uses mobile" else "Mostly Wi-Fi")
+        add(stringResource(if (mobileShare > 0.20f) R.string.apps_detail_pill_mobile else R.string.apps_detail_pill_wifi))
     }
 }
 
@@ -189,7 +196,6 @@ internal fun DetailRangeButtons(
     onSelect: (DetailRange) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalEmberbytePalette.current
     val shapes = listOf(
         io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.AppsShapes.PeriodStart,
         io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.AppsShapes.PeriodMiddle,
@@ -198,24 +204,26 @@ internal fun DetailRangeButtons(
     Row(modifier.fillMaxWidth().testTag("detail_range"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         DetailRange.entries.forEachIndexed { index, range ->
             val isSelected = range == selected
+            val style = io.github.khaledbahaaeldin.emberbyte.apps.rememberSegmentStyle(isSelected)
+            val rangeLabel = androidx.compose.ui.res.pluralStringResource(R.plurals.apps_detail_range_days, range.days, range.days)
             Box(
                 modifier = Modifier
-                    .weight(if (isSelected) 1.25f else 1f)
+                    .weight(style.weight)
                     .heightIn(min = 48.dp)
                     .clip(shapes[index])
-                    .background(if (isSelected) palette.primary else palette.text.copy(alpha = 0.09f))
+                    .background(style.container)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSelect(range) }
                     .semantics {
                         this.selected = isSelected
-                        contentDescription = "${range.days} days"
+                        contentDescription = rangeLabel
                     }
                     .testTag("detail_range_${range.days}"),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    "${range.days} days",
+                    rangeLabel,
                     style = EmberbyteType.grotesk(DetailType.Button, 700),
-                    color = if (isSelected) palette.onPrimary else palette.text,
+                    color = style.content,
                     maxLines = 1,
                 )
             }
@@ -260,15 +268,14 @@ internal fun DetailChart(
     var selected by remember(state.range) { mutableStateOf<Int?>(null) }
     val max = (points.maxOfOrNull { it.totalBytes } ?: 0L).coerceAtLeast(1L)
     val average = if (points.isEmpty()) 0L else points.sumOf { it.totalBytes } / points.size
-    val perUnit = if (state.range == DetailRange.Quarter) "a week" else "a day"
-    val title = if (state.range == DetailRange.Quarter) "Each week" else "Each day"
+    val title = stringResource(if (state.range == DetailRange.Quarter) R.string.apps_detail_each_week else R.string.apps_detail_each_day)
     val busiest = points.withIndex().maxByOrNull { it.value.totalBytes }
 
     DetailCard(modifier = modifier.testTag("detail_chart_card"), corner = Corner.BottomStart) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = EmberbyteType.grotesk(DetailType.CardTitle, 700), color = palette.text)
             val avg = formatBytes(average, state.units)
-            Text("average ${avg.value} ${avg.unit} $perUnit", style = MaterialTheme.typography.labelMedium, color = palette.muted)
+            Text(stringResource(if (state.range == DetailRange.Quarter) R.string.apps_detail_average_week else R.string.apps_detail_average_day, "${avg.value} ${avg.unit}"), style = MaterialTheme.typography.labelMedium, color = palette.muted)
         }
         ForceLtr {
             Box(
@@ -292,30 +299,30 @@ internal fun DetailChart(
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     points.forEachIndexed { index, point ->
-                        val grow = remember(state.range, points.size) { Animatable(if (reduce) 1f else 0f) }
-                        LaunchedEffect(state.range, points.size, reduce) {
-                            if (reduce) grow.snapTo(1f) else {
-                                kotlinx.coroutines.delay(35L * index)
-                                grow.animateTo(1f, motion.spatial())
-                            }
+                        // Keyed by position, so a change of range morphs each bar from its old height; the first one grows from zero.
+                        val fraction = point.totalBytes.toFloat() / max
+                        val grow = remember { Animatable(if (reduce) fraction else 0f) }
+                        LaunchedEffect(fraction, reduce) {
+                            if (reduce) grow.snapTo(fraction) else grow.animateTo(fraction, motion.spatial())
                         }
                         val dim = selected != null && selected != index
                         val dayText = point.dayTitle(zone, locale)
-                        val amountText = spokenBytes(point.totalBytes, state.units)
+                        val amountText = spokenBytes(point.totalBytes, state.units).asString()
+                        val dayDescription = stringResource(R.string.common_spoken_pair, dayText, amountText)
                         Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .graphicsLayer { alpha = if (dim) 0.4f else 1f }
                                 .semantics {
-                                    contentDescription = "$dayText, $amountText"
+                                    contentDescription = dayDescription
                                     this.selected = selected == index
                                 }
                                 .testTag("detail_bar_$index"),
                             verticalArrangement = Arrangement.Bottom,
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            val height = (150f * (point.totalBytes.toFloat() / max) * grow.value)
+                            val height = (150f * grow.value).coerceAtLeast(0f)
                             val wifiShare = if (point.totalBytes == 0L) 0f else point.wifiBytes.toFloat() / point.totalBytes
                             Column(Modifier.fillMaxWidth().height(height.dp), verticalArrangement = Arrangement.Bottom) {
                                 if (point.mobileBytes > 0L) {
@@ -361,7 +368,7 @@ internal fun DetailChart(
                     Text(
                         text = if (!show) "" else when (state.range) {
                             DetailRange.Week -> d.dayOfWeek.getDisplayName(TextStyle.NARROW, locale)
-                            DetailRange.Month -> d.dayOfMonth.toString()
+                            DetailRange.Month -> localDigits(d.dayOfMonth.toString())
                             DetailRange.Quarter -> d.month.getDisplayName(TextStyle.SHORT, locale)
                         },
                         style = MaterialTheme.typography.labelSmall,
@@ -383,12 +390,12 @@ internal fun DetailChart(
             ForceLtr {
                 Column(Modifier.semantics(mergeDescendants = true) {}.testTag("detail_chart_caption")) {
                     Text(
-                        "${shown.dayTitle(zone, locale)} · ${amount.value} ${amount.unit}",
+                        stringResource(R.string.sampler_dot_2, shown.dayTitle(zone, locale), "${amount.value} ${amount.unit}"),
                         style = EmberbyteType.grotesk(DetailType.Label, 700),
                         color = palette.text,
                     )
                     Text(
-                        "Wi-Fi ${wifi.value} ${wifi.unit} · Mobile ${mobile.value} ${mobile.unit}",
+                        stringResource(R.string.apps_row_split, "${wifi.value} ${wifi.unit}", "${mobile.value} ${mobile.unit}"),
                         style = MaterialTheme.typography.labelMedium,
                         color = palette.muted,
                     )
@@ -396,9 +403,9 @@ internal fun DetailChart(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            LegendDot("Wi-Fi", palette.primary)
-            LegendDot("Mobile", palette.accent)
-            LegendDot("average", palette.muted)
+            LegendDot(stringResource(R.string.apps_network_wifi), palette.primary)
+            LegendDot(stringResource(R.string.apps_network_mobile), palette.accent)
+            LegendDot(stringResource(R.string.apps_detail_legend_average), palette.muted)
         }
     }
 }
@@ -417,10 +424,12 @@ fun HourPattern(
     hours: LongArray,
     units: ByteUnits,
     modifier: Modifier = Modifier,
-    title: String = "When you use it, by hour",
+    title: String? = null,
     perDay: Int = 1,
 ) {
+    val motion = io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion()
     val palette = LocalEmberbytePalette.current
+    val cardTitle = title ?: stringResource(R.string.apps_detail_hours_title)
     var selected by remember { mutableStateOf<Int?>(null) }
     val max = hours.maxOrNull() ?: 0L
     val total = hours.sum()
@@ -429,7 +438,7 @@ fun HourPattern(
     val largest = parts.maxByOrNull { it.percent }
 
     DetailCard(modifier = modifier.testTag("detail_hours_card"), corner = Corner.TopEnd) {
-        Text(title, style = EmberbyteType.grotesk(DetailType.CardTitle, 700), color = palette.text)
+        Text(cardTitle, style = EmberbyteType.grotesk(DetailType.CardTitle, 700), color = palette.text)
         ForceLtr {
             Box(
                 Modifier
@@ -449,9 +458,10 @@ fun HourPattern(
                         LaunchedEffect(Unit) {
                             if (pop.value < 1f) {
                                 kotlinx.coroutines.delay(30L * hour)
-                                pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 400f))
+                                pop.animateTo(1f, motion.fastSpatial())
                             }
                         }
+                        val hourDescription = stringResource(R.string.common_spoken_pair, hourLabel(hour), spokenBytes(value, units).asString())
                         Box(
                             Modifier
                                 .weight(1f)
@@ -466,7 +476,7 @@ fun HourPattern(
                                 .background(palette.primary.copy(alpha = hourIntensity(value, max)))
                                 .then(if (selected == hour) Modifier.background(palette.text.copy(alpha = 0.25f)) else Modifier)
                                 .semantics {
-                                    contentDescription = "${hourLabel(hour)}, ${spokenBytes(value, units)}"
+                                    contentDescription = hourDescription
                                     this.selected = selected == hour
                                 }
                                 .testTag("detail_hour_$hour"),
@@ -485,29 +495,32 @@ fun HourPattern(
         val caption = selected?.let {
             val amount = formatBytes(hours[it] / perDay.coerceAtLeast(1), units)
             val percent = if (total == 0L) 0 else Math.round(hours[it] * 100.0 / total).toInt()
-            val unitSuffix = if (perDay > 1) " a day" else ""
-            "${hourLabel(it)} · ${amount.value} ${amount.unit}$unitSuffix · $percent% of ${if (perDay > 1) "your data" else "its data"}"
+            val amountText = "${amount.value} ${amount.unit}"
+            if (perDay > 1) stringResource(R.string.apps_detail_hour_selected_day, hourLabel(it), amountText, percent)
+            else stringResource(R.string.apps_detail_hour_selected, hourLabel(it), amountText, percent)
         } ?: if (total > 0L) {
-            "Busiest: ${hourLabel(window.startHour)} to ${hourLabel(window.startHour + window.width)}, ${window.percentOfTotal}% of its data"
+            stringResource(R.string.apps_detail_hour_busiest, hourLabel(window.startHour), hourLabel(window.startHour + window.width), window.percentOfTotal)
         } else {
-            "No hourly pattern yet"
+            stringResource(R.string.apps_detail_hour_none)
         }
         Text(caption, style = EmberbyteType.grotesk(DetailType.Label, 600), color = palette.text, modifier = Modifier.testTag("detail_hour_caption"))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             parts.forEach { part ->
                 val isLargest = part == largest && part.percent > 0
+                val partName = part.name.asString()
+                val partDescription = stringResource(R.string.apps_detail_part_description, partName, part.percent)
                 Column(
                     Modifier
                         .weight(1f)
                         .clip(MaterialTheme.shapes.medium)
                         .background(if (isLargest) palette.primary.copy(alpha = 0.24f) else palette.text.copy(alpha = 0.07f))
                         .padding(vertical = 10.dp, horizontal = 6.dp)
-                        .semantics(mergeDescendants = true) { contentDescription = "${part.name}, ${part.percent}%" }
-                        .testTag("detail_part_${part.name.lowercase()}"),
+                        .semantics(mergeDescendants = true) { contentDescription = partDescription }
+                        .testTag("detail_part_${part.key}"),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text("${part.percent}%", style = EmberbyteType.grotesk(DetailType.PartPercent, 700), color = palette.text)
-                    Text(part.name, style = MaterialTheme.typography.labelSmall, color = palette.muted, maxLines = 1)
+                    Text(localDigits("${part.percent}%"), style = EmberbyteType.grotesk(DetailType.PartPercent, 700), color = palette.text)
+                    Text(partName, style = MaterialTheme.typography.labelSmall, color = palette.muted, maxLines = 1)
                 }
             }
         }
@@ -522,30 +535,26 @@ internal fun NetworkImpactCard(state: AppDetailUiState, modifier: Modifier = Mod
     val wifiShare = if (total == 0L) 0.5f else state.wifiBytes.toFloat() / total
     val mobileShare = 1f - wifiShare
     DetailCard(modifier = modifier.testTag("detail_network_card"), corner = Corner.BottomStart) {
-        Text("Wi-Fi and mobile", style = EmberbyteType.grotesk(DetailType.CardTitle, 700), color = palette.text)
-        ForceLtr {
-            Row(Modifier.fillMaxWidth().height(22.dp).testTag("detail_split_bar"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                if (state.wifiBytes > 0L) {
-                    Box(Modifier.weight(wifiShare.coerceAtLeast(0.047f)).height(22.dp).clip(CircleShape).background(palette.primary).testTag("detail_split_wifi"))
-                }
-                if (state.mobileBytes > 0L) {
-                    Box(Modifier.weight(mobileShare.coerceAtLeast(0.047f)).height(22.dp).clip(CircleShape).background(palette.accent).testTag("detail_split_mobile"))
-                }
+        Text(stringResource(R.string.apps_detail_network_title), style = EmberbyteType.grotesk(DetailType.CardTitle, 700), color = palette.text)
+        Row(Modifier.fillMaxWidth().height(22.dp).testTag("detail_split_bar"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            if (state.wifiBytes > 0L) {
+                Box(Modifier.weight(wifiShare.coerceAtLeast(0.047f)).height(22.dp).clip(CircleShape).background(palette.primary).testTag("detail_split_wifi"))
+            }
+            if (state.mobileBytes > 0L) {
+                Box(Modifier.weight(mobileShare.coerceAtLeast(0.047f)).height(22.dp).clip(CircleShape).background(palette.accent).testTag("detail_split_mobile"))
             }
         }
         val wifi = formatBytes(state.wifiBytes, state.units)
         val mobile = formatBytes(state.mobileBytes, state.units)
-        ForceLtr {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Wi-Fi ${wifi.value} ${wifi.unit} · ${(wifiShare * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge, color = palette.text, modifier = Modifier.testTag("app_detail_wifi_label"))
-                Text("Mobile ${mobile.value} ${mobile.unit} · ${(mobileShare * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge, color = palette.text, modifier = Modifier.testTag("app_detail_mobile_label"))
-            }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.apps_detail_wifi_share, "${wifi.value} ${wifi.unit}", (wifiShare * 100).roundToInt()), style = MaterialTheme.typography.labelLarge, color = palette.text, modifier = Modifier.testTag("app_detail_wifi_label"))
+            Text(stringResource(R.string.apps_detail_mobile_share, "${mobile.value} ${mobile.unit}", (mobileShare * 100).roundToInt()), style = MaterialTheme.typography.labelLarge, color = palette.text, modifier = Modifier.testTag("app_detail_mobile_label"))
         }
         state.planMobileImpact?.let { impact ->
             val percent = impact.fraction * 100f
-            val text = String.format(Locale.US, "%.1f", percent)
+            val text = localDigits(String.format(Locale.US, "%.1f", percent))
             Text(
-                "Its mobile data is $text% of your plan ${impact.periodLabel}.",
+                stringResource(R.string.apps_detail_plan_impact, text, impact.periodLabel.asString()),
                 style = EmberbyteType.grotesk(DetailType.Label, 600),
                 color = palette.text,
                 modifier = Modifier.testTag("detail_plan_impact"),

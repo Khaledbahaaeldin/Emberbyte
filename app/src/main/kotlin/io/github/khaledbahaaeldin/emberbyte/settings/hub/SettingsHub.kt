@@ -2,6 +2,9 @@
 
 package io.github.khaledbahaaeldin.emberbyte.settings.hub
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -87,13 +90,13 @@ internal fun SettingsHub(
     val byteUnits = if (state.settings.unitSystem == UnitSystem.BINARY) ByteUnits.BINARY else ByteUnits.DECIMAL
     val todayFormatted = plainBytes(state.todayBytes, byteUnits)
     val needsFix = state.health.primary != null
-    val subtitleText = if (needsFix) "Needs a quick fix" else "Counting · $todayFormatted today"
+    val subtitleText = if (needsFix) stringResource(R.string.hub_needs_fix) else stringResource(R.string.hub_counting_today, todayFormatted)
 
     val themeName = (ThemePresets.firstOrNull { it.id == state.settings.themeId } ?: ThemePresets.first()).name
     val modeLabel = when (state.settings.themeMode) {
-        ThemeMode.SYSTEM -> "Auto"
-        ThemeMode.LIGHT -> "Light"
-        ThemeMode.DARK -> "Dark"
+        ThemeMode.SYSTEM -> stringResource(R.string.hub_mode_auto)
+        ThemeMode.LIGHT -> stringResource(R.string.hub_mode_light)
+        ThemeMode.DARK -> stringResource(R.string.hub_mode_dark)
     }
 
     val storage = state.storage
@@ -107,13 +110,13 @@ internal fun SettingsHub(
             other = storage?.otherRows ?: 0L,
         ),
     )
-    val storageText = if (totalBytes > 0L) "about ${plainBytes(totalBytes, byteUnits)}" else "0 B"
+    val storageText = if (totalBytes > 0L) stringResource(R.string.data_about_size, plainBytes(totalBytes, byteUnits)) else "0 B"
     val sinceText = storage?.oldestAt?.let {
-        "since ${DateTimeFormatter.ofPattern("MMM yyyy", locale).format(it.atZone(clock.zone))}"
-    } ?: "this phone"
+        stringResource(R.string.hub_storage_since, localDigits(DateTimeFormatter.ofPattern("MMM yyyy", locale).format(it.atZone(clock.zone))))
+    } ?: stringResource(R.string.hub_storage_this_phone)
     val backupLabel = state.settings.lastBackupAt?.let {
-        "Backed up ${DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(clock.zone))}"
-    } ?: "No backup yet"
+        stringResource(R.string.hub_backed_up, localDigits(DateTimeFormatter.ofPattern("d MMM", locale).format(it.atZone(clock.zone))))
+    } ?: stringResource(R.string.hub_no_backup)
 
     val revealed = remember { mutableSetOf<String>() }
 
@@ -142,13 +145,13 @@ internal fun SettingsHub(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.common_back),
                             tint = palette.text,
                         )
                     }
                     Column {
                         Text(
-                            text = "Settings",
+                            text = stringResource(R.string.hub_title),
                             style = EmberbyteType.title(SettingsType.HubTitle),
                             color = palette.text,
                             modifier = Modifier.semantics { heading() },
@@ -194,7 +197,7 @@ internal fun SettingsHub(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Search,
-                            contentDescription = "Search settings",
+                            contentDescription = stringResource(R.string.settings_search_hint),
                             tint = palette.text,
                         )
                     }
@@ -334,9 +337,9 @@ private fun ModeBar(
 ) {
     val palette = LocalEmberbytePalette.current
     val items: List<Triple<ThemeMode, String, ImageVector>> = listOf(
-        Triple(ThemeMode.SYSTEM, "Auto", Icons.Rounded.AutoMode),
-        Triple(ThemeMode.LIGHT, "Light", Icons.Rounded.LightMode),
-        Triple(ThemeMode.DARK, "Dark", Icons.Rounded.DarkMode),
+        Triple(ThemeMode.SYSTEM, stringResource(R.string.hub_mode_auto), Icons.Rounded.AutoMode),
+        Triple(ThemeMode.LIGHT, stringResource(R.string.hub_mode_light), Icons.Rounded.LightMode),
+        Triple(ThemeMode.DARK, stringResource(R.string.hub_mode_dark), Icons.Rounded.DarkMode),
     )
     Row(
         modifier = modifier.fillMaxWidth(),

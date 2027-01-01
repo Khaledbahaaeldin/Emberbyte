@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -77,8 +79,8 @@ internal fun AlertsContent(
     ) {
         item(key = "banner") {
             SettingsPageBanner(
-                title = "Alerts",
-                subtitle = if (settings.spikeAlertsEnabled) "Spike alerts enabled" else "Spike alerts off",
+                title = stringResource(R.string.alerts_title),
+                subtitle = stringResource(if (settings.spikeAlertsEnabled) R.string.alerts_subtitle_on else R.string.alerts_subtitle_off),
                 icon = Icons.Rounded.TrendingUp,
                 tint = palette.warn,
                 amoled = amoledDark,
@@ -100,12 +102,12 @@ internal fun AlertsContent(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = "Example spike detection",
+                        text = stringResource(R.string.alerts_example_title),
                         style = EmberbyteType.heading(SettingsType.RowTitle),
                         color = palette.text,
                     )
                     Text(
-                        text = "Emberbyte compares each hour against your recent baseline and flags sudden jumps.",
+                        text = stringResource(R.string.alerts_example_body),
                         style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.RowSubtitle),
                         color = palette.muted,
                     )
@@ -146,8 +148,8 @@ internal fun AlertsContent(
             ) {
                 SettingsUniformRow(
                     icon = Icons.Rounded.TrendingUp,
-                    title = "Spike alerts",
-                    subtitle = "Show a banner on Apps when an app uses far more data than usual",
+                    title = stringResource(R.string.alerts_spike_title),
+                    subtitle = stringResource(R.string.alerts_spike_sub),
                     highlighted = highlightKey == "spike_alerts",
                     onClick = { onToggleSpikes(!settings.spikeAlertsEnabled) },
                     trailing = {

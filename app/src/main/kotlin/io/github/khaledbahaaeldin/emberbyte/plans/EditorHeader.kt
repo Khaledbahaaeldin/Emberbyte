@@ -1,6 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.R
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R as DesignR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -37,6 +39,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanCardUi
@@ -144,7 +147,7 @@ internal fun EditorHeader(
 }
 
 @Composable
-private fun SlimPreviewBar(
+internal fun SlimPreviewBar(
     preview: PlanCardUi,
     modifier: Modifier = Modifier,
 ) {
@@ -178,13 +181,26 @@ private fun SlimPreviewBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                // A plan with no per-app data yet has nothing to count: say so, not "0 B of X".
                 Text(
-                    text = "${preview.usedText}, ${preview.percentText}",
+                    text = if (preview.scopeNoData) stringResource(DesignR.string.design_scope_no_data) else "${preview.usedText.asString()}, ${preview.percentText}",
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = PlanFlowType.Caption),
                     color = palette.muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (preview.scopeChips.isNotEmpty()) {
+                    val parts = preview.scopeChips.map { it.asString() } + listOfNotNull(
+                        if (preview.scopeApproximate && !preview.scopeNoData) stringResource(DesignR.string.design_scope_approximately) else null,
+                    )
+                    Text(
+                        text = stringResource(DesignR.string.design_scope_sentence, parts.joinToString(stringResource(DesignR.string.design_list_separator))),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = PlanFlowType.Caption, textDirection = TextDirection.Content),
+                        color = palette.muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

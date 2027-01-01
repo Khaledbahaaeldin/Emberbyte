@@ -31,6 +31,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.controls.ConnectedButtonGr
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.EmberbyteType
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalette
 import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.UsageType
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 /** The Home usage filters as a bottom sheet: edit a draft, then Apply or Reset. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,19 +63,19 @@ fun UsageFiltersContent(
 ) {
     val palette = LocalEmberbytePalette.current
     var draft by remember(filters) { mutableStateOf(filters) }
-    val networks = listOf("All", "Mobile", "Wi-Fi")
+    val networks = listOf(stringResource(R.string.design_all), stringResource(R.string.design_mobile), stringResource(R.string.design_wi_fi))
 
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag("usage_filters_sheet"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            "Filters",
+            stringResource(R.string.design_filters),
             style = EmberbyteType.grotesk(UsageType.Title, 700),
             color = palette.text,
             modifier = Modifier.semantics { heading() },
         )
-        Text("Network", style = EmberbyteType.grotesk(UsageType.Summary, 600), color = palette.text)
+        Text(stringResource(R.string.design_network), style = EmberbyteType.grotesk(UsageType.Summary, 600), color = palette.text)
         ConnectedButtonGroup(
             options = networks,
             selectedIndex = draft.network.ordinal,
@@ -81,7 +83,7 @@ fun UsageFiltersContent(
             modifier = Modifier.fillMaxWidth().testTag("usage_filters_network"),
         )
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Show system apps", style = EmberbyteType.grotesk(UsageType.Summary, 600), color = palette.text)
+            Text(stringResource(R.string.design_show_system_apps), style = EmberbyteType.grotesk(UsageType.Summary, 600), color = palette.text)
             Switch(
                 checked = draft.showSystemApps,
                 onCheckedChange = { draft = draft.copy(showSystemApps = it) },
@@ -92,7 +94,7 @@ fun UsageFiltersContent(
             )
         }
         Text(
-            "Period, sort and more are in Apps",
+            stringResource(R.string.design_period_sort_and_more_are),
             style = EmberbyteType.grotesk(UsageType.RowSub, 500),
             color = palette.muted,
         )
@@ -103,11 +105,11 @@ fun UsageFiltersContent(
                     onReset()
                 },
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("usage_filters_reset"),
-            ) { Text("Reset", style = EmberbyteType.grotesk(UsageType.Button, 700)) }
+            ) { Text(stringResource(R.string.design_reset), style = EmberbyteType.grotesk(UsageType.Button, 700)) }
             Button(
                 onClick = { onApply(draft) },
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("usage_filters_apply"),
-            ) { Text("Apply", style = EmberbyteType.grotesk(UsageType.Button, 700)) }
+            ) { Text(stringResource(R.string.design_apply), style = EmberbyteType.grotesk(UsageType.Button, 700)) }
         }
     }
 }

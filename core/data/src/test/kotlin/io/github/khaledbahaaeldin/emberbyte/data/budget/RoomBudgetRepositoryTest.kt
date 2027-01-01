@@ -205,9 +205,9 @@ class RoomBudgetRepositoryTest {
         budgetStore.upsertBudget(budget(id = 3L, pkg = "com.cycle.noplan", period = BudgetPeriod.CYCLE, planId = null))
 
         val statuses = repo.currentPeriodStatuses().associateBy { it.status.budget.packageName }
-        assertEquals("today", statuses["com.daily"]?.periodLabel)
-        assertEquals("this cycle", statuses["com.cycle.plan"]?.periodLabel)
-        assertEquals("this month", statuses["com.cycle.noplan"]?.periodLabel)
+        assertEquals(BudgetPeriodKind.TODAY, statuses["com.daily"]?.periodKind)
+        assertEquals(BudgetPeriodKind.CYCLE, statuses["com.cycle.plan"]?.periodKind)
+        assertEquals(BudgetPeriodKind.MONTH, statuses["com.cycle.noplan"]?.periodKind)
     }
 }
 

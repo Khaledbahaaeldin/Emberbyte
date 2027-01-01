@@ -2,6 +2,7 @@ package io.github.khaledbahaaeldin.emberbyte.data
 
 import android.content.Context
 import io.github.khaledbahaaeldin.emberbyte.data.db.EmberbyteDatabase
+import io.github.khaledbahaaeldin.emberbyte.engine.model.EmberbyteError
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Outcome
 import java.io.File
 import java.time.Instant
@@ -44,17 +45,8 @@ class StorageStats(
             countsProvider()
         } catch (ce: CancellationException) {
             throw ce
-        } catch (_: Throwable) {
-            return@withContext Outcome.Success(
-                StorageSnapshot(
-                    fileBytes = fileBytes,
-                    hourlyRows = 0L,
-                    dailyRows = 0L,
-                    planRows = 0L,
-                    otherRows = 0L,
-                    oldestAt = null,
-                ),
-            )
+        } catch (t: Throwable) {
+            return@withContext Outcome.Failure(EmberbyteError.Storage(t.message.orEmpty()))
         }
 
         Outcome.Success(
@@ -78,13 +70,13 @@ class StorageStats(
                     sqlite.query("SELECT COUNT(*) FROM $table").use { c ->
                         if (c.moveToFirst()) c.getLong(0) else 0L
                     }
-                val oldestMillis = sqlite.query("SELECT MIN(hourStartMillis) FROM usage_hourly").use { c ->
+                val oldestMillis = sqlite.query("SELECT MIN(hourStart) FROM usage_hourly").use { c ->
                     if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
                 }
                 val hourly = countTable("usage_hourly")
                 val daily = countTable("total_minute")
-                val plans = countTable("plans") + countTable("add_ons") + countTable("free_rules") + countTable("alert_rules")
-                val other = countTable("app_meta") + countTable("app_budgets") + countTable("coverage_gaps") + countTable("spike_events")
+                val plans = countTable("plan") + countTable("add_on") + countTable("free_rule") + countTable("alert_rule")
+                val other = countTable("app_meta") + countTable("app_budget") + countTable("coverage_gap") + countTable("spike_event")
                 StorageCounts(
                     hourlyRows = hourly,
                     dailyRows = daily,

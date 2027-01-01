@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.onStart
 internal object SettingsKeys {
     val LIVE_NOTIFICATION = booleanPreferencesKey("live_notification_enabled")
     val NOTIFICATION_SHOWS_SPEED = booleanPreferencesKey("notification_shows_speed")
+    val STATUS_BAR_SPEED = booleanPreferencesKey("status_bar_speed")
     val SPIKE_ALERTS = booleanPreferencesKey("spike_alerts_enabled")
     val AMOLED_BLACK = booleanPreferencesKey("amoled_black")
     val THEME_ID = stringPreferencesKey("theme_id")
@@ -46,6 +47,7 @@ internal fun Preferences.toSettings(): Settings {
     return Settings(
         liveNotificationEnabled = this[SettingsKeys.LIVE_NOTIFICATION] ?: d.liveNotificationEnabled,
         notificationShowsSpeed = this[SettingsKeys.NOTIFICATION_SHOWS_SPEED] ?: d.notificationShowsSpeed,
+        statusBarSpeed = this[SettingsKeys.STATUS_BAR_SPEED] ?: d.statusBarSpeed,
         spikeAlertsEnabled = this[SettingsKeys.SPIKE_ALERTS] ?: d.spikeAlertsEnabled,
         amoledBlack = this[SettingsKeys.AMOLED_BLACK] ?: d.amoledBlack,
         themeId = this[SettingsKeys.THEME_ID] ?: d.themeId,
@@ -63,6 +65,7 @@ internal fun Preferences.toSettings(): Settings {
 internal fun MutablePreferences.write(settings: Settings) {
     this[SettingsKeys.LIVE_NOTIFICATION] = settings.liveNotificationEnabled
     this[SettingsKeys.NOTIFICATION_SHOWS_SPEED] = settings.notificationShowsSpeed
+    this[SettingsKeys.STATUS_BAR_SPEED] = settings.statusBarSpeed
     this[SettingsKeys.SPIKE_ALERTS] = settings.spikeAlertsEnabled
     this[SettingsKeys.AMOLED_BLACK] = settings.amoledBlack
     this[SettingsKeys.THEME_ID] = settings.themeId
@@ -104,7 +107,7 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
         migrated = true
         Outcome.Success(Unit)
     } catch (error: IOException) {
-        Outcome.Failure(EmberbyteError.Storage(error.message ?: "I/O error"))
+        Outcome.Failure(EmberbyteError.Storage(error.message.orEmpty()))
     }
 
     private suspend fun migrateIfNeeded() {

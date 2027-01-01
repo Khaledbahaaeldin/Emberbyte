@@ -3,7 +3,9 @@ package io.github.khaledbahaaeldin.emberbyte.engine.plan
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CycleWindow
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FreeRule
 import java.time.Duration
+import java.time.DayOfWeek
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToLong
 
@@ -24,7 +26,7 @@ internal object FreeWindows {
         return free
     }
 
-    private fun share(slice: UsageSlice, window: CycleWindow, intervals: List<Interval>): Long {
+    internal fun share(slice: UsageSlice, window: CycleWindow, intervals: List<Interval>): Long {
         val spanStart = maxOf(slice.start, window.start)
         val spanEnd = minOf(slice.end, window.end)
         if (spanEnd <= spanStart || intervals.isEmpty()) return 0L
@@ -36,23 +38,35 @@ internal object FreeWindows {
         return (bytes.toDouble() * freeMillis / spanMillis).roundToLong()
     }
 
-    private fun intervals(rules: List<FreeRule>, window: CycleWindow, zone: ZoneId): List<Interval> {
+    internal fun intervals(rules: List<FreeRule>, window: CycleWindow, zone: ZoneId): List<Interval> =
+        rules.flatMap { weekdayIntervals(it.days, it.start, it.end, window, zone) }
+
+    /** The wall-clock span [start, end) on each of [days] that touches [window], in [zone]; end <= start crosses midnight. */
+    internal fun weekdayIntervals(days: Set<DayOfWeek>, start: LocalTime, end: LocalTime, window: CycleWindow, zone: ZoneId): List<Interval> {
+        if (start == end || days.isEmpty()) return emptyList()
         val firstDate = window.start.atZone(zone).toLocalDate().minusDays(1)
         val lastDate = window.end.atZone(zone).toLocalDate()
         val out = ArrayList<Interval>()
-        for (rule in rules) {
-            if (rule.start == rule.end || rule.days.isEmpty()) continue
-            var date = firstDate
-            while (!date.isAfter(lastDate)) {
-                if (date.dayOfWeek in rule.days) {
-                    val start = date.atTime(rule.start).atZone(zone).toInstant()
-                    val endDate = if (rule.end > rule.start) date else date.plusDays(1)   // end <= start: crosses midnight
-                    out += Interval(start, endDate.atTime(rule.end).atZone(zone).toInstant())
-                }
-                date = date.plusDays(1)
+        var date = firstDate
+        while (!date.isAfter(lastDate)) {
+            if (date.dayOfWeek in days) {
+                val from = date.atTime(start).atZone(zone).toInstant()
+                val endDate = if (end > start) date else date.plusDays(1)
+                out += Interval(from, endDate.atTime(end).atZone(zone).toInstant())
             }
+            date = date.plusDays(1)
         }
         return out
+    }
+
+    fun intersect(a: List<Interval>, b: List<Interval>): List<Interval> {
+        val out = ArrayList<Interval>()
+        for (x in a) for (y in b) {
+            val from = maxOf(x.start, y.start)
+            val to = minOf(x.end, y.end)
+            if (to > from) out += Interval(from, to)
+        }
+        return merge(out)
     }
 
     fun merge(list: List<Interval>): List<Interval> {

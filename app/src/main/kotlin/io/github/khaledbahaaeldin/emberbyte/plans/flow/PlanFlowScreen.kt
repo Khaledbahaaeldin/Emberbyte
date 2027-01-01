@@ -1,8 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
@@ -64,6 +63,7 @@ internal fun PlanFlowContent(
     modifier: Modifier = Modifier,
 ) {
     val reduceMotion = LocalReduceMotion.current
+    val motion = rememberEmberbyteMotion()
     val pagerState = rememberPagerState(
         initialPage = (state.step - 1).coerceIn(0, state.totalSteps - 1),
         pageCount = { state.totalSteps },
@@ -75,7 +75,7 @@ internal fun PlanFlowContent(
         if (!reduceMotion && pagerState.currentPage != target) {
             pagerState.animateScrollToPage(
                 page = target,
-                animationSpec = spring(dampingRatio = 1f, stiffness = 224f),
+                animationSpec = motion.spatial(),
             )
         }
     }
@@ -121,7 +121,7 @@ internal fun PlanFlowContent(
             if (reduceMotion) {
                 Crossfade(
                     targetState = state.step,
-                    animationSpec = tween(durationMillis = 200),
+                    animationSpec = motion.effects(),
                     label = "plan_flow_reduced_crossfade",
                 ) { stepNum ->
                     PlanFlowStepBody(

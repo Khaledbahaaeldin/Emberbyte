@@ -66,6 +66,21 @@ class PaletteContrastTest {
     }
 
     @Test
+    fun warn_text_is_readable_on_background_and_surface_in_every_preset() {
+        val failures = mutableListOf<String>()
+        for ((id, modes) in GeneratedPalettes) {
+            for ((mode, palette) in listOf("dark" to modes.first, "light" to modes.second)) {
+                for ((name, bg) in listOf("background" to palette.background, "surface" to palette.surface)) {
+                    val ratio = contrastRatio(palette.warn, bg)
+                    if (ratio < 4.5) failures.add("$id/$mode warn on $name: $ratio")
+                }
+            }
+        }
+        assertEquals(12, GeneratedPalettes.size)
+        assertTrue("warn is below 4.5:1:\n${failures.joinToString("\n")}", failures.isEmpty())
+    }
+
+    @Test
     fun contrast_ratio_matches_wcag_reference_values() {
         val blackOnWhite = contrastRatio(Color.Black, Color.White)
         assertEquals(21.0, blackOnWhite, 0.01)

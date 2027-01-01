@@ -63,6 +63,9 @@ data class PlanEntity(
     val firstCycleAt: Long? = null,
     val firstCycleStart: Long? = null,
     @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
+    @ColumnInfo(defaultValue = "'ALL'") val scopeMode: String = "ALL",
+    val scopePackages: String? = null,                  // JSON array of package names, null unless ONLY/EXCEPT
+    val hoursJson: String? = null,                      // counted hours, null = every hour
 )
 
 @Entity(tableName = "add_on", indices = [Index("planId")])

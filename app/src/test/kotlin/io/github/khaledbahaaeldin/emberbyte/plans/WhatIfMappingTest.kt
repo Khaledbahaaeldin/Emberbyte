@@ -1,5 +1,9 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Confidence
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Forecast
 import java.time.Instant
@@ -8,6 +12,8 @@ import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class WhatIfMappingTest {
     private val now = Instant.parse("2026-10-15T12:00:00Z")
     private val zone = ZoneOffset.UTC
@@ -30,7 +36,7 @@ class WhatIfMappingTest {
             historyDays = 14,
         )
 
-        val sentence = whatIfSentence(forecast, remainingBytes = 5_000_000_000L, now, zone, locale)
+        val sentence = whatIfSentence(forecast, remainingBytes = 5_000_000_000L, now, zone, locale).en()
         assertEquals("runs out Mon 19 Oct (±1 day)", sentence)
     }
 
@@ -45,7 +51,7 @@ class WhatIfMappingTest {
             confidence = Confidence.HIGH,
             historyDays = 14,
         )
-        val sentence = whatIfSentence(forecast, remainingBytes = 10_000_000_000L, now, zone, locale)
+        val sentence = whatIfSentence(forecast, remainingBytes = 10_000_000_000L, now, zone, locale).en()
         assertEquals("Won't run out this cycle", sentence)
     }
 
@@ -61,7 +67,7 @@ class WhatIfMappingTest {
             confidence = Confidence.HIGH,
             historyDays = 14,
         )
-        val sentence = whatIfSentence(forecast, remainingBytes = 0L, now, zone, locale)
+        val sentence = whatIfSentence(forecast, remainingBytes = 0L, now, zone, locale).en()
         assertEquals("Data used up", sentence)
     }
 }

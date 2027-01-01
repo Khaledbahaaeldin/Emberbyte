@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -81,8 +83,8 @@ internal fun UnitsContent(
     ) {
         item(key = "banner") {
             SettingsPageBanner(
-                title = "Units",
-                subtitle = if (settings.unitSystem == UnitSystem.DECIMAL) "Decimal · 1000" else "Binary · 1024",
+                title = stringResource(R.string.hub_units_title),
+                subtitle = stringResource(if (settings.unitSystem == UnitSystem.DECIMAL) R.string.hub_units_decimal else R.string.hub_units_binary),
                 icon = Icons.Rounded.DataUsage,
                 tint = palette.primary,
                 amoled = amoledDark,
@@ -98,13 +100,13 @@ internal fun UnitsContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 UnitOptionButton(
-                    title = "Decimal (GB)",
+                    title = stringResource(R.string.units_decimal_button),
                     selected = settings.unitSystem == UnitSystem.DECIMAL,
                     onClick = { onSelectUnit(UnitSystem.DECIMAL) },
                     modifier = Modifier.weight(1f).testTag("unit_decimal_button"),
                 )
                 UnitOptionButton(
-                    title = "Binary (GiB)",
+                    title = stringResource(R.string.units_binary_button),
                     selected = settings.unitSystem == UnitSystem.BINARY,
                     onClick = { onSelectUnit(UnitSystem.BINARY) },
                     modifier = Modifier.weight(1f).testTag("unit_binary_button"),
@@ -135,8 +137,8 @@ internal fun UnitsContent(
                                 .background(palette.surface)
                                 .padding(14.dp),
                         ) {
-                            Text("1,000,000,000 B", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
-                            Text("1.00 GB", style = EmberbyteType.heading(SettingsType.PulseHeadline), color = palette.primary)
+                            Text(stringResource(R.string.units_example_bytes), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
+                            Text(stringResource(R.string.units_example_gb), style = EmberbyteType.heading(SettingsType.PulseHeadline), color = palette.primary)
                         }
                         Column(
                             modifier = Modifier
@@ -145,12 +147,12 @@ internal fun UnitsContent(
                                 .background(palette.surface)
                                 .padding(14.dp),
                         ) {
-                            Text("1,000,000,000 B", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
-                            Text("0.93 GiB", style = EmberbyteType.heading(SettingsType.PulseHeadline), color = palette.accent)
+                            Text(stringResource(R.string.units_example_bytes), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Micro), color = palette.muted)
+                            Text(stringResource(R.string.units_example_gib), style = EmberbyteType.heading(SettingsType.PulseHeadline), color = palette.accent)
                         }
                     }
                     Text(
-                        text = "Decimal matches what your carrier bills. Binary matches what Android storage shows.",
+                        text = stringResource(R.string.units_explainer),
                         style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.PulseBody),
                         color = palette.muted,
                     )
@@ -165,19 +167,19 @@ internal fun UnitsContent(
             ) {
                 SettingsUniformRow(
                     icon = Icons.Rounded.Home,
-                    title = "Home & Apps",
-                    subtitle = "Today total, app rows, and charts",
+                    title = stringResource(R.string.units_applies_home),
+                    subtitle = stringResource(R.string.units_applies_home_sub),
                     highlighted = highlightKey == "units",
                 )
                 SettingsUniformRow(
                     icon = Icons.Rounded.NotificationsActive,
-                    title = "Live notification",
-                    subtitle = "Current usage and live speed",
+                    title = stringResource(R.string.settings_live_notification),
+                    subtitle = stringResource(R.string.units_applies_live_sub),
                 )
                 SettingsUniformRow(
                     icon = Icons.Rounded.Widgets,
-                    title = "Home-screen widgets",
-                    subtitle = "Today, plan, and dashboard widgets",
+                    title = stringResource(R.string.units_applies_widgets),
+                    subtitle = stringResource(R.string.units_applies_widgets_sub),
                 )
             }
         }

@@ -1,5 +1,8 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.FadeThrough
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -84,9 +87,9 @@ internal fun AppsListRow(
     val mobile = formatBytes(app.mobileBytes, units)
     val percent = if (totalBytes > 0) (amountBytes * 100f / totalBytes).roundToInt() else 0
     val subLine = if (network == AppsNetwork.ALL) {
-        "Wi-Fi ${wifi.value} ${wifi.unit} · Mobile ${mobile.value} ${mobile.unit}"
+        stringResource(R.string.apps_row_split, "${wifi.value} ${wifi.unit}", "${mobile.value} ${mobile.unit}")
     } else {
-        "$percent% of total"
+        stringResource(R.string.apps_percent_of_total, percent)
     }
     val fillColour = palette.liveTile().container
 
@@ -127,24 +130,24 @@ internal fun AppsListRow(
                 overflow = TextOverflow.Ellipsis,
             )
             ForceLtr {
-                Text(
-                    text = subLine,
+                FadeThrough(subLine) { line -> Text(
+                    text = line,
                     style = EmberbyteType.grotesk(AppsType.RowSub, 500),
                     color = palette.muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("apps_row_sub_${app.packageName}"),
-                )
+                ) }
             }
         }
         ForceLtr {
-            Text(
-                text = "${amount.value} ${amount.unit}",
+            FadeThrough("${amount.value} ${amount.unit}") { shown -> Text(
+                text = shown,
                 style = EmberbyteType.grotesk(AppsType.RowAmount, 700),
                 color = palette.text,
                 maxLines = 1,
                 modifier = Modifier.clearAndSetSemantics { },
-            )
+            ) }
         }
     }
 }

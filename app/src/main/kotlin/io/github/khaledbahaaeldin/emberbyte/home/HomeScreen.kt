@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -134,10 +135,11 @@ internal fun HomeContent(
     val palette = LocalEmberbytePalette.current
     // Session only: survives rotation and process recreation of the screen, is never written to settings.
     var direction by rememberSaveable { mutableStateOf(LiveDirection.Download) }
-    val title = if (state.isToday || state.heroLabel.isEmpty()) {
+    val heroLabel = state.heroLabel.asString()
+    val title = if (state.isToday || heroLabel.isEmpty()) {
         stringResource(R.string.home_hero_label_today)
     } else {
-        state.heroLabel
+        heroLabel
     }
     EmberbyteScreenScaffold(
         title = title,
@@ -161,7 +163,7 @@ internal fun HomeContent(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "Settings",
+                    contentDescription = stringResource(R.string.home_settings),
                 )
             }
         },
@@ -196,7 +198,7 @@ internal fun HomeContent(
                         .testTag("home_loading_indicator"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    LoadingState(label = "Loading today's usage")
+                    LoadingState(label = stringResource(R.string.home_loading))
                 }
             } else {
                 val motion = rememberEmberbyteMotion()

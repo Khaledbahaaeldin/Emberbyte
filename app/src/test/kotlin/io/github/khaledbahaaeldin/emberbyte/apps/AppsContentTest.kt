@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
@@ -112,5 +114,34 @@ class AppsContentTest {
             }
         }
         rule.onNodeWithText("7 days").assertIsDisplayed()
+    }
+
+    @Test fun an_app_over_its_budget_offers_to_restrict_it() {
+        val over = state.apps.first().packageName
+        var restricted: String? = null
+        var opened: String? = null
+        rule.setContent {
+            EmberbyteTheme(EmberbyteThemeSpec.Default) {
+                AppsContent(state.copy(overBudget = setOf(over)), {}, { opened = it }, {}, onRestrict = { restricted = it })
+            }
+        }
+        rule.onNodeWithTag("apps_restrict_$over").performClick()
+        assertEquals(over, restricted)
+        assertEquals(null, opened)
+    }
+
+    @Test fun the_most_used_app_offers_it_too_and_says_where_to_tap_when_only_app_info_opens() {
+        val featured = "com.top"
+        rule.setContent {
+            EmberbyteTheme(EmberbyteThemeSpec.Default) {
+                AppsContent(state.copy(featured = AppRowUi(featured, "Top", 900_000_000, 0), overBudget = setOf(featured)), {}, {}, {}, restrictNeedsHint = true)
+            }
+        }
+        rule.onNodeWithText("Tap Mobile data and Wi-Fi").assertIsDisplayed()
+    }
+
+    @Test fun apps_within_budget_have_no_restrict_action() {
+        show()
+        rule.onAllNodesWithText("Restrict in Android settings").assertCountEquals(0)
     }
 }

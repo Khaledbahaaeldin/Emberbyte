@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,8 +83,8 @@ internal fun KeepMeasuringContent(
     ) {
         item(key = "banner") {
             SettingsPageBanner(
-                title = "Keep measuring",
-                subtitle = "${state.health.score} of 4 checks passing",
+                title = stringResource(R.string.settings_area_keep_measuring),
+                subtitle = stringResource(R.string.keep_subtitle, state.health.score),
                 icon = Icons.Rounded.Shield,
                 tint = if (isWarning) palette.warn else palette.primary,
                 amoled = amoledDark,
@@ -107,10 +109,10 @@ internal fun KeepMeasuringContent(
                         fraction = (state.health.score / 4f).coerceIn(0f, 1f),
                         state = if (isWarning) BudgetStateUi.Warning else BudgetStateUi.Ok,
                         size = 150.dp,
-                        label = "${state.health.score}/4",
+                        label = stringResource(R.string.keep_ring_label, state.health.score),
                     )
                     Text(
-                        text = if (isWarning) "Needs attention" else "Counting everything",
+                        text = stringResource(if (isWarning) R.string.keep_needs_attention else R.string.keep_counting_everything),
                         style = EmberbyteType.heading(SettingsType.PulseHeadline),
                         color = palette.text,
                     )
@@ -127,29 +129,29 @@ internal fun KeepMeasuringContent(
                     val (icon, title, subtitle, action, key) = when (check.kind) {
                         HealthCheckKind.BatteryUnrestricted -> CheckMeta(
                             Icons.Rounded.BatteryChargingFull,
-                            "Battery unrestricted",
-                            if (check.passed) "Background counting allowed" else "Android may pause counting",
+                            stringResource(R.string.settings_battery_unrestricted),
+                            stringResource(if (check.passed) R.string.keep_battery_ok else R.string.keep_battery_bad),
                             HealthAction.FixBattery,
                             "battery",
                         )
                         HealthCheckKind.UsageAccess -> CheckMeta(
                             Icons.Rounded.DataUsage,
-                            "Usage access",
-                            if (check.passed) "Permission granted" else "Required to read per-app usage",
+                            stringResource(R.string.settings_usage_access),
+                            stringResource(if (check.passed) R.string.keep_usage_ok else R.string.keep_usage_bad),
                             HealthAction.AllowUsageAccess,
                             "usage_access",
                         )
                         HealthCheckKind.LiveNotification -> CheckMeta(
                             Icons.Rounded.NotificationsActive,
-                            "Live notification",
-                            if (check.passed) "Active in notification shade" else "Turn on for continuous sampling",
+                            stringResource(R.string.settings_live_notification),
+                            stringResource(if (check.passed) R.string.keep_live_ok else R.string.keep_live_bad),
                             HealthAction.TurnOnLive,
                             "live_notification",
                         )
                         HealthCheckKind.SamplingRecently -> CheckMeta(
                             Icons.Rounded.Schedule,
-                            "Sampling recently",
-                            if (check.passed) "Sample recorded in the last 45 min" else "No recent sample recorded",
+                            stringResource(R.string.keep_sampling_title),
+                            stringResource(if (check.passed) R.string.keep_sampling_ok else R.string.keep_sampling_bad),
                             null,
                             "sampling",
                         )
@@ -171,11 +173,11 @@ internal fun KeepMeasuringContent(
                                         .defaultMinSize(minHeight = 48.dp)
                                         .testTag("fix_check_${key}"),
                                 ) {
-                                    Text("Fix")
+                                    Text(stringResource(R.string.keep_fix))
                                 }
                             } else {
                                 Text(
-                                    text = if (check.passed) "Pass" else "Waiting",
+                                    text = stringResource(if (check.passed) R.string.keep_pass else R.string.keep_waiting),
                                     style = EmberbyteType.heading(SettingsType.Caption),
                                     color = if (check.passed) palette.primary else palette.warn,
                                 )

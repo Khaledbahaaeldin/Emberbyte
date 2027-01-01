@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans.flow
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -65,13 +66,13 @@ internal fun ReviewStep(
         !state.isMidCycleApplicable || state.firstCycleChoice == FirstCycleChoice.PhoneRecord ->
             stringResource(R.string.plan_flow_choice_phone)
         state.firstCycleChoice == FirstCycleChoice.Entered ->
-            "${state.enteredAmount} ${state.enteredUnit.name} already used"
+            stringResource(R.string.plan_flow_review_entered_used, state.enteredAmount, state.enteredUnit.name)
         else -> stringResource(R.string.plan_flow_choice_next)
     }
     val alertsText = if (state.alertThresholds.isEmpty()) {
         stringResource(R.string.plan_flow_alerts_off)
     } else {
-        val sorted = state.alertThresholds.sorted().joinToString(", ") { "$it%" }
+        val sorted = state.alertThresholds.sorted().joinToString(", ") { localDigits("$it%") }
         stringResource(R.string.plan_flow_alerts_at, sorted)
     }
 
@@ -109,7 +110,7 @@ internal fun ReviewStep(
                 FilterChip(
                     selected = pct in state.alertThresholds,
                     onClick = { onToggleAlert(pct) },
-                    label = { Text("$pct%") },
+                    label = { Text(localDigits("$pct%")) },
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
                         .testTag("alert_chip_$pct"),

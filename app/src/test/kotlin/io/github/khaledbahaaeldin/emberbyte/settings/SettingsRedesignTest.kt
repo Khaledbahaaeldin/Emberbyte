@@ -1,11 +1,13 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -221,6 +223,28 @@ class SettingsRedesignTest {
     }
 
     @Test
+    fun the_csv_export_row_says_hourly_because_the_file_has_one_row_per_hour() {
+        setContent {
+            DataBackupContent(
+                settings = Settings(),
+                storage = null,
+                dataState = DataUiState(),
+                isDark = true,
+                clock = fixedClock,
+                selectedRange = ExportRange.LAST_30_DAYS,
+                onBack = {},
+                onSelectRange = {},
+                onExportCsv = {},
+                onExportJson = {},
+                onOpenBackupSheet = {},
+                onPickRestoreFile = {},
+            )
+        }
+        rule.onNodeWithText("Hourly per-app usage table").assertIsDisplayed()
+        rule.onNodeWithText("Daily and per-app usage table").assertDoesNotExist()
+    }
+
+    @Test
     fun backup_sheet_blocks_short_passphrases_and_shows_strength() {
         setContent {
             BackupPassphraseSheetBody(
@@ -237,10 +261,71 @@ class SettingsRedesignTest {
 
         rule.onNodeWithTag("backup_passphrase_field").performTextClearance()
         rule.onNodeWithTag("backup_passphrase_field").performTextInput("LongerPass1!")
+        rule.onNodeWithTag("backup_passphrase_confirm_field").performTextInput("LongerPass1!")
         rule.waitForIdle()
         rule.onNodeWithTag("backup_sheet_confirm").assertIsEnabled()
         rule.onNodeWithTag("passphrase_strength_label").assertIsDisplayed()
         rule.onNodeWithText("Strong").assertIsDisplayed()
+    }
+
+    private fun showSheet(mode: BackupSheetMode, onConfirm: (CharArray) -> Unit = {}) = setContent {
+        BackupPassphraseSheetBody(
+            mode = mode,
+            fileName = null,
+            fileSizeBytes = null,
+            unitSystem = UnitSystem.DECIMAL,
+            onConfirm = onConfirm,
+        )
+    }
+
+    private fun hasPasswordSemantics(tag: String) =
+        rule.onNodeWithTag(tag).fetchSemanticsNode().config.contains(SemanticsProperties.Password)
+
+    @Test
+    fun backup_sheet_keeps_the_button_disabled_until_both_fields_match() {
+        showSheet(BackupSheetMode.Backup)
+        rule.onNodeWithTag("backup_passphrase_field").performTextInput("LongerPass1!")
+        rule.onNodeWithTag("backup_sheet_confirm").assertIsNotEnabled()
+        rule.onNodeWithTag("backup_passphrase_confirm_field").performTextInput("LongerPass2!")
+        rule.onNodeWithTag("backup_sheet_confirm").assertIsNotEnabled()
+        rule.onNodeWithText("The passphrases do not match").assertIsDisplayed()
+        rule.onNodeWithTag("backup_passphrase_confirm_field").performTextClearance()
+        rule.onNodeWithTag("backup_passphrase_confirm_field").performTextInput("LongerPass1!")
+        rule.onNodeWithTag("backup_sheet_confirm").assertIsEnabled()
+    }
+
+    @Test
+    fun backup_sheet_blocks_matching_but_short_passphrases_and_states_the_minimum() {
+        showSheet(BackupSheetMode.Backup)
+        rule.onNodeWithText("Use at least 8 characters").assertIsDisplayed()
+        rule.onNodeWithTag("backup_passphrase_field").performTextInput("short")
+        rule.onNodeWithTag("backup_passphrase_confirm_field").performTextInput("short")
+        rule.onNodeWithTag("backup_sheet_confirm").assertIsNotEnabled()
+    }
+
+    @Test
+    fun backup_sheet_can_show_and_hide_the_passphrase() {
+        showSheet(BackupSheetMode.Backup)
+        assertTrue(hasPasswordSemantics("backup_passphrase_field"))
+        assertTrue(hasPasswordSemantics("backup_passphrase_confirm_field"))
+        // Both fields share one toggle: the label flips with the state and flips back.
+        rule.onNodeWithContentDescription("Show passphrase").performClick()
+        rule.onNodeWithContentDescription("Hide passphrase").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Hide passphrase").performClick()
+        rule.onNodeWithContentDescription("Show passphrase").assertIsDisplayed()
+        assertTrue(hasPasswordSemantics("backup_passphrase_field"))
+    }
+
+    @Test
+    fun restore_sheet_has_one_field_and_needs_no_confirmation() {
+        var confirmed: String? = null
+        showSheet(BackupSheetMode.Restore) { confirmed = String(it) }
+        rule.onNodeWithTag("backup_passphrase_confirm_field").assertDoesNotExist()
+        rule.onNodeWithTag("backup_sheet_confirm").assertIsNotEnabled()
+        rule.onNodeWithTag("backup_passphrase_field").performTextInput("abc")
+        rule.onNodeWithTag("backup_sheet_confirm").assertIsEnabled().performClick()
+        assertEquals("abc", confirmed)
+        assertTrue(hasPasswordSemantics("backup_passphrase_field"))
     }
 
     @Test

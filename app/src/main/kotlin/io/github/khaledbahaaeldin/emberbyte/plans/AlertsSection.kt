@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +74,7 @@ internal fun AlertsSection(
                 FilterChip(
                     selected = pct in thresholds,
                     onClick = { onToggleThreshold(pct) },
-                    label = { Text("$pct%") },
+                    label = { Text(localDigits("$pct%")) },
                     modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                 )
             }

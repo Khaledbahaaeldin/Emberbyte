@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.R
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.common.spokenBytes
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Granularity
 import io.github.khaledbahaaeldin.emberbyte.ui.design.controls.ConnectedButtonGroup
@@ -43,7 +44,11 @@ fun HistoryHeader(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalEmberbytePalette.current
-    val granularityOptions = listOf("Day", "Week", "Month")
+    val granularityOptions = listOf(
+        stringResource(R.string.history_period_day),
+        stringResource(R.string.history_period_week),
+        stringResource(R.string.history_period_month),
+    )
     val selectedGranularityIndex = when (state.granularity) {
         Granularity.DAY -> 0
         Granularity.WEEK -> 1
@@ -74,12 +79,12 @@ fun HistoryHeader(
         val selectedPoint = state.selectedIndex?.let { state.points.getOrNull(it) }
         val displayBytes = selectedPoint?.totalBytes ?: state.totalBytes
         val formatted = formatBytes(displayBytes, state.units)
-        val heroDesc = state.heroDescription ?: run {
-            val spokenTotal = spokenBytes(displayBytes, state.units)
+        val heroDesc = state.heroDescription?.asString() ?: run {
+            val spokenTotal = spokenBytes(displayBytes, state.units).asString()
             when (state.granularity) {
-                Granularity.WEEK -> "$spokenTotal this week"
-                Granularity.MONTH -> "$spokenTotal this month"
-                else -> "$spokenTotal total"
+                Granularity.WEEK -> stringResource(R.string.history_hero_this_week, spokenTotal)
+                Granularity.MONTH -> stringResource(R.string.history_hero_this_month, spokenTotal)
+                else -> stringResource(R.string.history_hero_total, spokenTotal)
             }
         }
 
@@ -87,7 +92,7 @@ fun HistoryHeader(
             // Visible range label if present
             state.rangeLabel?.let { range ->
                 Text(
-                    text = range,
+                    text = range.asString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.muted,
                 )
@@ -100,7 +105,7 @@ fun HistoryHeader(
                 else -> stringResource(R.string.history_last_14_days)
             }
             Text(
-                text = state.heroLabel ?: defaultHero,
+                text = state.heroLabel?.asString() ?: defaultHero,
                 style = MaterialTheme.typography.titleSmall,
                 color = palette.muted,
             )
@@ -113,7 +118,7 @@ fun HistoryHeader(
             )
 
             // Comparison against previous period: fixed height to prevent layout shift
-            val compText = state.comparisonText ?: when (state.granularity) {
+            val compText = state.comparisonText?.asString() ?: when (state.granularity) {
                 Granularity.MONTH -> stringResource(R.string.history_no_previous_month)
                 Granularity.WEEK -> stringResource(R.string.history_no_previous_week)
                 else -> stringResource(R.string.history_no_previous_period)
@@ -133,10 +138,10 @@ fun HistoryHeader(
                     TrendDirection.NONE -> Icons.AutoMirrored.Rounded.TrendingFlat
                 }
                 val iconDesc = when (trend) {
-                    TrendDirection.UP -> "Increased usage"
-                    TrendDirection.DOWN -> "Decreased usage"
-                    TrendDirection.FLAT -> "Steady usage"
-                    TrendDirection.NONE -> "No comparison available"
+                    TrendDirection.UP -> stringResource(R.string.history_trend_up)
+                    TrendDirection.DOWN -> stringResource(R.string.history_trend_down)
+                    TrendDirection.FLAT -> stringResource(R.string.history_trend_flat)
+                    TrendDirection.NONE -> stringResource(R.string.history_trend_none)
                 }
                 Icon(
                     imageVector = icon,

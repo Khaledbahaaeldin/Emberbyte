@@ -19,6 +19,11 @@ interface UsageStore {
     /** Atomically deletes ALL rows whose hourStart == [hourStart] (any uid/network/subscription), then inserts [rows]. */
     suspend fun replaceHourly(hourStart: Instant, rows: List<HourlyUsage>)
     suspend fun upsertAppMeta(meta: List<AppMeta>)
+    /**
+     * Atomically moves [uid]'s hourly rows from before [before] to an unused negative id named [previous], so that
+     * history stays with the app that made it after Android hands [uid] to another one. Does nothing without such rows.
+     */
+    suspend fun retireHistory(uid: Int, before: Instant, previous: AppMeta)
     suspend fun insertGap(gap: CoverageGap)
     suspend fun saveCheckpoint(source: String, reading: CounterReading)
     suspend fun loadCheckpoint(source: String): CounterReading?

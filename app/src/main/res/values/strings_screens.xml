@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screen text for 1.1 work, grouped by screen. Kept apart from strings.xml so the widget lane's edits do not collide. -->
+
+    <!-- Restrict in Android settings (C1) -->
+    <string name="detail_restrict_in_settings">Restrict in Android settings</string>
+    <string name="restrict_hint_mobile_data">Tap Mobile data and Wi-Fi</string>
+
+    <!-- App-specific plans (A3, A4) -->
+    <string name="plan_editor_advanced">Advanced</string>
+    <string name="plan_editor_advanced_summary">Apps and hours counted</string>
+    <string name="plan_editor_apps_counted">Apps counted</string>
+    <string name="plan_editor_only_these_apps">Only these apps</string>
+    <string name="plan_editor_all_except">All except</string>
+    <string name="plan_editor_add_an_app">Add an app</string>
+    <string name="plan_editor_counted_hours">Count only certain hours</string>
+    <string name="plan_editor_hours_from">From</string>
+    <string name="plan_editor_hours_to">To</string>
+    <string name="plan_scope_only">%1$s only</string>
+    <string name="plan_scope_except">All except %1$s</string>
+    <string name="plan_scope_hours">%1$s to %2$s</string>
+    <plurals name="plan_scope_and_others">
+        <item quantity="one">%1$s and %2$d other</item>
+        <item quantity="other">%1$s and %2$d others</item>
+    </plurals>
+    <plurals name="plan_overlap_hint">
+        <item quantity="one">%1$d plan is active. Plans that count some of the same data are not added together.</item>
+        <item quantity="other">%1$d plans are active. Plans that count some of the same data are not added together.</item>
+    </plurals>
+
+    <!-- Day-of-month ordinals (plan flow); a translation can reshape the whole word -->
+    <string name="ordinal_st">%1$dst</string>
+    <string name="ordinal_nd">%1$dnd</string>
+    <string name="ordinal_rd">%1$drd</string>
+    <string name="ordinal_th">%1$dth</string>
+</resources>

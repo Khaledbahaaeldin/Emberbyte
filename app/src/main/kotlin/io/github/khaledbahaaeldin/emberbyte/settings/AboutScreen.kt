@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -71,7 +73,16 @@ fun AboutScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val amoledDark = amoled && isDark
-    var updateCheckLabel by remember { mutableStateOf("Tap to check via ${updateSource.displayName}") }
+    // 0 = idle, 1 = checking, 2 = no network so the releases page was opened
+    var checkPhase by remember { mutableStateOf(0) }
+    val updateCheckLabel = when (checkPhase) {
+        0 -> stringResource(R.string.about_tap_to_check, updateSource.displayName)
+        1 -> stringResource(R.string.about_checking)
+        else -> stringResource(R.string.about_no_network_open, updateSource.displayName)
+    }
+    val debugClipLabel = stringResource(R.string.about_debug_clip_label)
+    val debugClipText = stringResource(R.string.about_debug_clip_text, versionName, updateSource.displayName)
+    val copiedMessage = stringResource(R.string.about_copied)
 
     LazyColumn(
         modifier = modifier
@@ -83,8 +94,8 @@ fun AboutScreen(
     ) {
         item(key = "banner") {
             SettingsPageBanner(
-                title = "About",
-                subtitle = "Version $versionName",
+                title = stringResource(R.string.about_title),
+                subtitle = stringResource(R.string.about_subtitle_version, versionName),
                 icon = Icons.Rounded.Info,
                 tint = palette.primary,
                 amoled = amoledDark,
@@ -109,12 +120,12 @@ fun AboutScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "Emberbyte $versionName",
+                            text = stringResource(R.string.about_version_heading, versionName),
                             style = EmberbyteType.heading(SettingsType.PulseHeadline),
                             color = palette.text,
                         )
                         Text(
-                            text = "Offline · No INTERNET permission",
+                            text = stringResource(R.string.about_offline_note),
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.PulseBody),
                             color = palette.muted,
                         )
@@ -141,14 +152,14 @@ fun AboutScreen(
             ) {
                 SettingsUniformRow(
                     icon = Icons.Rounded.SystemUpdate,
-                    title = "Check for updates",
+                    title = stringResource(R.string.about_check_updates),
                     subtitle = updateCheckLabel,
                     highlighted = highlightKey == "check_updates",
                     onClick = {
-                        updateCheckLabel = "Checking..."
+                        checkPhase = 1
                         scope.launch {
                             delay(350)
-                            updateCheckLabel = "No network permission — open ${updateSource.displayName}"
+                            checkPhase = 2
                             val url = RELEASES_URL
                             runCatching {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -162,15 +173,15 @@ fun AboutScreen(
                 if (hasWhatsNew) {
                     SettingsUniformRow(
                         icon = Icons.Rounded.NewReleases,
-                        title = "What's new",
-                        subtitle = "See what changed in recent releases",
+                        title = stringResource(R.string.about_whats_new),
+                        subtitle = stringResource(R.string.about_whats_new_sub),
                         onClick = onOpenWhatsNew,
                     )
                 }
                 SettingsUniformRow(
                     icon = Icons.Rounded.Code,
-                    title = "Source code",
-                    subtitle = "GitHub · Khaledbahaaeldin/Emberbyte",
+                    title = stringResource(R.string.about_source_code),
+                    subtitle = stringResource(R.string.about_source_code_sub),
                     highlighted = highlightKey == "source_code",
                     onClick = {
                         runCatching {
@@ -186,23 +197,23 @@ fun AboutScreen(
                 )
                 SettingsUniformRow(
                     icon = Icons.Rounded.Description,
-                    title = "Open-source licences",
-                    subtitle = "Libraries and font notices",
+                    title = stringResource(R.string.about_licences),
+                    subtitle = stringResource(R.string.about_licences_sub),
                     highlighted = highlightKey == "licences",
                     onClick = onOpenLicences,
                     modifier = Modifier.testTag("about_licences_row"),
                 )
                 SettingsUniformRow(
                     icon = Icons.Rounded.ContentCopy,
-                    title = "Copy debug log",
-                    subtitle = "Copy version and device info to clipboard",
+                    title = stringResource(R.string.about_copy_debug),
+                    subtitle = stringResource(R.string.about_copy_debug_sub),
                     highlighted = highlightKey == "copy_debug_log",
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                         cm?.setPrimaryClip(
-                            ClipData.newPlainText("Emberbyte debug", "Emberbyte $versionName (${updateSource.displayName})"),
+                            ClipData.newPlainText(debugClipLabel, debugClipText),
                         )
-                        Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
                     },
                 )
             }
@@ -210,7 +221,7 @@ fun AboutScreen(
 
         item(key = "credit") {
             Text(
-                text = "Made for offline-first data clarity.",
+                text = stringResource(R.string.about_credit),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = SettingsType.Caption),
                 color = palette.muted,
                 modifier = Modifier.padding(horizontal = 8.dp),

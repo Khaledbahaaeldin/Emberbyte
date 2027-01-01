@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -140,7 +141,7 @@ class HomeContentTest {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 EmberbyteTheme(EmberbyteThemeSpec.Default) {
                     HomeContent(
-                        state = HomeUiState(subtitle = subtitle1),
+                        state = HomeUiState(subtitle = UiText.raw(subtitle1)),
                         onEvent = {},
                         onOpenSettings = {},
                         onOpenHistory = {},
@@ -162,7 +163,7 @@ class HomeContentTest {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 EmberbyteTheme(EmberbyteThemeSpec.Default) {
                     HomeContent(
-                        state = HomeUiState(subtitle = subtitle2),
+                        state = HomeUiState(subtitle = UiText.raw(subtitle2)),
                         onEvent = {},
                         onOpenSettings = {},
                         onOpenHistory = {},
@@ -225,7 +226,7 @@ class HomeContentTest {
 
     @Test
     fun home_hero_shows_selected_day_label_when_not_today() {
-        show(HomeUiState(heroBytes = 500_000_000L, isToday = false, heroLabel = "Wednesday"))
+        show(HomeUiState(heroBytes = 500_000_000L, isToday = false, heroLabel = UiText.raw("Wednesday")))
         rule.onNodeWithText("Wednesday").assertIsDisplayed()
         rule.onNodeWithText("Includes system traffic").assertIsDisplayed()
     }

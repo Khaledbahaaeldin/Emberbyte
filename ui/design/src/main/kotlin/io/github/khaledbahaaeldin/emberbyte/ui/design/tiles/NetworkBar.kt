@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.tiles
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.number.isDecimalPoint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,15 +23,19 @@ import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
-internal fun spokenNetworkBytes(bytes: Long, units: ByteUnits = ByteUnits.DECIMAL): String {
+@androidx.compose.runtime.Composable
+internal fun spokenNetworkBytes(bytes: Long, units: ByteUnits): String {
     val f = formatBytes(bytes, units)
-    val displayVal = if (f.value.contains(".") && f.value.endsWith("0")) {
-        f.value.trimEnd('0').removeSuffix(".")
+    val displayVal = if (f.value.any(::isDecimalPoint) && (f.value.endsWith("0") || f.value.endsWith("٠"))) {
+        f.value.trimEnd('0', '٠').trimEnd(::isDecimalPoint)
     } else {
         f.value
     }
-    return "$displayVal ${spokenUnit(f.unit)}"
+    return "$displayVal ${spokenUnit(f.unit).asString()}"
 }
 
 /**
@@ -47,10 +52,10 @@ fun NetworkBar(
     wifiColor: Color,
     modifier: Modifier = Modifier,
     height: Dp = 16.dp,
-    units: ByteUnits = ByteUnits.DECIMAL,
+    units: ByteUnits,
     minMobileSegment: Dp = 6.dp,
 ) {
-    val spokenDesc = "Mobile ${spokenNetworkBytes(mobileBytes, units)}, Wi-Fi ${spokenNetworkBytes(wifiBytes, units)}"
+    val spokenDesc = stringResource(R.string.design_spoken_mobile_wifi, spokenNetworkBytes(mobileBytes, units), spokenNetworkBytes(wifiBytes, units))
     val safeMobile = mobileBytes.coerceAtLeast(0L)
     val safeWifi = wifiBytes.coerceAtLeast(0L)
     val hasMobile = safeMobile > 0L

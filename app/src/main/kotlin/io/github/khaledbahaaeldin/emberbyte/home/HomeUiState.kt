@@ -1,30 +1,35 @@
 package io.github.khaledbahaaeldin.emberbyte.home
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.usage.UsageCardState
 import io.github.khaledbahaaeldin.emberbyte.ui.design.usage.UsageFilter
 import io.github.khaledbahaaeldin.emberbyte.ui.design.usage.UsageFilters
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.AppRowUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BarUi
-import io.github.khaledbahaaeldin.emberbyte.ui.design.model.ForecastUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.GapUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.NetworkKindUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PermissionPromptUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.PlanChipUi
 
+/** A spike tile whose words are already final text (tests and previews). */
+fun SpikeTileUi(id: Long, packageName: String, title: String, detail: String): SpikeTileUi =
+    SpikeTileUi(id, packageName, UiText.raw(title), UiText.raw(detail))
+
 data class SpikeTileUi(
     val id: Long,
     val packageName: String,
-    val title: String,
-    val detail: String,
+    val title: UiText,
+    val detail: UiText,
 )
 
 data class HomeUiState(
-    val heroLabel: String = "Today",
+    val heroLabel: UiText = UiText.res(R.string.home_hero_today),
     val heroBytes: Long = 0L,
-    val heroDescription: String = "",
+    val heroDescription: UiText = UiText.raw(""),
     val isToday: Boolean = true,
-    val subtitle: String? = null,
+    val subtitle: UiText? = null,
     val isEstimated: Boolean = false,
     val throughputBps: Long = 0L,
     val liveRxBps: Long = 0L,
@@ -36,7 +41,7 @@ data class HomeUiState(
     val network: NetworkKindUi? = null,
     val mobileBytes: Long = 0L,
     val wifiBytes: Long = 0L,
-    val forecast: ForecastUi? = null,
+    val forecast: ForecastText? = null,
     val topApps: List<AppRowUi> = emptyList(),
     val topAppsLocked: Boolean = false,
     val week: List<BarUi> = emptyList(),
@@ -46,7 +51,7 @@ data class HomeUiState(
     val hasPlan: Boolean = false,
     val units: ByteUnits = ByteUnits.DECIMAL,
     val planChips: List<PlanChipUi> = emptyList(),
-    val planLine: String? = null,
+    val planLine: UiText? = null,
     val planFraction: Float = 0f,
     val isLoading: Boolean = false,
     /** The merged Top apps card: week strip, ranking and filters. Null until the week has loaded. */

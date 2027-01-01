@@ -29,7 +29,7 @@ class DataStoreRepositoriesTest {
     @Test fun every_setting_survives_a_round_trip() = runTest {
         val repo = DataStoreSettingsRepository(store())
         val changed = Settings(
-            liveNotificationEnabled = false, notificationShowsSpeed = false, spikeAlertsEnabled = false,
+            liveNotificationEnabled = false, notificationShowsSpeed = false, statusBarSpeed = true, spikeAlertsEnabled = false,
             amoledBlack = true, themeId = "kanagawa", themeMode = ThemeMode.LIGHT,
             useWallpaperColors = true, unitSystem = UnitSystem.BINARY,
             hapticsEnabled = false,

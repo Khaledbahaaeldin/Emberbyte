@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -103,12 +105,12 @@ fun LicencesContent(
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
 
-    // Group items: "Built with", "Fonts and designs", or other
-    val builtWith = remember(items) { items.filter { it.category == "Built with" } }
-    val fontsAndDesigns = remember(items) { items.filter { it.category == "Fonts and designs" } }
-    val others = remember(items) { items.filter { it.category != "Built with" && it.category != "Fonts and designs" } }
+    // Group items by the category written in licences.json
+    val builtWith = remember(items) { items.filter { it.category == CATEGORY_BUILT_WITH } }
+    val fontsAndDesigns = remember(items) { items.filter { it.category == CATEGORY_FONTS } }
+    val others = remember(items) { items.filter { it.category != CATEGORY_BUILT_WITH && it.category != CATEGORY_FONTS } }
 
-    EmberbyteScreenScaffold(title = "Open-source licences", onBack = onBack, modifier = modifier) { padding ->
+    EmberbyteScreenScaffold(title = stringResource(R.string.about_licences), onBack = onBack, modifier = modifier) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
@@ -129,12 +131,12 @@ fun LicencesContent(
                         .fillMaxWidth()
                         .testTag("LicencesSearchField"),
                     placeholder = {
-                        Text("Search licences…", color = palette.muted)
+                        Text(stringResource(R.string.licences_search_hint), color = palette.muted)
                     },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Search,
-                            contentDescription = "Search",
+                            contentDescription = stringResource(R.string.licences_search_icon),
                             tint = palette.muted,
                         )
                     },
@@ -148,7 +150,7 @@ fun LicencesContent(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Clear,
-                                    contentDescription = "Clear search",
+                                    contentDescription = stringResource(R.string.licences_clear_search),
                                 )
                             }
                         }
@@ -183,12 +185,12 @@ fun LicencesContent(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(
-                                text = "Emberbyte is free software",
+                                text = stringResource(R.string.licences_free_software),
                                 style = EmberbyteType.heading(LicencesType.Header),
                                 color = palette.onPrimary,
                             )
                             Text(
-                                text = "GPL-3.0-or-later. You may use, study, change and share it.",
+                                text = stringResource(R.string.licences_gpl_note),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = palette.onPrimary.copy(alpha = 0.85f),
                             )
@@ -201,15 +203,15 @@ fun LicencesContent(
                 item {
                     EmptyState(
                         icon = Icons.Rounded.Search,
-                        title = "No licences found",
-                        body = "Try searching with a different keyword or name.",
+                        title = stringResource(R.string.licences_none_title),
+                        body = stringResource(R.string.licences_none_body),
                     )
                 }
             } else {
                 if (builtWith.isNotEmpty()) {
                     item {
                         Text(
-                            text = "Built with",
+                            text = stringResource(R.string.licences_built_with),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = LicencesType.SectionTracking),
                             color = palette.muted,
                             modifier = Modifier
@@ -225,7 +227,7 @@ fun LicencesContent(
                 if (fontsAndDesigns.isNotEmpty()) {
                     item {
                         Text(
-                            text = "Fonts and designs",
+                            text = stringResource(R.string.licences_fonts_designs),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = LicencesType.SectionTracking),
                             color = palette.muted,
                             modifier = Modifier
@@ -241,7 +243,7 @@ fun LicencesContent(
                 if (others.isNotEmpty()) {
                     item {
                         Text(
-                            text = "Other components",
+                            text = stringResource(R.string.licences_other),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = LicencesType.SectionTracking),
                             color = palette.muted,
                             modifier = Modifier
@@ -269,19 +271,20 @@ private fun LicenceEntryRow(
 
     // Colour pill by licence
     val (pillBg, pillFg) = when (item.licence) {
-        "Apache-2.0" -> palette.accent to palette.onAccent
+        LICENCE_APACHE -> palette.accent to palette.onAccent
         "MIT" -> palette.warn to palette.onWarn
         "OFL-1.1" -> palette.primary to palette.onPrimary
-        "BSD-3-Clause" -> palette.surface2 to palette.text
+        LICENCE_BSD3 -> palette.surface2 to palette.text
         else -> palette.surface2 to palette.text
     }
 
     // Accessibility: each entry is one semantic node with name and licence
-    val semanticDescription = buildString {
-        append(item.name)
-        if (item.version.isNotBlank()) append(" version ${item.version}")
-        append(", ${item.licence} licence")
+    val semanticDescription = if (item.version.isNotBlank()) {
+        stringResource(R.string.licences_cd_version, item.name, item.version, item.licence)
+    } else {
+        stringResource(R.string.licences_cd_plain, item.name, item.licence)
     }
+    val urlCopiedMessage = stringResource(R.string.licences_url_copied)
 
     val motion = rememberEmberbyteMotion()
     Surface(
@@ -312,7 +315,7 @@ private fun LicenceEntryRow(
                     )
                     if (item.version.isNotBlank()) {
                         Text(
-                            text = "v${item.version}",
+                            text = stringResource(R.string.licences_version_short, item.version),
                             style = MaterialTheme.typography.bodySmall,
                             color = palette.muted,
                         )
@@ -351,7 +354,7 @@ private fun LicenceEntryRow(
                                 .clickable {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     clipboard?.setPrimaryClip(ClipData.newPlainText("URL", item.url))
-                                    Toast.makeText(context, "URL copied", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, urlCopiedMessage, Toast.LENGTH_SHORT).show()
                                 }
                                 .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -366,7 +369,7 @@ private fun LicenceEntryRow(
                                 )
                             }
                             Text(
-                                text = "Copy",
+                                text = stringResource(R.string.licences_copy),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = palette.primary,
                                 modifier = Modifier.padding(start = 8.dp),
@@ -401,3 +404,9 @@ private fun LicenceEntryRow(
         }
     }
 }
+
+// Keys that licences.json uses to group its entries and name licences; data, not UI text.
+private const val CATEGORY_BUILT_WITH = "Built with"
+private const val CATEGORY_FONTS = "Fonts and designs"
+private const val LICENCE_APACHE = "Apache-2.0"
+private const val LICENCE_BSD3 = "BSD-3-Clause"

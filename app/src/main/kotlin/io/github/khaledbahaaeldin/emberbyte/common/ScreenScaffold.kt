@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.common
 
+import androidx.compose.ui.res.stringResource
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,8 +39,8 @@ import io.github.khaledbahaaeldin.emberbyte.ui.design.theme.LocalEmberbytePalett
 /** Test tag of the soft edge drawn under the top bar. */
 internal const val SCREEN_SCAFFOLD_SCRIM = "screen_scaffold_scrim"
 
-/** How far the scrim fades below the top bar. */
-private val ScrimHeight = 24.dp
+/** How far the scrim fades below the top bar. Content starts below it, so nothing is faded at rest. */
+private val ScrimHeight = 12.dp
 
 /** Default bottom room for the floating navigation pill (the larger of the old 112 dp and 120 dp values). */
 private val DefaultFloatingToolbarReserve = 120.dp
@@ -48,7 +50,8 @@ private val DefaultFloatingToolbarReserve = 120.dp
  *
  * - A flexible Material 3 Expressive top app bar that collapses on scroll and always keeps the title visible. It draws
  *   its own status-bar inset, so nothing is ever drawn under the clock and battery.
- * - A [ScrimHeight] soft edge under the bar so rows fade out instead of being cut.
+ * - A [ScrimHeight] soft edge under the bar so rows fade out instead of being cut. [content] starts below it, so the
+ *   first row (a selected chip, a title) is never faded at rest.
  * - [content] receives padding that clears the top bar and reserves [floatingToolbarReserve] at the bottom for the
  *   floating navigation pill. Pass it to the scrolling list as `contentPadding`; do not add your own
  *   `statusBarsPadding()`.
@@ -76,6 +79,7 @@ fun EmberbyteScreenScaffold(
     // A screen with its own bottom bar (for example Save and Discard) already sits above the floating pill, so the
     // reserve defaults to zero there; otherwise it keeps room for the pill.
     val reserve = floatingToolbarReserve ?: if (bottomBar != null) 0.dp else DefaultFloatingToolbarReserve
+    val backDescription = stringResource(R.string.common_back)
     val palette = LocalEmberbytePalette.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -104,7 +108,7 @@ fun EmberbyteScreenScaffold(
                             colors = IconButtonDefaults.iconButtonColors(contentColor = palette.text),
                             modifier = backModifier
                                 .size(48.dp)
-                                .semantics { contentDescription = "Back" },
+                                .semantics { contentDescription = backDescription },
                         ) {
                             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                         }
@@ -127,7 +131,7 @@ fun EmberbyteScreenScaffold(
         Box(Modifier.fillMaxSize()) {
             content(
                 PaddingValues(
-                    top = top,
+                    top = top + ScrimHeight,
                     bottom = inner.calculateBottomPadding() + reserve,
                 ),
             )

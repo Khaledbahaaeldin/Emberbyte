@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.history
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import io.github.khaledbahaaeldin.emberbyte.data.PermissionState
 import io.github.khaledbahaaeldin.emberbyte.data.fake.FakePermissionRepository
 import io.github.khaledbahaaeldin.emberbyte.data.fake.FakeSettingsRepository
@@ -30,6 +35,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryTest {
     private val dispatcher = StandardTestDispatcher()
@@ -56,14 +63,14 @@ class HistoryTest {
 
     @Test fun bar_labels_and_descriptions_follow_the_granularity() {
         val day = historyBars(listOf(point("2026-10-05T00:00:00Z", 100_000_000)), Granularity.DAY, ByteUnits.DECIMAL, zone, Locale.ENGLISH).single()
-        assertEquals("M\n5", day.label)
-        assertEquals("Monday, 5 October, 100 megabytes", day.description)
+        assertEquals("M\n5", day.label.en())
+        assertEquals("Monday, 5 October, 100 megabytes", day.description.en())
         val week = historyBars(listOf(point("2026-10-05T00:00:00Z", 1)), Granularity.WEEK, ByteUnits.DECIMAL, zone, Locale.ENGLISH).single()
-        assertEquals("5 to 11 Oct", week.label)
-        assertEquals("Week of 5 October, 1 bytes", week.description)
+        assertEquals("5 to 11 Oct", week.label.en())
+        assertEquals("Week of 5 October, 1 bytes", week.description.en())
         val month = historyBars(listOf(point("2026-10-01T00:00:00Z", 2_000_000_000)), Granularity.MONTH, ByteUnits.DECIMAL, zone, Locale.ENGLISH).single()
-        assertEquals("Oct", month.label)
-        assertEquals("October 2026, 2.00 gigabytes", month.description)
+        assertEquals("Oct", month.label.en())
+        assertEquals("October 2026, 2.00 gigabytes", month.description.en())
     }
 
     @Test fun total_and_average_per_active_day_counts_only_days_with_data() {
@@ -146,13 +153,13 @@ class HistoryTest {
         }
         val state = buildHistoryUiState(Granularity.DAY, points, ByteUnits.DECIMAL, zone, Locale.ENGLISH)
         assertEquals(TrendDirection.FLAT, state.trendDirection)
-        assertEquals("About the same as last week", state.comparisonText)
+        assertEquals("About the same as last week", state.comparisonText.enOrNull())
     }
 
     @Test fun date_range_across_year_boundary_includes_both_years() {
         val start = LocalDate.of(2026, 12, 28)
         val end = LocalDate.of(2027, 1, 4)
         val formatted = formatDateRange(start, end, Locale.ENGLISH)
-        assertEquals("28 Dec 2026 to 4 Jan 2027", formatted)
+        assertEquals("28 Dec 2026 to 4 Jan 2027", formatted.en())
     }
 }

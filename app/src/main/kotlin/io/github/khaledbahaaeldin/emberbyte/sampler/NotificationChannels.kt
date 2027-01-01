@@ -3,6 +3,8 @@ package io.github.khaledbahaaeldin.emberbyte.sampler
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import io.github.khaledbahaaeldin.emberbyte.R
 
 object NotificationChannels {
@@ -10,6 +12,13 @@ object NotificationChannels {
     const val STATUS = "status"
     const val ALERTS = "alerts"
     const val SPIKES = "spikes"
+
+    /** The system page of the Live channel, where the notification can be hidden without stopping the measuring. */
+    fun liveChannelSettingsIntent(context: Context): Intent =
+        Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, LIVE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /** Creates the channels (idempotent). `live`, `status`, `alerts` and `spikes` exist. */
     fun ensure(context: Context) {

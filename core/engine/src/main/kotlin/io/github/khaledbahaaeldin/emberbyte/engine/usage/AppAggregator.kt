@@ -21,16 +21,18 @@ object AppAggregator {
             val totals = byUid.getOrPut(row.uid) { Totals() }
             if (row.network == NetworkKind.MOBILE) totals.mobile += row.totalBytes else totals.wifi += row.totalBytes
         }
+        // One entry per app: a reinstall or a retired uid leaves the same package under several ids.
         val apps = byUid.entries
             .filter { it.value.mobile + it.value.wifi > 0L }
-            .map { (uid, totals) ->
-                val info = meta[uid]
+            .groupBy { meta[it.key]?.packageName ?: "uid:${it.key}" }
+            .map { (packageName, entries) ->
+                val uid = entries.maxOf { it.key }
                 AppUsage(
-                    packageName = info?.packageName ?: "uid:$uid",
-                    label = info?.label ?: "UID $uid",
+                    packageName = packageName,
+                    label = meta[uid]?.label ?: "UID $uid",
                     uid = uid,
-                    mobileBytes = totals.mobile,
-                    wifiBytes = totals.wifi,
+                    mobileBytes = entries.sumOf { it.value.mobile },
+                    wifiBytes = entries.sumOf { it.value.wifi },
                     screenTimeMs = null,
                 )
             }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared screen chrome and amounts (L1) -->
+    <string name="common_back">Back</string>
+    <string name="common_no_data_left">No data left</string>
+    <!-- %1$s an amount such as "3.80 GB" -->
+    <string name="common_amount_left">%1$s left</string>
+    <string name="placeholder_loading">Loading Emberbyte</string>
+    <!-- %1$s a number, %2$s its unit as spoken ("megabytes") -->
+    <string name="common_spoken_amount">%1$s %2$s</string>
+    <!-- Two spoken parts joined, such as a weekday and an amount -->
+    <string name="common_spoken_pair">%1$s, %2$s</string>
+</resources>

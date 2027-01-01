@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
 import io.github.khaledbahaaeldin.emberbyte.data.fake.FakeSettingsRepository
 import io.github.khaledbahaaeldin.emberbyte.data.fake.FakeSimInfoSource
 import io.github.khaledbahaaeldin.emberbyte.data.fake.InMemoryPlanStore
@@ -33,6 +38,8 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class PlansViewModelTest {
     private val now = Instant.parse("2026-10-10T12:00:00Z")
     private val clock = Clock.fixed(now, ZoneOffset.UTC)
@@ -168,7 +175,7 @@ class PlansViewModelTest {
         val after = repo.observePlans().first()
         assertEquals(before, after)
         assertEquals(5, vm.uiState.value.whatIfExtraGb)
-        assertTrue(vm.uiState.value.whatIfSentence?.contains("+5 GB") == true)
+        assertTrue(vm.uiState.value.whatIfSentence.enOrNull()?.contains("+5 GB") == true)
         job.cancel()
     }
 }

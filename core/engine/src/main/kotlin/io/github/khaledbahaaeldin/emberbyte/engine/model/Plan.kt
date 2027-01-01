@@ -16,7 +16,19 @@ data class Plan(
     val archived: Boolean = false,
     val firstCycle: FirstCycle = FirstCycle.PhoneRecord,
     val pinned: Boolean = false,
+    /** Which apps count against this plan; the default counts all of them. */
+    val scope: AppScope = AppScope(),
+    /** When set, only traffic inside these hours counts; null counts every hour. */
+    val countedHours: CountedHours? = null,
 )
+
+enum class AppScopeMode { ALL, ONLY, EXCEPT }
+
+/** [packages] is ignored for [AppScopeMode.ALL]. */
+data class AppScope(val mode: AppScopeMode = AppScopeMode.ALL, val packages: Set<String> = emptySet())
+
+/** Hours of the week that count against a plan. [end] before [start] crosses midnight; [start] == [end] counts nothing. */
+data class CountedHours(val days: Set<DayOfWeek>, val start: LocalTime, val end: LocalTime)
 
 sealed interface Cycle {
     /** Renews on the same day each month; days beyond the month length clamp to the last day. */

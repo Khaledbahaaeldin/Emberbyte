@@ -195,11 +195,11 @@ private fun CycleChoiceCard(
 ) {
     val palette = LocalEmberbytePalette.current
     val shape = mixedCorners(large = 28.dp, small = 10.dp, smallCorner = smallCorner)
-    val desc = buildString {
+    val optionText = buildString {
         append(title)
         if (tag != null) append(", ").append(tag)
-        if (selected) append(", selected")
     }
+    val desc = if (selected) stringResource(R.string.plan_flow_option_selected, optionText) else optionText
     Surface(
         modifier = modifier
             .fillMaxWidth()

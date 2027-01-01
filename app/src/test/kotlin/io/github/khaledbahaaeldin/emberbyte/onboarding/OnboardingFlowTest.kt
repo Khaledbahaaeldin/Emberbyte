@@ -163,6 +163,26 @@ class OnboardingFlowTest {
     }
 
     @Test
+    fun every_missing_permission_card_reacts_to_a_tap() {
+        show()
+        goToAccess()
+        listOf("usage", "notifications", "phone", "battery").forEach { rule.onNodeWithTag("permission_row_$it").performClick() }
+        assertEquals(listOf("usage", "notifications", "phone", "battery"), requested)
+    }
+
+    @Test
+    fun after_denying_notifications_the_user_can_still_move_on_and_finish() {
+        // Denied: usage access is on, notifications stay off. The card keeps asking, but onboarding never stalls.
+        show(OnboardingUiState(usageAccess = true, notifications = false, phoneState = true, batteryUnrestricted = true))
+        goToAccess()
+        rule.onNodeWithTag("onboarding_quiet_button").assertTextEquals("Not now").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Add your data plan.").assertIsDisplayed()
+        rule.onNodeWithTag("onboarding_quiet_button").assertTextEquals("Not now, take me to Home").performClick()
+        assertEquals(1, finished)
+    }
+
+    @Test
     fun allowed_rows_show_allowed_and_cannot_be_tapped() {
         show(OnboardingUiState(usageAccess = true))
         goToAccess()

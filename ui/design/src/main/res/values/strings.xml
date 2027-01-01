@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Design-system strings. Screen strings live in the app module. -->
+
+    <!-- Bytes -->
+
+    <!-- CompactNavBar -->
+    <string name="design_navigation">Navigation</string>
+
+    <!-- BudgetRing -->
+        <string name="design_nearly_used_up">nearly used up</string>
+    <string name="design_over_the_cap">over the cap</string>
+
+    <!-- DormantBadge -->
+    <string name="design_dormant">Dormant</string>
+
+    <!-- PlanCard -->
+    <string name="design_percent_used">%1$s percent used</string>
+    <string name="design_pinned_note">pinned</string>
+    <string name="design_estimated_note">estimated</string>
+    <string name="design_pinned">Pinned</string>
+    <string name="design_data_used_up">Data used up</string>
+    <string name="design_starts_next_cycle">Starts next cycle</string>
+
+    <!-- PlanSetupCard -->
+    <string name="design_set_up_your_data_plan">Set up your data plan</string>
+    <string name="design_see_what_is_left_and">See what is left and when it runs out.</string>
+    <string name="design_set_up_plan">Set up plan</string>
+
+    <!-- WavyRing -->
+    <string name="design_nearly_used_up_2">Nearly used up</string>
+    <string name="design_over_the_cap_2">Over the cap</string>
+
+    <!-- AppRow -->
+    <string name="design_spoken_mobile_wifi">Mobile %1$s, Wi-Fi %2$s</string>
+    <string name="design_row_spoken_mobile_wifi">%1$s, %2$s %3$s, Mobile %4$s, Wi-Fi %5$s</string>
+
+    <!-- LiveBentoTile -->
+    <string name="design_show_upload_speed">Show upload speed</string>
+    <string name="design_show_download_speed">Show download speed</string>
+    <string name="design_showing_download_speed">Showing download speed</string>
+    <string name="design_showing_upload_speed">Showing upload speed</string>
+    <string name="design_live_network">Live · %1$s</string>
+    <string name="design_download">Download</string>
+    <string name="design_upload">Upload</string>
+
+    <!-- NetworkBentoTile -->
+    <string name="design_wi_fi">Wi-Fi</string>
+    <string name="design_mobile">Mobile</string>
+    <string name="design_today_by_network">Today by network</string>
+    <string name="design_mobile_lowercase">mobile</string>
+    <string name="design_unit_on_network">%1$s on %2$s</string>
+
+    <!-- Tiles -->
+    <string name="design_offline">Offline</string>
+    <string name="design_no_connection">No connection</string>
+    <string name="design_forecast">Forecast</string>
+    <string name="design_estimated">Estimated</string>
+
+    <!-- UsageBarRow -->
+    <string name="design_daily_usage_last_7_days_highest">Daily usage, last 7 days, highest %1$s</string>
+    <string name="design_daily_usage_last_7_days_plain">Daily usage, last 7 days</string>
+    <string name="design_daily_usage_last_periods">Daily usage, last %1$s periods</string>
+    <string name="design_daily_usage">Daily usage</string>
+    <string name="design_show_values">Show values</string>
+    <string name="design_hide_values">Hide values</string>
+
+    <!-- AppUsageRowItem -->
+    <string name="design_collapsed">Collapsed</string>
+    <string name="design_expanded">Expanded</string>
+    <string name="design_wifi_and_mobile_amounts">Wi-Fi %1$s %2$s · Mobile %3$s %4$s</string>
+    <string name="design_percent_of_day">%1$s%% of %2$s</string>
+    <string name="design_wifi_amount">Wi-Fi %1$s %2$s</string>
+    <string name="design_mobile_amount">Mobile %1$s %2$s</string>
+    <string name="design_app_details">App details</string>
+
+    <!-- UsageCard -->
+    <string name="design_today">Today</string>
+    <string name="design_today_word">today</string>
+    <!-- %1$s an arrow symbol, %2$s a number, %3$s its unit -->
+    <string name="design_live_other_rate">%1$s %2$s %3$s/s</string>
+    <!-- Units as a screen reader says them -->
+    <string name="design_unit_bytes">bytes</string>
+    <string name="design_unit_kilobytes">kilobytes</string>
+    <string name="design_unit_megabytes">megabytes</string>
+    <string name="design_unit_gigabytes">gigabytes</string>
+    <string name="design_unit_terabytes">terabytes</string>
+    <string name="design_unit_kibibytes">kibibytes</string>
+    <string name="design_unit_mebibytes">mebibytes</string>
+    <string name="design_unit_gibibytes">gibibytes</string>
+    <string name="design_unit_tebibytes">tebibytes</string>
+    <string name="design_top_apps">Top apps</string>
+    <string name="design_network_chip">Network: %1$s</string>
+    <string name="design_system_apps">System apps</string>
+    <string name="design_remove_filter">Remove filter</string>
+    <string name="design_filter_chip_remove">%1$s, remove filter</string>
+    <string name="design_no_app_usage_on_this">No app usage on this day</string>
+    <string name="design_no_apps_match_these_filters">No apps match these filters</string>
+    <string name="design_reset">Reset</string>
+    <string name="design_all_apps">All apps</string>
+    <string name="design_filters">Filters</string>
+    <string name="design_filters_active_count">Filters, %1$s active</string>
+    <string name="design_history">History</string>
+
+    <!-- UsageFiltersSheet -->
+    <string name="design_all">All</string>
+    <string name="design_network">Network</string>
+    <string name="design_show_system_apps">Show system apps</string>
+    <string name="design_period_sort_and_more_are">Period, sort and more are in Apps</string>
+    <string name="design_apply">Apply</string>
+
+    <!-- UsageLogic -->
+    <string name="design_amount_on_weekday">%1$s %2$s on %3$s</string>
+    <string name="design_amount_on_weekday_so_far">%1$s %2$s on %3$s, so far</string>
+    <string name="design_plan_used_percent">%1$s percent of the plan used</string>
+    <string name="design_plan_used_percent_nearly">%1$s percent of the plan used, nearly used up</string>
+    <string name="design_plan_used_percent_over">%1$s percent of the plan used, over the cap</string>
+    <!-- Joins the facts of a spoken description, for example "Home plan, 62 percent used, 3 GB left". -->
+    <string name="design_list_separator">", "</string>
+
+    <!-- Bytes -->
+    <string name="design_tib">TiB</string>
+    <string name="design_gib">GiB</string>
+    <string name="design_mib">MiB</string>
+    <string name="design_kib">KiB</string>
+    <string name="design_upload_per_second">Upload %1$s %2$s per second</string>
+    <string name="design_download_per_second">Download %1$s %2$s per second</string>
+    <string name="design_today_by_network_summary">Today by network. %1$s %2$s on %3$s. %4$s %5$s %6$s.</string>
+    <!-- App-specific plans (A4) -->
+    <string name="design_scope_approximately">approximately</string>
+    <string name="design_scope_sentence">Counts: %1$s</string>
+    <string name="design_scope_no_data">No data for these apps yet</string>
+</resources>

@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.apps
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import io.github.khaledbahaaeldin.emberbyte.common.plainBytes
 import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetPeriod
 import io.github.khaledbahaaeldin.emberbyte.engine.model.BudgetState
@@ -8,6 +9,8 @@ import io.github.khaledbahaaeldin.emberbyte.engine.model.SpikeEvent
 import io.github.khaledbahaaeldin.emberbyte.plans.CapUnit
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BudgetStateUi
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -17,17 +20,32 @@ data class BudgetUi(
     val fraction: Float,
     val ringState: BudgetStateUi,
     val percentText: String,
-    val usedText: String,
-    val periodText: String,
+    val usedText: UiText,
+    val periodText: UiText,
     val enabled: Boolean,
 )
+
+/** A budget whose used and period texts are already final (tests and previews); the mapper builds them from resources. */
+fun BudgetUi(
+    id: Long,
+    fraction: Float,
+    ringState: BudgetStateUi,
+    percentText: String,
+    usedText: String,
+    periodText: String,
+    enabled: Boolean,
+): BudgetUi = BudgetUi(id, fraction, ringState, percentText, UiText.raw(usedText), UiText.raw(periodText), enabled)
 
 data class SpikeRowUi(
     val id: Long,
     val whenText: String,
     val bytesText: String,
-    val multipleText: String,
+    val multipleText: UiText,
 )
+
+/** A spike row whose multiple is already final text (tests and previews). */
+fun SpikeRowUi(id: Long, whenText: String, bytesText: String, multipleText: String): SpikeRowUi =
+    SpikeRowUi(id, whenText, bytesText, UiText.raw(multipleText))
 
 data class PlanOptionUi(
     val id: Long,
@@ -40,7 +58,7 @@ data class BudgetEditorUi(
     val period: BudgetPeriod,
     val planId: Long?,
     val warnAtPercent: Int,
-    val errors: Map<String, String> = emptyMap(),
+    val errors: Map<String, UiText> = emptyMap(),
     val saving: Boolean = false,
     val isEdit: Boolean = false,
 )
@@ -72,12 +90,12 @@ internal fun budgetUi(status: BudgetStatus, planName: String?, units: ByteUnits)
             BudgetState.WARNING -> BudgetStateUi.Warning
             BudgetState.EXCEEDED -> BudgetStateUi.Exceeded
         },
-        percentText = "$percent%",
-        usedText = "${plainBytes(status.usedBytes, units)} of ${plainBytes(b.limitBytes, units)} mobile data",
+        percentText = localDigits("$percent%"),
+        usedText = UiText.res(R.string.apps_budget_used, plainBytes(status.usedBytes, units), plainBytes(b.limitBytes, units)),
         periodText = when {
-            b.period == BudgetPeriod.DAILY -> "today"
-            planName != null -> "this cycle ($planName)"
-            else -> "this month"
+            b.period == BudgetPeriod.DAILY -> UiText.res(R.string.apps_budget_period_today)
+            planName != null -> UiText.res(R.string.apps_budget_period_cycle, planName)
+            else -> UiText.res(R.string.apps_budget_period_month)
         },
         enabled = b.enabled,
     )
@@ -99,8 +117,8 @@ internal fun spikeRowUi(
     val to = timeFormatter.format(endZoned)
     return SpikeRowUi(
         id = event.id,
-        whenText = "$weekday $from–$to",
+        whenText = localDigits("$weekday $from–$to"),
         bytesText = plainBytes(event.bytes, units),
-        multipleText = "${String.format(Locale.ROOT, "%.1f", event.multiple)}x its usual",
+        multipleText = UiText.res(R.string.apps_spike_multiple, localDigits(String.format(Locale.ROOT, "%.1f", event.multiple))),
     )
 }

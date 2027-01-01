@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ForceLtr
 import io.github.khaledbahaaeldin.emberbyte.ui.design.format.spokenUnit
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.asString
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.pressMorph
 import io.github.khaledbahaaeldin.emberbyte.ui.design.motion.rememberEmberbyteMotion
 import io.github.khaledbahaaeldin.emberbyte.ui.design.shapes.UsageShapes
@@ -146,7 +147,7 @@ private fun DayButton(
 
     val weekday = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
     val amount = io.github.khaledbahaaeldin.emberbyte.ui.design.format.formatBytes(day.totalBytes, units)
-    val description = "$weekday, ${amount.value} ${spokenUnit(amount.unit)}"
+    val description = "$weekday, ${amount.value} ${spokenUnit(amount.unit).asString()}"
 
     Column(
         modifier = modifier

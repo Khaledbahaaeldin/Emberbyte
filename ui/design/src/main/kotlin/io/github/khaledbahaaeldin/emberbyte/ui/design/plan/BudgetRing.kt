@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte.ui.design.plan
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.localDigits
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -10,6 +11,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.khaledbahaaeldin.emberbyte.ui.design.model.BudgetStateUi
 import io.github.khaledbahaaeldin.emberbyte.ui.design.progress.WavyRing
+import io.github.khaledbahaaeldin.emberbyte.ui.design.R
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -24,15 +27,12 @@ fun BudgetRing(
 ) {
     val safe = if (fraction.isNaN() || fraction < 0f) 0f else fraction
     val percent = (safe * 100f).toInt()
-    val displayText = percentText ?: "$percent%"
-    val descNumber = percentText?.removeSuffix("%") ?: percent.toString()
-    val description = buildString {
-        append("$descNumber percent of the plan used")
-        when (state) {
-            BudgetStateUi.Warning -> append(", nearly used up")
-            BudgetStateUi.Exceeded -> append(", over the cap")
-            BudgetStateUi.Ok -> Unit
-        }
+    val displayText = percentText ?: localDigits("$percent%")
+    val descNumber = percentText?.removeSuffix("%")?.removeSuffix("٪") ?: localDigits(percent.toString())
+    val description = when (state) {
+        BudgetStateUi.Ok -> stringResource(R.string.design_plan_used_percent, descNumber)
+        BudgetStateUi.Warning -> stringResource(R.string.design_plan_used_percent_nearly, descNumber)
+        BudgetStateUi.Exceeded -> stringResource(R.string.design_plan_used_percent_over, descNumber)
     }
     WavyRing(
         fraction = safe,

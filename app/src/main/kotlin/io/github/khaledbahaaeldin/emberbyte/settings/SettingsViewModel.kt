@@ -1,5 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.settings
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.text.UiText
+import io.github.khaledbahaaeldin.emberbyte.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.khaledbahaaeldin.emberbyte.data.Settings
@@ -38,6 +40,7 @@ data class SettingsHubState(
     val strip: List<SampleHour> = emptyList(),
     val switches: List<SwitchUi> = switchState(Settings(), isDark = false),
     val storage: StorageSnapshot? = null,
+    val storageError: Boolean = false,
     val isDark: Boolean = false,
 )
 
@@ -53,6 +56,7 @@ class SettingsViewModel(
     private val refreshTick = MutableStateFlow(0)
     private val isDarkFlow = MutableStateFlow(false)
     private val storageFlow = MutableStateFlow<StorageSnapshot?>(null)
+    private val storageErrorFlow = MutableStateFlow(false)
 
     init {
         refreshStorage()
@@ -94,6 +98,8 @@ class SettingsViewModel(
         )
     }.combine(storageFlow) { state, storage ->
         state.copy(storage = storage)
+    }.combine(storageErrorFlow) { state, failed ->
+        state.copy(storageError = failed)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsHubState())
 
     fun update(transform: (Settings) -> Settings) {
@@ -112,14 +118,21 @@ class SettingsViewModel(
         val stats = storageStats ?: return
         viewModelScope.launch {
             when (val res = stats.snapshot()) {
-                is Outcome.Success -> storageFlow.value = res.value
-                is Outcome.Failure -> Unit
+                is Outcome.Success -> {
+                    storageFlow.value = res.value
+                    storageErrorFlow.value = false
+                }
+                is Outcome.Failure -> {
+                    // Show the error alone: an old total next to "Couldn't read storage" would be stale and misleading.
+                    storageFlow.value = null
+                    storageErrorFlow.value = true
+                }
             }
         }
     }
 
     /** Toggles one of the four hub switches; returns a snackbar message if blocked, else null. */
-    fun toggleSwitch(id: HubSwitchId, isDark: Boolean): String? {
+    fun toggleSwitch(id: HubSwitchId, isDark: Boolean): UiText? {
         val current = hubState.value.settings
         return when (id) {
             HubSwitchId.Live -> {
@@ -128,7 +141,7 @@ class SettingsViewModel(
             }
             HubSwitchId.Speed -> {
                 if (!current.liveNotificationEnabled) {
-                    "Turn on the live notification first"
+                    UiText.res(R.string.switch_blocked_speed)
                 } else {
                     update { it.copy(notificationShowsSpeed = !it.notificationShowsSpeed) }
                     null
@@ -140,7 +153,7 @@ class SettingsViewModel(
             }
             HubSwitchId.Amoled -> {
                 if (!isDark) {
-                    "AMOLED black only applies in dark mode"
+                    UiText.res(R.string.switch_blocked_amoled)
                 } else {
                     update { it.copy(amoledBlack = !it.amoledBlack) }
                     null

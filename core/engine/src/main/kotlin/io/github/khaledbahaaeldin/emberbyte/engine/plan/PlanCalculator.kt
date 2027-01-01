@@ -1,6 +1,7 @@
 package io.github.khaledbahaaeldin.emberbyte.engine.plan
 
 import io.github.khaledbahaaeldin.emberbyte.engine.model.AddOn
+import io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode
 import io.github.khaledbahaaeldin.emberbyte.engine.model.Cycle
 import io.github.khaledbahaaeldin.emberbyte.engine.model.CycleWindow
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FirstCycle
@@ -33,6 +34,8 @@ object PlanCalculator {
         val secondsLeft = Duration.between(at, window.end).seconds
         val daysLeft = if (secondsLeft <= 0L) 0 else ((secondsLeft + 86_399L) / 86_400L).toInt()
 
+        // Per-app slices are hourly, so a scoped plan with counted hours is an estimate however exact the SIM data is.
+        val approximate = isApproximate || (plan.scope.mode != AppScopeMode.ALL && plan.countedHours != null)
         val firstCycle = plan.firstCycle
         if (firstCycle is FirstCycle.StartsNextCycle && at < firstCycle.startsAt) {
             return PlanState(
@@ -46,21 +49,18 @@ object PlanCalculator {
                 freeBytes = 0L,
                 daysLeft = daysLeft,
                 fractionUsed = 0f,
-                isApproximate = isApproximate,
+                isApproximate = approximate,
                 isDormant = true,
                 startsAt = firstCycle.startsAt,
                 enteredBytes = null,
             )
         }
 
-        val totals = usage.filter { it.packageName == null }
-        val perApp = usage.filter { it.packageName != null }
-
         if (firstCycle is FirstCycle.Entered && firstCycle.cycleStart == window.start) {
             val measureStart = if (firstCycle.enteredAt > window.start) firstCycle.enteredAt else window.start
-            val measuredBytes = totals.sumOf { Slices.clippedBytes(it, measureStart, window.end) }
-            val freeBytes = FreeWindows.freeBytes(totals, perApp, freeRules, CycleWindow(measureStart, window.end), zoneOf(plan.cycle))
-            val netMeasured = maxOf(0L, measuredBytes - freeBytes)
+            val measure = measure(plan, usage, freeRules, CycleWindow(measureStart, window.end))
+            val freeBytes = measure.free
+            val netMeasured = measure.used
             val used = firstCycle.usedBytes + netMeasured
             return PlanState(
                 plan = plan,
@@ -73,16 +73,16 @@ object PlanCalculator {
                 freeBytes = freeBytes,
                 daysLeft = daysLeft,
                 fractionUsed = if (effective > 0L) used.toFloat() / effective else 0f,
-                isApproximate = isApproximate,
+                isApproximate = approximate,
                 isDormant = false,
                 startsAt = null,
                 enteredBytes = firstCycle.usedBytes,
             )
         }
 
-        val totalBytes = totals.sumOf { Slices.clippedBytes(it, window.start, window.end) }
-        val freeBytes = FreeWindows.freeBytes(totals, perApp, freeRules, window, zoneOf(plan.cycle))
-        val used = maxOf(0L, totalBytes - freeBytes)
+        val measure = measure(plan, usage, freeRules, window)
+        val freeBytes = measure.free
+        val used = measure.used
         val startsAt = if (firstCycle is FirstCycle.StartsNextCycle) firstCycle.startsAt else null
 
         return PlanState(
@@ -96,7 +96,7 @@ object PlanCalculator {
             freeBytes = freeBytes,
             daysLeft = daysLeft,
             fractionUsed = if (effective > 0L) used.toFloat() / effective else 0f,
-            isApproximate = isApproximate,
+            isApproximate = approximate,
             isDormant = false,
             startsAt = startsAt,
             enteredBytes = null,
@@ -104,7 +104,25 @@ object PlanCalculator {
     }
 
     fun freeBytes(plan: Plan, usage: List<UsageSlice>, freeRules: List<FreeRule>, window: CycleWindow): Long =
-        FreeWindows.freeBytes(usage.filter { it.packageName == null }, usage.filter { it.packageName != null }, freeRules, window, zoneOf(plan.cycle))
+        measure(plan, usage, freeRules, window).free
+
+    /** What the plan counts inside [window] after its app scope, counted hours and free windows (never negative). */
+    fun usedBytes(plan: Plan, usage: List<UsageSlice>, freeRules: List<FreeRule>, window: CycleWindow): Long =
+        measure(plan, usage, freeRules, window).used
+
+    /** True when the plan counts something other than all mobile traffic in every hour. */
+    fun isScoped(plan: Plan): Boolean = PlanScope.isScoped(plan)
+
+    /** A plan that counts everything in every hour keeps the original arithmetic; anything else goes through [PlanScope]. */
+    private fun measure(plan: Plan, usage: List<UsageSlice>, freeRules: List<FreeRule>, window: CycleWindow): ScopedMeasure {
+        if (PlanScope.isScoped(plan)) return PlanScope.measure(plan, usage, freeRules, window)
+        val totals = usage.filter { it.packageName == null }
+        val perApp = usage.filter { it.packageName != null }
+        return ScopedMeasure(
+            counted = totals.sumOf { Slices.clippedBytes(it, window.start, window.end) },
+            free = FreeWindows.freeBytes(totals, perApp, freeRules, window, zoneOf(plan.cycle)),
+        )
+    }
 
     fun zoneOf(cycle: Cycle): ZoneId = when (cycle) {
         is Cycle.MonthlyOnDay -> cycle.zone

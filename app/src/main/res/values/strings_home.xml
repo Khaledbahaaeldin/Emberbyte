@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen and the forecast wording (L1) -->
+
+    <string name="home_settings">Settings</string>
+    <string name="home_loading">Loading today\'s usage</string>
+    <string name="home_estimated">Data usage is estimated</string>
+    <string name="home_network_wifi">Wi-Fi</string>
+    <string name="home_network_mobile">Mobile</string>
+    <string name="home_network_offline">Offline</string>
+    <string name="home_top_apps_title">Top apps today</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_top_apps_locked">Allow usage access to see which apps use your data.</string>
+    <string name="home_top_apps_empty">No per-app data yet. It appears within about 5 minutes once usage access is allowed.</string>
+    <string name="home_history_title">History</string>
+    <string name="home_history_body">Daily, weekly and monthly usage</string>
+    <string name="home_week_summary">Daily usage, last 7 days</string>
+    <!-- %1$s the description of the highest day -->
+    <string name="home_week_summary_highest">Daily usage, last 7 days, highest %1$s</string>
+
+    <!-- Hero: %1$s a spoken amount such as "1.24 gigabytes" -->
+    <string name="home_hero_today">Today</string>
+    <string name="home_hero_used_today">%1$s used today</string>
+    <string name="home_hero_used_today_none_left">%1$s used today, no data left</string>
+    <string name="home_hero_used_today_left">%1$s used today, %2$s left</string>
+    <!-- spoken amount, weekday name -->
+    <string name="home_hero_used_on">%1$s used on %2$s</string>
+    <!-- amount left, then the forecast sentence starting with a lower-case letter -->
+    <string name="home_subtitle_with_forecast">%1$s · %2$s</string>
+    <!-- amount left, plan allowance -->
+    <string name="home_plan_line">%1$s left of %2$s</string>
+
+    <!-- Permission prompts -->
+    <string name="home_prompt_usage_title">Allow usage access</string>
+    <string name="home_prompt_usage_body">See which apps use your data. Until you allow it, Emberbyte shows totals only.</string>
+    <string name="home_prompt_usage_action">Open settings</string>
+    <string name="home_prompt_live_title">Show live usage</string>
+    <string name="home_prompt_live_body">Get today\'s usage and your current speed in the notification shade.</string>
+    <string name="home_prompt_live_action">Allow</string>
+
+    <!-- Measuring gap banner: start time, end time, reason -->
+    <string name="home_gap_message">Not measured %1$s–%2$s because %3$s</string>
+    <string name="home_gap_reason_stopped">the app was stopped</string>
+    <string name="home_gap_reason_restarted">the device restarted</string>
+    <string name="home_gap_reason_reset">the counters reset</string>
+    <string name="home_gap_reason_access_off">usage access was off</string>
+    <string name="home_gap_reason_asleep">the device was asleep</string>
+
+    <!-- Forecast -->
+    <string name="home_confidence_low">Low confidence</string>
+    <string name="home_confidence_medium">Medium confidence</string>
+    <string name="home_confidence_high">High confidence</string>
+    <string name="home_forecast_safe">Safe</string>
+    <string name="home_forecast_safe_detail">Won\'t run out this cycle</string>
+    <string name="home_forecast_safe_sentence_lower">won\'t run out this cycle</string>
+    <string name="home_forecast_out">Out</string>
+    <string name="home_forecast_out_detail">Data used up</string>
+    <string name="home_forecast_out_sentence_lower">data used up</string>
+    <string name="home_forecast_today">today</string>
+    <string name="home_forecast_probably_safe">Probably safe</string>
+    <!-- %1$s a weekday or date -->
+    <string name="home_forecast_early">Could run out as early as %1$s</string>
+    <string name="home_forecast_early_lower">could run out as early as %1$s</string>
+    <string name="home_forecast_runs_out">runs out</string>
+    <string name="home_forecast_runs_out_later">runs out (could be later)</string>
+    <string name="home_forecast_runs_out_one_day">runs out (±1 day)</string>
+    <plurals name="home_forecast_runs_out_days">
+        <item quantity="one">runs out (±%1$d days)</item>
+        <item quantity="other">runs out (±%1$d days)</item>
+    </plurals>
+    <!-- One sentence for the plan card and the subtitle; %1$s is when it runs out (a weekday, a date or "today") -->
+    <string name="home_forecast_sentence_runs_out">runs out %1$s</string>
+    <string name="home_forecast_sentence_runs_out_later">runs out %1$s (could be later)</string>
+    <string name="home_forecast_sentence_runs_out_one_day">runs out %1$s (±1 day)</string>
+    <plurals name="home_forecast_sentence_runs_out_days">
+        <item quantity="one">runs out %1$s (±%2$d days)</item>
+        <item quantity="other">runs out %1$s (±%2$d days)</item>
+    </plurals>
+</resources>

@@ -11,6 +11,7 @@ object DeepLinks {
     const val HOME = "emberbyte://home"
     const val APPS = "emberbyte://apps"
     const val PLANS = "emberbyte://plans"
+    const val HISTORY = "emberbyte://history"
     const val SETTINGS = "emberbyte://settings"
 
     fun app(packageName: String): String = "emberbyte://apps/" + Uri.encode(packageName)
@@ -29,5 +30,6 @@ object DeepLinkPatterns {
     const val APP_DETAIL = "emberbyte://apps/{packageName}"
     const val PLANS = DeepLinks.PLANS
     const val PLAN_EDITOR = "emberbyte://plans/{planId}"
+    const val HISTORY = DeepLinks.HISTORY
     const val SETTINGS = DeepLinks.SETTINGS
 }

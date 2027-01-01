@@ -1,5 +1,6 @@
 package io.github.khaledbahaaeldin.emberbyte
 
+import io.github.khaledbahaaeldin.emberbyte.ui.design.format.ByteUnits
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -127,7 +128,7 @@ fun ThemeGalleryContent(
     ) {
         val palette = LocalEmberbytePalette.current
         val preset = ThemePresets.firstOrNull { it.id == themeId } ?: ThemePresets.first()
-        val navItems = remember { Destination.entries.map { it.toNavBarItem() } }
+        val navItems = Destination.entries.map { it.toNavBarItem() }
         val contrast = PaletteContrastRegistry[themeId to dark]
             ?: PaletteContrastInfo("4.5", "3.0", "none")
 
@@ -274,6 +275,7 @@ fun ThemeGalleryContent(
                         wifiBytes = 1_200_000_000L,
                         mobileColor = palette.danger,
                         wifiColor = palette.primary,
+                        units = ByteUnits.DECIMAL,
                     )
                 }
 

@@ -1,5 +1,10 @@
 package io.github.khaledbahaaeldin.emberbyte.plans
 
+import io.github.khaledbahaaeldin.emberbyte.i18n.enOrNull
+import io.github.khaledbahaaeldin.emberbyte.i18n.en
+import org.robolectric.annotation.Config
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import io.github.khaledbahaaeldin.emberbyte.engine.model.FirstCycle
 import io.github.khaledbahaaeldin.emberbyte.engine.plan.UsageSlice
 import io.github.khaledbahaaeldin.emberbyte.plans.flow.FirstCycleChoice
@@ -12,6 +17,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class PlanPreviewTest {
     private val zone = ZoneOffset.UTC
     private val now = Instant.parse("2026-11-15T12:00:00Z")
@@ -38,6 +45,17 @@ class PlanPreviewTest {
         assertEquals(0.25f, p20!!.card.fraction, 0.01f)
         assertEquals("50%", p10.card.percentText)
         assertEquals("25%", p20.card.percentText)
+    }
+
+    @Test
+    fun preview_of_a_scoped_form_counts_only_its_apps() {
+        val perApp = usage + UsageSlice(Instant.parse("2026-11-10T00:00:00Z"), Instant.parse("2026-11-10T02:00:00Z"), "com.video", 1_000_000_000L)
+        val form = PlanEditorForm(
+            name = "No video", capText = "10", capUnit = CapUnit.GB, dayOfMonth = 1,
+            scope = io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope(io.github.khaledbahaaeldin.emberbyte.engine.model.AppScopeMode.EXCEPT, setOf("com.video")),
+        )
+        assertEquals(4_000_000_000L, previewFor(form, perApp, now, zone)!!.state.usedBytes)
+        assertEquals(5_000_000_000L, previewFor(form.copy(scope = io.github.khaledbahaaeldin.emberbyte.engine.model.AppScope()), perApp, now, zone)!!.state.usedBytes)
     }
 
     @Test
@@ -93,7 +111,7 @@ class PlanPreviewTest {
 
         val preview = previewFor(form, usage, now, zone)!!
         assertTrue(preview.card.isDormant)
-        assertEquals("Starts 1 Dec", preview.card.startsAtText)
+        assertEquals("Starts 1 Dec", preview.card.startsAtText.enOrNull())
         assertEquals(0f, preview.card.fraction, 0.001f)
     }
 }
