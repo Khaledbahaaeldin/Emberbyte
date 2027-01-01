@@ -1,7 +1,7 @@
 # Decision Record: Emberbyte Live Lens Forwarder Architecture
 
 **Date:** 2026-10-13  
-**Author:** Omar Amin (`omarsadiq2012@gmail.com`)  
+**Author:** Omar Amin (`omar.elh.amin@gmail.com`)  
 **Status:** Decided  
 **Target Architecture Decision:** `NATIVE NEEDED`
 
